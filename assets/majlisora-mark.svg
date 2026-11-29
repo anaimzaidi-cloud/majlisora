@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0B0B0B"/>
+  <!-- MAJLISORA · Dwi Gerbang: an "M" of two archways (two families, one majlis) crowned by the aura spark -->
+  <g transform="translate(76 70) scale(3)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#fff">
+    <path d="M22 98V58a19 19 0 0 1 38 0v40M60 58a19 19 0 0 1 38 0v40" stroke-width="6"/>
+    <path d="M32 98V60a9 9 0 0 1 18 0v38M70 98V60a9 9 0 0 1 18 0v38" stroke-width="2" opacity=".55"/>
+    <path d="M60 12l3.2 8.3 8.3 3.2-8.3 3.2L60 35l-3.2-8.3-8.3-3.2 8.3-3.2z" fill="#E6D8B8" stroke="none"/>
+  </g>
+</svg>

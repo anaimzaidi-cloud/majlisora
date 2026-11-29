@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Wedding Dashboard · {{couple}}</title>
+  <link rel="icon" href="assets/tile.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css?v=20261231">
+  <style>html.wp-loading body{opacity:0}</style>
+  <script src="../platform-config.js?v=20261231"></script>
+  <script src="themes.js?v=20261231"></script>
+  <script src="boot.js?v=20261231" data-scripts="assets/vendor/qrcode.js,api.js,insights.js,dashboard.js"></script>
+</head>
+<body>
+  <!-- Login -->
+  <div id="login" class="login">
+    <form id="loginForm" class="login-card">
+      <div class="tile-dot"></div>
+      <h1>Wedding Dashboard</h1>
+      <p class="muted">{{couple}} · <span data-wdate></span></p>
+      <input id="keyInput" type="password" placeholder="Admin key" autocomplete="current-password" required>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p id="loginError" class="error" hidden></p>
+      <p id="demoHint" class="muted small" hidden>Demo mode: admin key is <code>demo</code></p>
+    </form>
+  </div>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand"><div class="tile-dot sm"></div><div><b>{{couple}}</b><small id="updated">—</small></div></div>
+      <nav class="tabs" id="tabs">
+        <button data-tab="live" class="active" data-feature="live">Live</button>
+        <button data-tab="overview" data-feature="invite">RSVP</button>
+        <button data-tab="guests" data-feature="invite">Guests</button>
+        <button data-tab="groups" data-feature="invite">Links</button>
+        <button data-tab="photos" data-feature="album">Photos <span class="badge" id="photoBadge" hidden></span></button>
+        <button data-tab="reminders" data-feature="pass">Reminders</button>
+        <button data-tab="content" data-feature="hub">Content</button>
+        <button data-tab="settings" data-feature="usher">Settings</button>
+      </nav>
+      <div class="actions">
+        <a class="btn ghost" href="index.html" target="_blank" data-feature="invite">View invitation</a>
+        <a class="btn ghost" href="slideshow.html" target="_blank" data-feature="album">Hall screen</a>
+        <button class="btn ghost" id="refreshBtn">Refresh</button>
+        <button class="btn ghost" id="logoutBtn">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- LIVE: what the floor manager needs right now -->
+      <section data-panel="live">
+        <div class="live-head">
+          <span class="live-phase" id="livePhase">—</span>
+          <span class="muted small" id="liveUpdated"></span>
+          <span class="live-links">
+            <a class="btn sm" href="kaunter.html" target="_blank">Usher App</a>
+            <a class="btn sm" href="slideshow.html" target="_blank">Hall screen</a>
+            <a class="btn sm" href="photos.html" target="_blank">Guest hub</a>
+          </span>
+        </div>
+        <div class="live-alerts" id="liveAlerts"></div>
+        <div class="kpis" id="liveKpis"></div>
+        <div class="panel">
+          <div class="panel-head"><h2>Arrivals by slot</h2><span class="muted small">Green = through the door (gift pad) · grey = RSVP expected</span></div>
+          <div id="liveSlots"></div>
+        </div>
+      </section>
+
+      <!-- OVERVIEW (RSVP planning) -->
+      <section data-panel="overview" hidden>
+        <div class="kpis" id="kpis"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Arrival slots</h2>
+              <span class="muted small">Pax confirmed vs capacity — edit capacity and press Save</span>
+            </div>
+            <div id="slotStats"></div>
+            <div class="inline-form">
+              <label>Default capacity <input type="number" id="defaultCap" min="0"></label>
+              <button class="btn" id="saveDefaultCap">Save</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>By side</h2></div>
+            <div id="sideStats"></div>
+            <div class="panel-head mt"><h2>By relationship</h2></div>
+            <div id="relationStats"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>By group / invitation link</h2><span class="muted small">Where your guests came from</span></div>
+          <div class="table-wrap"><table id="groupStats"></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Slot × side matrix (pax)</h2></div>
+          <div class="table-wrap"><table id="matrix"></table></div>
+        </div>
+      </section>
+
+      <!-- GUESTS -->
+      <section data-panel="guests" hidden>
+        <div class="panel">
+          <div class="filters">
+            <input id="fSearch" placeholder="Search name / phone / message">
+            <select id="fAttending"><option value="">All responses</option><option value="yes">Attending</option><option value="no">Not attending</option></select>
+            <select id="fSide"><option value="">Both sides</option><option value="groom">Groom</option><option value="bride">Bride</option></select>
+            <select id="fSlot"></select>
+            <select id="fGroup"></select>
+            <select id="fChecked"><option value="">Any check-in</option><option value="1">Checked in</option><option value="0">Not checked in</option></select>
+            <button class="btn" id="exportBtn">Export CSV</button>
+          </div>
+          <p class="muted small" id="guestSummary"></p>
+          <div class="table-wrap"><table id="guestTable" class="guests"></table></div>
+        </div>
+      </section>
+
+      <!-- GROUPS -->
+      <section data-panel="groups" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>Main invitation links</h2><span class="muted small">For general sharing (no group). Each side's link shows that family as host.</span></div>
+          <div class="table-wrap"><table id="mainLinks"></table></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Create invitation group</h2></div>
+            <p class="muted small">Each group gets its own link. Guests opening it are tagged with the group, the invitation is worded from that side's family, their side is pre-filled and the slot you choose is suggested (they can change it if it's full).</p>
+            <form id="groupForm" class="stack">
+              <label>Group name <input name="gname" required maxlength="60" placeholder="e.g. Rakan sekerja pengantin"></label>
+              <label>Side
+                <select name="gside"><option value="groom">Groom</option><option value="bride">Bride</option></select>
+              </label>
+              <label>Suggested slot <select name="gslot" id="gSlot"></select></label>
+              <label>Note (optional) <input name="gnote" maxlength="200" placeholder="e.g. 40 people, send via WhatsApp group"></label>
+              <button class="btn primary" type="submit">Create group link</button>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Personal link builder</h2></div>
+            <p class="muted small">Adds the guest's name on the invitation cover ("Kepada: …").</p>
+            <form id="personalForm" class="stack">
+              <label>Guest name <input name="pname" placeholder="e.g. Encik Ahmad & Keluarga"></label>
+              <label>Group <select name="pgroup" id="pGroup"></select></label>
+              <label>Invitation from
+                <select name="phost"><option value="groom">Groom's family</option><option value="bride">Bride's family</option></select>
+              </label>
+              <div class="link-out"><input id="personalLink" readonly><button type="button" class="btn" id="copyPersonal">Copy</button></div>
+              <a class="btn wa" id="waPersonal" target="_blank" rel="noopener">Share via WhatsApp</a>
+            </form>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Groups</h2></div>
+          <div class="table-wrap"><table id="groupTable"></table></div>
+        </div>
+      </section>
+
+      <!-- CONTENT: event hub (table QR) -->
+      <section data-panel="content" hidden>
+        <div class="ed-bar">
+          <span><b>Guest hub content</b> <span class="muted small">— what guests see from the table QR</span></span>
+          <span class="ed-dirty" id="edDirty" hidden>● Unsaved changes</span>
+          <a class="btn sm" href="photos.html#menu" target="_blank">Preview</a>
+          <button class="btn sm" id="edReset">Reset to defaults</button>
+          <button class="btn primary" id="edSave">Save</button>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Floor plan</h2><span class="muted small">Drag to move, corner to resize</span></div>
+            <div class="pe-plan" id="edPlan"></div>
+            <div class="inline-form"><button class="btn sm" data-ed-add="fixed">+ Fixed item (dais, door, toilet…)</button></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>Selected item</h2></div>
+            <div id="edPlanProps"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Menu stations</h2><button class="btn sm" data-ed-add="station">+ Add station</button></div>
+          <div id="edStations" class="ed-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Programme (tentative)</h2><button class="btn sm" data-ed-add="programme">+ Add row</button></div>
+          <div id="edProgramme" class="ed-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Our story</h2><button class="btn sm" data-ed-add="story">+ Add chapter</button></div>
+          <div id="edStory" class="ed-list"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section data-panel="settings" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>Door gifts</h2><span class="muted small">1 gift per person at the entrance — counted on the usher gift pad</span></div>
+          <div class="inline-form">
+            <label>Gift stock <input type="number" id="giftStock" min="0"></label>
+            <button class="btn" id="saveGiftStock">Save</button>
+            <a class="btn" href="print.html" target="_blank">Print album QR (table cards &amp; poster)</a>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Usher devices</h2>
+            <span class="muted small">Only paired devices can check guests in / give gifts. Guest phones never see usher buttons.</span>
+          </div>
+          <div class="usher-pair">
+            <button class="btn primary" id="pairBtn">+ Add usher device</button>
+            <div id="pairBox" class="pair-box" hidden>
+              <div class="pair-qr" id="pairQr"></div>
+              <div>
+                <p class="muted small">On the usher's phone/tablet, scan this QR (or open <b>kaunter.html</b>) and enter:</p>
+                <div class="pair-code" id="pairCode"></div>
+                <p class="muted small" id="pairExp"></p>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap"><table id="usherTable"></table></div>
+        </div>
+      </section>
+
+      <!-- REMINDERS -->
+      <section data-panel="reminders" hidden>
+        <div class="kpis" id="reminderKpis"></div>
+        <div class="panel">
+          <div class="panel-head"><h2>Automatic WhatsApp reminders (Twilio)</h2><span class="muted small" id="twilioState"></span></div>
+          <p class="muted small" id="reminderInfo"></p>
+          <div class="inline-form">
+            <button class="btn primary" id="sendRemindersBtn">Send reminders now</button>
+            <input id="testPhone" placeholder="Your phone e.g. 0123456789" style="width:200px">
+            <button class="btn" id="testReminderBtn">Send test message</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Reconfirmation status</h2>
+            <span class="muted small">Manual fallback: the WhatsApp button opens your own WhatsApp with the reminder + personal 1-tap link.</span>
+          </div>
+          <div class="filters">
+            <input id="rSearch" placeholder="Search name / phone">
+            <select id="rFilter">
+              <option value="">All attending</option>
+              <option value="pending">Not yet reconfirmed</option>
+              <option value="yes">Reconfirmed coming</option>
+              <option value="no">Cancelled</option>
+              <option value="error">Reminder failed</option>
+            </select>
+            <select id="rSide"><option value="">Both sides</option><option value="groom">Groom</option><option value="bride">Bride</option></select>
+          </div>
+          <div class="table-wrap"><table id="reminderTable"></table></div>
+        </div>
+      </section>
+
+      <!-- PHOTOS -->
+      <section data-panel="photos" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Guest photos &amp; videos</h2>
+            <div class="link-cell">
+              <a class="btn sm" id="albumLink" target="_blank" rel="noopener" hidden>Open Drive album</a>
+              <a class="btn sm" href="photos.html" target="_blank">Guest upload page</a>
+              <a class="btn sm" href="slideshow.html" target="_blank">Hall slideshow</a>
+            </div>
+          </div>
+          <div class="filters">
+            <select id="pFilter">
+              <option value="pending">Waiting for approval</option>
+              <option value="approved">Approved (public)</option>
+              <option value="hidden">Hidden</option>
+              <option value="">All</option>
+            </select>
+            <button class="btn primary" id="approveAllBtn">Approve all shown</button>
+            <button class="btn" id="photosRefresh">Refresh</button>
+          </div>
+          <p class="muted small" id="photoSummary"></p>
+          <div class="photo-grid" id="photoGrid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <div class="lightbox" id="lightbox" hidden><button class="close" id="lbClose">&times;</button><div id="lbBody"></div></div>
+</body>
+</html>

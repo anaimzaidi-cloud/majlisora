@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seller Dashboard · {{brand}}</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0B0B0B">
+  <link rel="icon" href="assets/majlisora-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Bodoni+Moda:opsz,wght@6..96,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=20261231">
+  <style>
+    body { background: #f5f2ec; }
+    .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .top h1 { font-size: 1.7rem; margin-right: auto; }
+    .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: #fff; border-radius: 16px; padding: 16px; border: 1px solid var(--line); }
+    .kpi span { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+    .kpi b { display: block; font: 600 1.8rem var(--display); color: var(--jade); margin-top: 4px; }
+    .kpi small { color: var(--muted); font-size: .8rem; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; margin-bottom: 14px; }
+    .panel { background: #fff; border-radius: 18px; border: 1px solid var(--line); padding: 18px; }
+    .panel h2 { font: 600 1rem var(--sans); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .bar { display: grid; grid-template-columns: 90px 1fr 110px; gap: 10px; align-items: center; margin: 8px 0; font-size: .9rem; }
+    .bar div { height: 14px; border-radius: 999px; background: #efe8da; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--jade-3), var(--jade)); border-radius: 999px; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th { text-align: left; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--line); }
+    td { padding: 10px 8px; border-bottom: 1px solid #f1ebdf; vertical-align: top; }
+    td small { display: block; color: var(--muted); }
+    .st { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; }
+    .st.pending { background: #fff4dc; color: #7a5410; } .st.paid { background: #e6f4f1; color: var(--jade); } .st.live { background: #e3f6ec; color: #1d6b46; }
+    .st.failed { background: #fdecef; color: #b42345; } .st.disabled { background: #eee; color: #666; }
+    .act { display: flex; gap: 6px; flex-wrap: wrap; }
+    .act .btn { padding: 6px 12px; font-size: .76rem; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filters input, .filters select { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); font: .88rem var(--sans); }
+    .scroll { overflow-x: auto; }
+    .mail { padding: 10px 0; border-bottom: 1px solid #f1ebdf; font-size: .86rem; }
+    .mail b { display: block; } .mail small { color: var(--muted); }
+    .login { max-width: 420px; margin: 12vh auto; }
+    .dom-in { width: 100%; min-width: 160px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); font: .88rem var(--sans); }
+    .howto { margin-top: 12px; font-size: .88rem; color: var(--muted); }
+    .howto summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+    .howto li { margin: 4px 0; } .howto code { background: var(--cream); padding: 1px 6px; border-radius: 6px; }
+    @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="page">
+  <div class="page-wrap" style="width:min(1240px,100% - 32px)">
+    <form class="card login" id="login">
+      <a class="logo" href="index.html"><span class="mark"></span><span class="wordmark">MAJLISORA</span></a>
+      <h2 style="margin:18px 0 6px">Seller Dashboard</h2>
+      <p class="muted small">Masukkan OWNER_KEY (dari log <code>platformSetup</code> dalam Apps Script).</p>
+      <label class="field" style="margin-top:16px"><span>Owner key</span><input id="key" type="password" autocomplete="current-password" required></label>
+      <p class="small muted" id="demoHint" hidden>Mod demo: kunci ialah <code>demo</code></p>
+      <p class="err" id="loginErr" hidden>Kunci tidak sah.</p>
+      <button class="btn btn-primary btn-block">Log Masuk</button>
+    </form>
+
+    <div id="app" hidden>
+      <div class="top">
+        <h1>Jualan & Majlis</h1>
+        <span class="small muted" id="updated"></span>
+        <button class="btn btn-ghost" id="refresh">Muat semula</button>
+        <button class="btn btn-ghost" id="logout">Log keluar</button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="panel"><h2>Hasil ikut pakej</h2><div id="byPlan"></div><h2 style="margin-top:18px">Funnel</h2><div id="funnel"></div></div>
+        <div class="panel"><h2>Majlis akan datang</h2><div class="scroll"><table id="upcoming"></table></div></div>
+      </div>
+      <div class="panel" style="margin-bottom:14px">
+        <h2>Pesanan <span class="filters"><input id="q" placeholder="Cari nama / emel / no. pesanan"><select id="fStatus"><option value="">Semua status</option><option>pending</option><option>paid</option><option>live</option><option>failed</option></select></span></h2>
+        <div class="scroll"><table id="orders"></table></div>
+      </div>
+      <div class="panel" style="margin-bottom:14px" id="domPanel">
+        <h2>Domain sendiri <span class="small muted" id="domCount"></span></h2>
+        <div class="scroll"><table id="domains"></table></div>
+        <details class="howto"><summary>Cara sambungkan domain pasangan (5 minit)</summary>
+          <ol>
+            <li>Jika "Uruskan untuk saya": daftar domain (cth. Cloudflare Registrar / Exabytes / Namecheap).</li>
+            <li>Cloudflare → <b>Add site</b> → masukkan domain → tukar nameserver di pendaftar (atau minta pasangan buat jika domain mereka).</li>
+            <li>Cloudflare → DNS: tambah <code>AAAA @ 100::</code> dan <code>AAAA www 100::</code> (Proxied, awan oren — worker yang jawab).</li>
+            <li>Workers Routes → <b>Add route</b>: <code>domain.com/*</code> dan <code>www.domain.com/*</code> → worker <b>majlisora-edge</b>.</li>
+            <li>Tekan <b>Aktifkan</b> di sini — pasangan terima emel & semua pas/peringatan guna domain baharu.</li>
+          </ol>
+        </details>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h2>Majlis aktif</h2><div class="scroll"><table id="tenants"></table></div></div>
+        <div class="panel"><h2>Emel automatik</h2><div id="mails"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="platform-config.js?v=20261231"></script>
+  <script src="app/themes.js?v=20261231"></script>
+  <script src="site.js?v=20261231"></script>
+  <script>
+    (function () {
+      const { P, $, esc, rm, DEMO } = Site;
+      const KEY = 'wp_owner_key';
+      let data = null;
+      $('#demoHint').hidden = !DEMO;
+      const appBase = new URL('app/', location.href).href;
+      const siteBase = new URL('./', location.href).href;
+      const fmt = (iso) => iso ? new Date(iso).toLocaleString('en-MY', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+      const planName = (id) => (Site.planOf(id) || { name: id }).name;
+
+      async function load() {
+        const res = await Site.call('ownerData', { ownerKey: localStorage.getItem(KEY) });
+        if (!res.ok) { localStorage.removeItem(KEY); $('#app').hidden = true; $('#login').hidden = false; $('#loginErr').hidden = !$('#key').value; return; }
+        data = res; $('#login').hidden = true; $('#app').hidden = false;
+        $('#updated').textContent = 'Dikemas kini ' + new Date().toLocaleTimeString('en-MY');
+        render();
+      }
+      $('#login').addEventListener('submit', (e) => { e.preventDefault(); localStorage.setItem(KEY, $('#key').value.trim()); load(); });
+      $('#logout').onclick = () => { localStorage.removeItem(KEY); location.reload(); };
+      $('#refresh').onclick = load;
+
+      function render() {
+        const orders = data.orders.slice().sort((a, b) => String(b.created).localeCompare(String(a.created)));
+        const paid = orders.filter((o) => ['paid', 'live'].includes(o.status));
+        const revenue = paid.reduce((a, o) => a + Number(o.amount || 0), 0);
+        const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
+        const month = today.slice(0, 7);
+        const monthRev = paid.filter((o) => String(o.paidAt || o.created).slice(0, 7) === month).reduce((a, o) => a + Number(o.amount || 0), 0);
+        const live = data.tenants.filter((t) => t.status === 'live');
+        const notSetup = orders.filter((o) => o.status === 'paid');
+        const conv = orders.length ? Math.round((paid.length / orders.length) * 100) : 0;
+        const kpi = (l, v, s) => `<div class="kpi"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+        $('#kpis').innerHTML = [
+          kpi('Jumlah hasil', rm(revenue), `${paid.length} jualan`),
+          kpi('Bulan ini', rm(monthRev), month),
+          kpi('Purata jualan', rm(paid.length ? Math.round(revenue / paid.length) : 0), 'setiap pesanan'),
+          kpi('Kadar bayaran', conv + '%', `${paid.length} / ${orders.length} checkout`),
+          kpi('Majlis aktif', live.length, `${live.filter((t) => t.eventDate >= today).length} akan datang`),
+          kpi('Belum setup', notSetup.length, notSetup.length ? 'emel peringatan automatik' : 'semua selesai')
+        ].join('');
+
+        const maxRev = Math.max(1, ...P.PLANS.map((p) => paid.filter((o) => o.plan === p.id).length * p.price));
+        $('#byPlan').innerHTML = P.PLANS.map((p) => {
+          const n = paid.filter((o) => o.plan === p.id).length, r = paid.filter((o) => o.plan === p.id).reduce((a, o) => a + Number(o.amount), 0);
+          return `<div class="bar"><span>${esc(p.name)}</span><div><i style="width:${(r / maxRev) * 100}%"></i></div><span><b>${rm(r)}</b> · ${n}</span></div>`;
+        }).join('');
+        const steps = [['Checkout dibuat', orders.length], ['Dibayar', paid.length], ['Setup siap', orders.filter((o) => o.status === 'live').length]];
+        $('#funnel').innerHTML = steps.map(([l, n]) => `<div class="bar"><span>${l}</span><div><i style="width:${orders.length ? (n / orders.length) * 100 : 0}%"></i></div><span><b>${n}</b></span></div>`).join('');
+
+        const up = data.tenants.filter((t) => t.eventDate >= today).sort((a, b) => String(a.eventDate).localeCompare(String(b.eventDate))).slice(0, 8);
+        $('#upcoming').innerHTML = '<tr><th>Tarikh</th><th>Majlis</th><th>Pakej</th><th>Hari lagi</th></tr>' + (up.map((t) => {
+          const days = Math.round((new Date(t.eventDate) - new Date(today)) / 864e5);
+          return `<tr><td>${esc(t.eventDate)}</td><td><a href="${appBase}index.html?w=${encodeURIComponent(t.slug)}${DEMO ? '&demo' : ''}" target="_blank" rel="noopener">${esc(t.slug)}</a></td><td>${esc(planName(t.plan))}</td><td>${days === 0 ? '<b>Hari ini</b>' : days}</td></tr>`;
+        }).join('') || '<tr><td colspan="4" class="muted">Tiada majlis akan datang.</td></tr>');
+        renderOrders(orders);
+
+        // Own-domain requests (Majlis Pro / Majlis add-on)
+        const doms = data.tenants.filter((t) => t.domain || (data.orders.find((o) => o.slug === t.slug) || {}).domainAddon || ['pro', 'platinum'].includes(t.plan));
+        const pending = doms.filter((t) => t.domainStatus === 'requested').length;
+        $('#domCount').textContent = pending ? `· ${pending} menunggu` : '';
+        $('#domains').innerHTML = '<tr><th>Majlis</th><th>Domain</th><th>Status</th><th>Tindakan</th></tr>' + (doms.map((t) => `
+          <tr><td><b>${esc(t.slug)}</b><small>${esc(planName(t.plan))} · ${esc(t.email || '')}</small><small><a href="${siteBase}${encodeURIComponent(t.slug)}" target="_blank" rel="noopener">${esc(siteBase.replace(/^https?:\/\//, ''))}${esc(t.slug)}</a></small></td>
+          <td><input class="dom-in" data-dom-in="${esc(t.slug)}" value="${esc(t.domain || '')}" placeholder="naimnayli.com"><small>${t.domainMode === 'own' ? 'Domain milik pasangan' : t.domain ? 'Perlu didaftarkan' : ''}</small></td>
+          <td><span class="st ${t.domainStatus === 'active' ? 'live' : t.domainStatus === 'requested' ? 'pending' : 'disabled'}">${t.domainStatus === 'active' ? 'aktif' : t.domainStatus === 'requested' ? 'diminta' : 'belum'}</span></td>
+          <td class="act">${t.domainStatus === 'active'
+            ? `<a class="btn btn-ghost" href="https://${esc(t.domain)}/" target="_blank" rel="noopener">Buka</a><button class="btn btn-ghost" data-dom="${esc(t.slug)}" data-dst="requested">Nyahaktif</button>`
+            : `<button class="btn btn-primary" data-dom="${esc(t.slug)}" data-dst="active">Aktifkan</button><button class="btn btn-ghost" data-dom="${esc(t.slug)}" data-dst="requested">Simpan</button>`}</td></tr>`).join('') ||
+          '<tr><td colspan="4" class="muted">Tiada permintaan domain lagi.</td></tr>');
+
+        $('#tenants').innerHTML = '<tr><th>Majlis</th><th>Pakej</th><th>Tarikh</th><th>Status</th><th></th></tr>' + (data.tenants.map((t) => `
+          <tr><td><b>${esc(t.slug)}</b><small>${esc(t.email || '')}</small><small>${esc(t.domainStatus === 'active' ? t.domain : siteBase.replace(/^https?:\/\//, '') + t.slug)}</small></td><td>${esc(planName(t.plan))}</td><td>${esc(t.eventDate || '')}</td>
+          <td><span class="st ${esc(t.status)}">${esc(t.status)}</span></td>
+          <td class="act"><a class="btn btn-ghost" href="${appBase}index.html?w=${encodeURIComponent(t.slug)}${DEMO ? '&demo' : ''}" target="_blank" rel="noopener">Jemputan</a>
+            <button class="btn btn-ghost" data-tstatus="${esc(t.slug)}" data-to="${t.status === 'live' ? 'disabled' : 'live'}">${t.status === 'live' ? 'Nyahaktif' : 'Aktifkan'}</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Belum ada majlis.</td></tr>');
+
+        const mails = data.mails || orders.flatMap((o) => String(o.emailLog || '').split(',').filter(Boolean).map((x) => ({ to: o.email, subject: { paid: 'Resit & pautan setup', live: 'Majlis siap — pautan', nudge: 'Peringatan setup', tips7: 'Senarai semak 7 hari', after: 'Selamat pengantin baru', resend: 'Hantar semula setup' }[x.split('@')[0]] || x, at: x.split('@')[1] })));
+        $('#mails').innerHTML = mails.slice(0, 12).map((m) => `<div class="mail"><b>${esc(m.subject)}</b><small>${esc(m.to)} · ${esc(m.at && m.at.length > 10 ? fmt(m.at) : m.at || '')}</small></div>`).join('') || '<p class="muted small">Belum ada emel.</p>';
+      }
+
+      function renderOrders(all) {
+        const q = $('#q').value.trim().toLowerCase(), s = $('#fStatus').value;
+        const list = (all || data.orders).filter((o) => (!s || o.status === s) && (!q || `${o.name} ${o.email} ${o.orderId} ${o.phone}`.toLowerCase().includes(q)));
+        $('#orders').innerHTML = '<tr><th>Pesanan</th><th>Pembeli</th><th>Pakej</th><th>Jumlah</th><th>Status</th><th>Tindakan</th></tr>' + (list.map((o) => `
+          <tr><td><b>${esc(o.orderId)}</b><small>${fmt(o.created)}</small></td>
+          <td>${esc(o.name)}<small>${esc(o.email)} · ${esc(o.phone)}</small></td>
+          <td>${esc(planName(o.plan))}${o.coupleNames ? `<small>${esc(o.coupleNames)}</small>` : ''}</td><td>${rm(o.amount)}</td>
+          <td><span class="st ${esc(o.status)}">${esc(o.status)}</span>${o.refno ? `<small>${esc(o.refno)}</small>` : ''}</td>
+          <td class="act">
+            ${o.status === 'pending' || o.status === 'failed' ? `<button class="btn btn-ghost" data-paid="${esc(o.orderId)}">Tanda dibayar</button>` : ''}
+            ${['paid', 'live'].includes(o.status) ? `<button class="btn btn-ghost" data-resend="${esc(o.orderId)}">Hantar semula emel</button>` : ''}
+            ${o.phone ? `<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/6${esc(String(o.phone).replace(/^6/, ''))}">WhatsApp</a>` : ''}
+          </td></tr>`).join('') || '<tr><td colspan="6" class="muted">Tiada pesanan.</td></tr>');
+      }
+      $('#q').addEventListener('input', () => renderOrders());
+      $('#fStatus').addEventListener('change', () => renderOrders());
+
+      document.addEventListener('click', async (e) => {
+        const k = localStorage.getItem(KEY);
+        const p = e.target.closest('[data-paid]'), r = e.target.closest('[data-resend]'), t = e.target.closest('[data-tstatus]'), dm = e.target.closest('[data-dom]');
+        if (dm) {
+          const domain = document.querySelector(`[data-dom-in="${dm.dataset.dom}"]`).value.trim();
+          if (dm.dataset.dst === 'active' && !confirm(`Aktifkan ${domain}? Pastikan DNS & Workers Route sudah disediakan. Pasangan akan terima emel.`)) return;
+          const res = await Site.call('ownerDomain', { ownerKey: k, slug: dm.dataset.dom, domain, status: dm.dataset.dst });
+          if (!res.ok) alert(res.error === 'INVALID_DOMAIN' ? 'Domain tidak sah.' : 'Ralat: ' + res.error); else load();
+        }
+        if (p) { const ref = prompt('Rujukan pemindahan bank (pilihan):', ''); if (ref === null) return; await Site.call('ownerMarkPaid', { ownerKey: k, orderId: p.dataset.paid, ref }); load(); }
+        if (r && (await Site.call('ownerResend', { ownerKey: k, orderId: r.dataset.resend })).ok) { r.textContent = 'Dihantar ✓'; setTimeout(load, 600); }
+        if (t && confirm(t.dataset.to === 'disabled' ? 'Nyahaktifkan majlis ini? Tetamu tidak dapat membuka jemputan.' : 'Aktifkan semula majlis ini?')) { await Site.call('ownerTenantStatus', { ownerKey: k, slug: t.dataset.tstatus, status: t.dataset.to }); load(); }
+      });
+
+      if (localStorage.getItem(KEY)) load();
+    })();
+  </script>
+</body>
+</html>

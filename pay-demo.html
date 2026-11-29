@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment (Demo)</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/majlisora-mark.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600&family=Bodoni+Moda:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=20261231">
+  <style>
+    body { background: #eef2f5; }
+    .gw { max-width: 460px; margin: 40px auto; }
+    .gw-head { background: #fff; border-radius: 18px 18px 0 0; padding: 18px 22px; border-bottom: 3px solid #2d7ff9; display: flex; justify-content: space-between; align-items: center; }
+    .gw-head b { font: 700 1.1rem var(--sans); color: #2d7ff9; }
+    .gw-body { background: #fff; border-radius: 0 0 18px 18px; padding: 22px; }
+    .amt { font: 500 2.2rem var(--display); color: var(--ink); margin: 6px 0 16px; }
+    .banks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 18px; }
+    .banks label { border: 1.5px solid var(--line); border-radius: 10px; padding: 10px; font-size: .85rem; cursor: pointer; }
+    .banks label:has(input:checked) { border-color: #2d7ff9; background: #f1f6ff; }
+    .banks input { margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="gw">
+    <div class="gw-head"><b>Billplz (DEMO)</b><span class="small muted"><span lang="ms">Simulasi sahaja</span><span lang="en">Simulation only</span></span></div>
+    <div class="gw-body">
+      <p class="muted small"><span lang="ms">Bayaran kepada</span><span lang="en">Paying</span></p><b>MAJLISORA</b>
+      <div class="amt" id="amt">RM—</div>
+      <p class="small muted"><span lang="ms">Pilih bank (FPX)</span><span lang="en">Choose your bank (FPX)</span></p>
+      <div class="banks">
+        <label><input type="radio" name="b" checked>Maybank2u</label><label><input type="radio" name="b">CIMB Clicks</label>
+        <label><input type="radio" name="b">Bank Islam</label><label><input type="radio" name="b">RHB Now</label>
+        <label><input type="radio" name="b">Public Bank</label><label><input type="radio" name="b">Bank Rakyat</label>
+      </div>
+      <button class="btn btn-primary btn-block" id="ok"><span lang="ms">Bayar (berjaya)</span><span lang="en">Pay (success)</span></button>
+      <button class="btn btn-ghost btn-block" id="no" style="margin-top:8px"><span lang="ms">Simulasi gagal</span><span lang="en">Simulate failure</span></button>
+      <p class="small muted center" style="margin-top:12px"><span lang="ms">Halaman ini hanya dalam mod demo. Dalam mod sebenar, pembeli dibawa ke Billplz.</span><span lang="en">Demo mode only. In live mode buyers go to Billplz.</span></p>
+    </div>
+  </div>
+  <script src="platform-config.js?v=20261231"></script>
+  <script src="app/themes.js?v=20261231"></script>
+  <script src="site.js?v=20261231"></script>
+  <script>
+    (function () {
+      const { $, params } = Site;
+      const orderId = params.get('order'), bill = params.get('bill');
+      const o = JSON.parse(localStorage.getItem('wp_demo_orders') || '{}')[orderId];
+      if (o) $('#amt').textContent = 'RM' + o.amount + '.00';
+      const go = async (success) => {
+        await Site.call('demoPay', { orderId, billCode: bill, success });
+        location.href = `thankyou.html?order_id=${orderId}&billplz%5Bid%5D=${bill}&billplz%5Bpaid%5D=${success}&demo`;
+      };
+      $('#ok').onclick = () => go(true);
+      $('#no').onclick = () => go(false);
+    })();
+  </script>
+</body>
+</html>

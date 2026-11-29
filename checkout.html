@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ms" data-title-ms="Pembayaran · MAJLISORA" data-title-en="Checkout · MAJLISORA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Checkout · MAJLISORA</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0B0B">
+  <link rel="icon" href="assets/majlisora-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=20261231">
+  <style>
+    .co { display: grid; grid-template-columns: 1.35fr .9fr; gap: 26px; align-items: start; }
+    .co h1 { font-size: 2.1rem; margin: 6px 0 4px; }
+    .co h2 { font: 600 1.05rem var(--sans); margin: 22px 0 12px; }
+    .sum { position: sticky; top: 20px; }
+    .sum .line { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .sum .total { font: 500 1.6rem var(--display); color: var(--jade); border: 0; }
+    .sum ul { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; font-size: .9rem; }
+    .sum li { display: flex; gap: 8px; } .sum li svg { width: 17px; height: 17px; color: var(--gold); flex: none; margin-top: 3px; }
+    .methods { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .methods span { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); font-size: .78rem; font-weight: 600; color: var(--muted); background: var(--cream); }
+    .tp-cats { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tp-cats button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font: 500 .8rem var(--sans); color: var(--muted); cursor: pointer; }
+    .tp-cats button.on { background: var(--jade); color: #fff; border-color: var(--jade); }
+    .theme-pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .theme-pick label { cursor: pointer; border-radius: 12px; overflow: hidden; border: 2px solid transparent; background: #fff; }
+    .theme-pick label:has(input:checked) { border-color: var(--jade); box-shadow: 0 0 0 3px rgba(184,155,94,.35); }
+    .theme-pick input { position: absolute; opacity: 0; }
+    .theme-pick i { display: block; aspect-ratio: 1; background: var(--tile); background-size: 40px; }
+    .theme-pick small { display: block; padding: 4px 2px; font-size: .64rem; text-align: center; line-height: 1.2; }
+    @media (max-width: 880px) { .co { grid-template-columns: 1fr; } .sum { position: static; } }
+  </style>
+</head>
+<body class="page">
+  <div class="page-wrap">
+    <div class="mini-nav">
+      <a class="logo" href="index.html"><span class="mark"></span><span class="wordmark">MAJLISORA</span></a>
+      <span style="display:flex;gap:12px;align-items:center"><span class="secure"><i data-ico="lock"></i><span lang="ms">Pembayaran selamat</span><span lang="en">Secure checkout</span></span><span data-langtoggle></span></span>
+    </div>
+    <div class="demo-note" id="demoNote" hidden><b><span lang="ms">Mod demo:</span><span lang="en">Demo mode:</span></b> <span lang="ms">tiada bayaran sebenar. Tetapkan <code>BACKEND_URL</code> dalam <code>platform-config.js</code> (lihat README) untuk jualan sebenar.</span><span lang="en">no real payment. Set <code>BACKEND_URL</code> in <code>platform-config.js</code> (see README) to sell for real.</span></div>
+
+    <form class="co" id="coForm" novalidate>
+      <div class="card">
+        <span class="eyebrow"><span lang="ms">Langkah 1 daripada 3</span><span lang="en">Step 1 of 3</span></span>
+        <h1><span lang="ms">Pilih pakej anda</span><span lang="en">Choose your plan</span></h1>
+        <p class="muted"><span lang="ms">Bayar sekali untuk seluruh majlis. Selepas bayaran, isi maklumat majlis (10 minit).</span><span lang="en">Pay once for the whole wedding. After payment, fill in your details (10 minutes).</span></p>
+
+        <h2><span lang="ms">Pakej</span><span lang="en">Plan</span></h2>
+        <div class="radio-cards" id="planCards"></div>
+
+        <label class="rc addon" id="addonBox" hidden><input type="checkbox" name="domainAddon">
+          <span><b><span lang="ms">Tambah domain sendiri</span><span lang="en">Add your own domain</span></b>
+            <small><span lang="ms">cth. naimnayli.com — kami daftar & sambungkan (1 tahun), atau guna domain anda</span><span lang="en">e.g. naimnayli.com — we register & connect it (1 year), or use yours</span></small></span>
+          <span class="p" id="addonPrice"></span></label>
+        <p class="small muted" id="domainNote"></p>
+
+        <h2><span lang="ms">Maklumat pembeli</span><span lang="en">Your details</span></h2>
+        <label class="field"><span><span lang="ms">Nama penuh</span><span lang="en">Full name</span></span><input name="name" autocomplete="name" maxlength="80" required></label>
+        <div class="row2">
+          <label class="field"><span><span lang="ms">Emel</span><span lang="en">Email</span></span><input name="email" type="email" autocomplete="email" maxlength="120" required><small><span lang="ms">Resit & pautan setup dihantar ke sini</span><span lang="en">Receipt & setup link are sent here</span></small></label>
+          <label class="field"><span><span lang="ms">No. telefon</span><span lang="en">Phone</span></span><span class="phone-in"><b>+60</b><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="12-345 6789" maxlength="14" required></span></label>
+        </div>
+
+        <h2><span lang="ms">Majlis anda</span><span lang="en">Your wedding</span> <span class="muted small">(<span lang="ms">pilihan — boleh isi kemudian</span><span lang="en">optional — you can fill this later</span>)</span></h2>
+        <div class="row2">
+          <label class="field"><span><span lang="ms">Nama pasangan</span><span lang="en">Couple’s names</span></span><input name="coupleNames" maxlength="80" data-ph-ms="cth: Aiman & Sofea" data-ph-en="e.g. Aiman & Sofea"></label>
+          <label class="field"><span><span lang="ms">Tarikh majlis</span><span lang="en">Wedding date</span></span><input name="weddingDate" type="date"></label>
+        </div>
+        <div class="field"><span><span lang="ms">Tema pilihan</span><span lang="en">Preferred theme</span></span>
+          <div class="tp-cats" id="tpCats"></div>
+          <div class="theme-pick" id="themePick"></div>
+          <small><span lang="ms">Boleh tukar bila-bila masa selepas ini.</span><span lang="en">You can change it anytime later.</span></small></div>
+
+        <label class="check"><input type="checkbox" name="terms" required> <span><span lang="ms">Saya bersetuju dengan <a href="terms.html" target="_blank">terma, privasi & polisi pemulangan</a>. Pakej adalah untuk satu majlis.</span><span lang="en">I agree to the <a href="terms.html" target="_blank">terms, privacy & refund policy</a>. A plan covers one wedding.</span></span></label>
+        <p class="err" id="err" hidden></p>
+      </div>
+
+      <aside class="card sum">
+        <h2><span lang="ms">Ringkasan</span><span lang="en">Summary</span></h2>
+        <div class="line"><span id="sumPlan">—</span><b id="sumPrice">—</b></div>
+        <div class="line" id="addonLine" hidden><span><span lang="ms">Domain sendiri</span><span lang="en">Own domain</span></span><b id="addonSum"></b></div>
+        <div class="line"><span><span lang="ms">Yuran transaksi</span><span lang="en">Transaction fee</span></span><span class="muted"><span lang="ms">Percuma</span><span lang="en">Free</span></span></div>
+        <div class="line total"><span><span lang="ms">Jumlah</span><span lang="en">Total</span></span><span id="sumTotal">—</span></div>
+        <ul id="sumFeatures"></ul>
+        <button class="btn btn-primary btn-block" type="submit" id="payBtn">—</button>
+        <div class="methods"><span>FPX Online Banking</span><span><span lang="ms">Kad Debit / Kredit</span><span lang="en">Debit / Credit Card</span></span><span>DuitNow QR</span></div>
+        <p class="small muted" style="margin-top:12px"><span lang="ms">Anda akan dibawa ke halaman pembayaran Billplz yang selamat, kemudian kembali ke sini secara automatik.</span><span lang="en">You’ll be taken to Billplz’s secure payment page, then brought back here automatically.</span></p>
+      </aside>
+    </form>
+  </div>
+
+  <script src="platform-config.js?v=20261231"></script>
+  <script src="app/themes.js?v=20261231"></script>
+  <script src="site.js?v=20261231"></script>
+  <script>
+    (function () {
+      const { P, $, esc, ico, rm, params, DEMO, L } = Site;
+      const form = $('#coForm'), F = form.elements;
+      $('#demoNote').hidden = !DEMO;
+      const initial = P.PLANS.find((p) => p.id === params.get('plan')) ? params.get('plan') : (P.PLANS.find((p) => p.popular) || P.PLANS[0]).id;
+      let tCat = 'premium', theme = params.get('theme') || 'peranakan-kaca';
+      if (THEMES.list.some((t) => t.id === theme)) tCat = THEMES.get(theme).cat;
+
+      function renderPlans() {
+        const cur = F.plan ? F.plan.value : initial;
+        $('#planCards').innerHTML = P.PLANS.map((p) => `
+          <label class="rc"><input type="radio" name="plan" value="${p.id}" ${p.id === (cur || initial) ? 'checked' : ''}>
+            <span><b>${esc(p.name)}${p.popular ? `<span class="pill">${L({ ms: 'POPULAR', en: 'POPULAR' })}</span>` : ''}</b><small>${esc(L(p.blurb))}</small></span>
+            <span class="p">${rm(p.price)}</span></label>`).join('');
+      }
+      function renderThemes() {
+        $('#tpCats').innerHTML = Object.entries(THEMES.CATS).map(([k, v]) => `<button type="button" data-tc="${k}" class="${k === tCat ? 'on' : ''}">${esc(L(v))}</button>`).join('');
+        $('#themePick').innerHTML = THEMES.list.filter((t) => t.cat === tCat).map((t) => `
+          <label title="${esc(L(t.tag))}"><input type="radio" name="theme" value="${t.id}" ${t.id === theme ? 'checked' : ''}>
+            <i style="--tile:${THEMES.tileUrl(t).replace(/"/g, '&quot;')}"></i><small>${esc(L(t.name))}</small></label>`).join('');
+      }
+      $('#tpCats').addEventListener('click', (e) => { const b = e.target.closest('[data-tc]'); if (b) { tCat = b.dataset.tc; renderThemes(); } });
+      $('#themePick').addEventListener('change', (e) => { theme = e.target.value; });
+
+      function summary() {
+        const p = Site.planOf(F.plan.value), d = p.domains || {};
+        const addon = !!d.customAddon && F.domainAddon.checked;
+        const total = p.price + (addon ? P.DOMAIN_ADDON_PRICE : 0);
+        $('#addonBox').hidden = !d.customAddon;
+        $('#addonPrice').textContent = '+' + rm(P.DOMAIN_ADDON_PRICE);
+        $('#domainNote').innerHTML = d.custom ? `✓ ${L({ ms: 'Domain sendiri <b>termasuk</b> dalam Majlis Pro.', en: 'Own domain <b>included</b> in Majlis Pro.' })}`
+          : !d.customAddon ? L({ ms: `Kenangan mendapat pautan pilihan anda: <b>${esc(Site.publicHost())}/nama-anda</b> (tanpa domain sendiri).`, en: `Kenangan gets your chosen link: <b>${esc(Site.publicHost())}/your-names</b> (no own domain).` }) : '';
+        $('#addonLine').hidden = !addon; $('#addonSum').textContent = rm(P.DOMAIN_ADDON_PRICE);
+        $('#sumPlan').textContent = L({ ms: 'Pakej ', en: '' }) + p.name + L({ ms: '', en: ' plan' });
+        $('#sumPrice').textContent = rm(p.price);
+        $('#sumTotal').textContent = rm(total);
+        $('#sumFeatures').innerHTML = Site.planFeatures(p).map((f) => `<li>${ico('check')}<span>${esc(L(f))}</span></li>`).join('');
+        $('#payBtn').textContent = L({ ms: `Bayar ${rm(total)} — Teruskan`, en: `Pay ${rm(total)} — Continue` });
+      }
+      if (params.get('domain') === '1') F.domainAddon.checked = true;
+      form.addEventListener('change', (e) => { if (e.target.name === 'plan' || e.target.name === 'domainAddon') summary(); });
+      document.addEventListener('langchange', () => { renderPlans(); renderThemes(); summary(); });
+      renderPlans(); renderThemes(); summary();
+
+      const show = (m) => { $('#err').textContent = m ? L(m) : ''; $('#err').hidden = !m; };
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const phone = F.phone.value.replace(/\D/g, '').replace(/^60/, '').replace(/^(?!0)/, '0');
+        if (!F.name.value.trim()) return show({ ms: 'Sila isi nama penuh.', en: 'Please enter your full name.' });
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.email.value.trim())) return show({ ms: 'Sila isi emel yang sah.', en: 'Please enter a valid email.' });
+        if (phone.length < 10) return show({ ms: 'Sila isi nombor telefon yang sah.', en: 'Please enter a valid phone number.' });
+        if (!F.terms.checked) return show({ ms: 'Sila tandakan persetujuan terma.', en: 'Please accept the terms.' });
+        show('');
+        const btn = $('#payBtn'); btn.disabled = true; btn.textContent = L({ ms: 'Menyediakan pembayaran…', en: 'Preparing payment…' });
+        try {
+          const res = await Site.call('createOrder', {
+            plan: F.plan.value, name: F.name.value.trim(), email: F.email.value.trim(), phone, lang: Site.lang,
+            domainAddon: !!(Site.planOf(F.plan.value).domains || {}).customAddon && F.domainAddon.checked,
+            coupleNames: F.coupleNames.value.trim(), weddingDate: F.weddingDate.value, theme, siteBase: Site.siteBase()
+          });
+          if (!res.ok) {
+            show({ INVALID: { ms: 'Sila semak maklumat anda.', en: 'Please check your details.' }, PAYMENT_NOT_CONFIGURED: { ms: 'Pembayaran belum diaktifkan. Sila hubungi kami di WhatsApp.', en: 'Payments are not active yet. Please contact us on WhatsApp.' } }[res.error]
+              || { ms: 'Maaf, ralat semasa menyediakan pembayaran. Cuba lagi.', en: 'Sorry, something went wrong preparing the payment. Please try again.' });
+            btn.disabled = false; summary(); return;
+          }
+          location.href = res.paymentUrl;
+        } catch (err) { show({ ms: 'Tiada sambungan internet. Cuba lagi.', en: 'No internet connection. Please try again.' }); btn.disabled = false; summary(); }
+      });
+    })();
+  </script>
+</body>
+</html>

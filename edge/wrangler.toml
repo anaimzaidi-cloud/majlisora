@@ -1,0 +1,25 @@
+# MAJLISORA edge worker
+# 1) npx wrangler login
+# 2) npx wrangler r2 bucket create majlisora-media
+# 3) npx wrangler secret put MEDIA_SECRET        (any long random string; put the same in Apps Script → MEDIA_SECRET)
+# 4) npx wrangler deploy                         → https://majlisora-edge.<your-account>.workers.dev  (= MEDIA_BASE)
+name = "majlisora-edge"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "majlisora-media"
+
+[vars]
+ORIGIN = "https://YOUR-GITHUB-USER.github.io/majlisora"         # your GitHub Pages site (no trailing slash)
+BACKEND_URL = "https://script.google.com/macros/s/XXXX/exec"     # Apps Script web app URL
+ROOT_DOMAIN = "majlisora.my"
+
+# Later, when you own majlisora.my (README → Domains): uncomment the routes.
+# routes = [
+#   { pattern = "majlisora.my/*", zone_name = "majlisora.my" },
+#   { pattern = "www.majlisora.my/*", zone_name = "majlisora.my" },
+#   { pattern = "*.majlisora.my/*", zone_name = "majlisora.my" }
+# ]

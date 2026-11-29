@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ms" data-title-ms="Terma, Privasi & Pemulangan · MAJLISORA" data-title-en="Terms, Privacy & Refunds · MAJLISORA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terms · MAJLISORA</title>
+  <link rel="icon" href="assets/majlisora-mark.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600&family=Bodoni+Moda:opsz,wght@6..96,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=20261231">
+  <style>.doc { max-width: 760px; margin: 0 auto; } .doc h1 { font-weight: 500; } .doc h2 { font-size: 1.4rem; margin: 30px 0 10px; font-weight: 500; } .doc p, .doc li { color: var(--muted); margin-bottom: 8px; }</style>
+</head>
+<body class="page">
+  <!-- TEMPLATE: fill in your business details (registered name, SSM no., address) before applying to ToyyibPay -->
+  <div class="page-wrap doc">
+    <div class="mini-nav"><a class="logo" href="index.html"><span class="mark"></span><span class="wordmark">MAJLISORA</span></a><span data-langtoggle></span></div>
+    <h1><span lang="ms">Terma Perkhidmatan, Privasi & Pemulangan</span><span lang="en">Terms of Service, Privacy & Refunds</span></h1>
+    <p class="small"><span lang="ms">Dikemas kini:</span><span lang="en">Updated:</span> <span id="upd"></span></p>
+
+    <h2 id="terma"><span lang="ms">1. Terma perkhidmatan</span><span lang="en">1. Terms of service</span></h2>
+    <ul>
+      <li><span lang="ms">Setiap pakej adalah bayaran sekali untuk <b>satu majlis</b> dan aktif sehingga 90 hari selepas tarikh majlis.</span><span lang="en">Each plan is a one-time payment for <b>one wedding</b> and stays active until 90 days after the wedding date.</span></li>
+      <li><span lang="ms">Anda bertanggungjawab atas ketepatan maklumat majlis dan kandungan yang dimuat naik.</span><span lang="en">You are responsible for the accuracy of your wedding details and any content uploaded.</span></li>
+      <li><span lang="ms">Kandungan yang menyalahi undang-undang atau tidak sopan boleh dikeluarkan tanpa notis.</span><span lang="en">Unlawful or inappropriate content may be removed without notice.</span></li>
+      <li><span lang="ms">Kami berusaha memastikan sistem sentiasa tersedia, namun tidak bertanggungjawab atas gangguan pihak ketiga (internet, WhatsApp, Google).</span><span lang="en">We work to keep the service available, but are not liable for third-party outages (internet, WhatsApp, Google).</span></li>
+    </ul>
+
+    <h2 id="privasi"><span lang="ms">2. Notis privasi (PDPA 2010)</span><span lang="en">2. Privacy notice (PDPA 2010)</span></h2>
+    <ul>
+      <li><span lang="ms">Kami mengumpul nama, emel dan telefon pembeli untuk memproses pesanan dan menghantar pautan majlis.</span><span lang="en">We collect the buyer’s name, email and phone to process the order and send wedding links.</span></li>
+      <li><span lang="ms">Data tetamu (nama, telefon, RSVP, gambar) disimpan dalam Google Sheets & Drive khas untuk majlis anda dan hanya digunakan untuk majlis tersebut.</span><span lang="en">Guest data (names, phones, RSVPs, photos) is stored in a Google Sheet & Drive folder for your wedding and used only for that wedding.</span></li>
+      <li><span lang="ms">Data tidak dijual atau dikongsi. Pembayaran diproses oleh ToyyibPay; kami tidak menyimpan butiran kad atau akaun bank.</span><span lang="en">Data is never sold or shared. Payments are processed by ToyyibPay; we never store card or bank details.</span></li>
+      <li><span lang="ms">Anda boleh meminta salinan atau pemadaman data dengan menghubungi kami.</span><span lang="en">You may request a copy or deletion of your data by contacting us.</span></li>
+    </ul>
+
+    <h2 id="pemulangan"><span lang="ms">3. Polisi pemulangan wang</span><span lang="en">3. Refund policy</span></h2>
+    <ul>
+      <li><span lang="ms">Pemulangan penuh dalam <b>7 hari</b> selepas pembayaran jika jemputan belum dikongsi kepada tetamu.</span><span lang="en">Full refund within <b>7 days</b> of payment if the invitation has not been shared with guests.</span></li>
+      <li><span lang="ms">Selepas jemputan dikongsi atau RSVP diterima, bayaran tidak dikembalikan.</span><span lang="en">Once the invitation is shared or RSVPs are received, payments are non-refundable.</span></li>
+      <li><span lang="ms">Mohon melalui emel / WhatsApp dengan no. pesanan. Wang dikembalikan dalam 7–14 hari bekerja.</span><span lang="en">Request by email / WhatsApp with your order number. Refunds are made within 7–14 working days.</span></li>
+    </ul>
+
+    <h2 id="hubungi"><span lang="ms">4. Hubungi kami</span><span lang="en">4. Contact us</span></h2>
+    <p>MAJLISORA · <span lang="ms">Emel</span><span lang="en">Email</span>: <a id="mail"></a> · <a data-wa href="#" target="_blank" rel="noopener">WhatsApp</a></p>
+  </div>
+  <script src="platform-config.js?v=20261231"></script>
+  <script src="app/themes.js?v=20261231"></script>
+  <script src="site.js?v=20261231"></script>
+  <script>
+    document.getElementById('upd').textContent = new Date().toISOString().slice(0, 10);
+    const m = document.getElementById('mail'); m.textContent = PLATFORM.SUPPORT_EMAIL; m.href = 'mailto:' + PLATFORM.SUPPORT_EMAIL;
+  </script>
+</body>
+</html>

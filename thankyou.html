@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ms" data-title-ms="Status Pembayaran · MAJLISORA" data-title-en="Payment Status · MAJLISORA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Payment · MAJLISORA</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0B0B">
+  <link rel="icon" href="assets/majlisora-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=20261231">
+  <style>
+    .ty { max-width: 560px; margin: 30px auto; text-align: center; }
+    .ty .card { padding: 40px 32px; }
+    .ty h1 { font-size: 2rem; margin: 18px 0 8px; font-weight: 500; }
+    .badge-ico { width: 84px; height: 84px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+    .badge-ico svg { width: 40px; height: 40px; }
+    .ok-ico { background: linear-gradient(180deg, #2b2724, #0b0a09); color: var(--gold-2); box-shadow: 0 0 0 10px rgba(184,155,94,.2); }
+    .bad-ico { background: linear-gradient(180deg, #e2607e, #b42345); box-shadow: 0 0 0 10px rgba(226,96,126,.15); }
+    .wait-ico { background: linear-gradient(180deg, #d8c08c, var(--gold)); box-shadow: 0 0 0 10px rgba(184,155,94,.2); }
+    .spin { animation: sp 1.1s linear infinite; } @keyframes sp { to { transform: rotate(360deg); } }
+    .next { text-align: left; margin: 24px 0; padding: 18px 20px 18px 38px; border-radius: 16px; background: var(--cream); }
+    .next li { margin: 6px 0; }
+  </style>
+</head>
+<body class="page">
+  <div class="page-wrap">
+    <div class="mini-nav"><a class="logo" href="index.html"><span class="mark"></span><span class="wordmark">MAJLISORA</span></a><span data-langtoggle></span></div>
+    <div class="ty"><div class="card" id="view"></div></div>
+  </div>
+  <script src="platform-config.js?v=20261231"></script>
+  <script src="app/themes.js?v=20261231"></script>
+  <script src="site.js?v=20261231"></script>
+  <script>
+    (function () {
+      const { $, ico, esc, params, L } = Site;
+      // Billplz returns ?order_id=…&billplz[id]=…&billplz[paid]=… ; ToyyibPay returns ?order_id=…&billcode=…&status_id=…
+      const orderId = params.get('order_id'), billCode = params.get('billplz[id]') || params.get('billcode');
+      const failedHint = params.get('status_id') === '3' || params.get('billplz[paid]') === 'false';
+      const view = $('#view');
+      const demoQ = params.has('demo') ? '&demo' : '';
+      let state = 'checking', last = {};
+
+      const states = {
+        checking: () => `<div class="badge-ico wait-ico"><span class="spin">${ico('clock')}</span></div><h1>${L({ ms: 'Mengesahkan pembayaran…', en: 'Confirming your payment…' })}</h1>
+          <p class="muted">${L({ ms: 'Sila tunggu sebentar. Jangan tutup halaman ini.', en: 'Please wait a moment. Don’t close this page.' })}</p>`,
+        paid: (r) => `<div class="badge-ico ok-ico">${ico('check')}</div>
+          <h1>${L({ ms: 'Pembayaran berjaya!', en: 'Payment successful!' })}</h1>
+          <p class="muted">${L({ ms: 'Resit & pautan setup telah dihantar ke', en: 'Your receipt & setup link were sent to' })} <b>${esc(r.email)}</b>.</p>
+          <ol class="next"><li>${L({ ms: '<b>Isi maklumat majlis</b> — lebih kurang 10 minit', en: '<b>Fill in your wedding details</b> — about 10 minutes' })}</li>
+            <li>${L({ ms: 'Jemputan anda <b>siap serta-merta</b>', en: 'Your invitation goes <b>live instantly</b>' })}</li>
+            <li>${L({ ms: 'Kongsi pautan kepada tetamu', en: 'Share the link with your guests' })}</li></ol>
+          <a class="btn btn-primary btn-block" href="setup.html?token=${encodeURIComponent(r.setupToken)}${demoQ}">${L({ ms: 'Mula Setup Majlis →', en: 'Start Wedding Setup →' })}</a>
+          <p class="small muted" style="margin-top:12px">${L({ ms: 'No. pesanan', en: 'Order no.' })}: ${esc(orderId)}</p>`,
+        pending: () => `<div class="badge-ico wait-ico">${ico('clock')}</div><h1>${L({ ms: 'Pembayaran sedang diproses', en: 'Payment is processing' })}</h1>
+          <p class="muted">${L({ ms: 'Sesetengah bank mengambil masa beberapa minit. Kami akan emel anda sebaik ia disahkan.', en: 'Some banks take a few minutes. We’ll email you as soon as it’s confirmed.' })}</p>
+          <button class="btn btn-ghost" id="retry" style="margin-top:18px">${L({ ms: 'Semak semula', en: 'Check again' })}</button>`,
+        failed: () => `<div class="badge-ico bad-ico">${ico('x')}</div><h1>${L({ ms: 'Pembayaran tidak berjaya', en: 'Payment unsuccessful' })}</h1>
+          <p class="muted">${L({ ms: 'Tiada caj dibuat. Anda boleh cuba semula atau guna kaedah lain.', en: 'You were not charged. Try again or use another method.' })}</p>
+          <a class="btn btn-primary" href="checkout.html" style="margin-top:18px">${L({ ms: 'Cuba Lagi', en: 'Try Again' })}</a>
+          <p style="margin-top:12px"><a class="small" data-wa="${esc(L({ ms: 'Hai, pembayaran saya tidak berjaya: ', en: 'Hi, my payment failed: ' }) + (orderId || ''))}" href="#" target="_blank" rel="noopener">${L({ ms: 'Perlukan bantuan? WhatsApp kami', en: 'Need help? WhatsApp us' })}</a></p>`,
+        missing: () => `<div class="badge-ico bad-ico">${ico('x')}</div><h1>${L({ ms: 'Pesanan tidak dijumpai', en: 'Order not found' })}</h1><p class="muted">${L({ ms: 'Sila semak emel anda atau hubungi kami.', en: 'Please check your email or contact us.' })}</p>`
+      };
+      const render = (s, r) => { state = s; last = r || last; view.innerHTML = states[s](last); Site.decorate(view); const b = $('#retry'); if (b) b.onclick = () => poll(6); };
+      document.addEventListener('langchange', () => render(state));
+
+      async function poll(tries) {
+        render('checking');
+        for (let i = 0; i < tries; i++) {
+          try {
+            const r = await Site.call('orderStatus', { orderId, billCode });
+            if (!r.ok) return render('missing');
+            if (['paid', 'live'].includes(r.status)) return render('paid', r);
+            if (r.status === 'failed' && (i >= 1 || failedHint)) return render('failed');
+          } catch (e) { /* retry */ }
+          await new Promise((res) => setTimeout(res, 2500));
+        }
+        render(failedHint ? 'failed' : 'pending');
+      }
+      if (!orderId || !billCode) render('missing'); else poll(failedHint ? 2 : 8);
+    })();
+  </script>
+</body>
+</html>

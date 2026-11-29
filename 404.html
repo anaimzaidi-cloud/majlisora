@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAJLISORA</title>
+  <meta name="robots" content="noindex">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f7f3ec; color: #141210; font-family: Georgia, serif; text-align: center; }
+    .box { padding: 40px 24px; }
+    .mk { width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 18px; background: #0B0B0B; display: grid; place-items: center; }
+    .mk svg { width: 46px; color: #fff; }
+    h1 { font-weight: 500; margin: 0 0 8px; }
+    p { color: #6b645c; margin: 6px 0; }
+    a { color: #141210; }
+    .spin { width: 22px; height: 22px; border: 2px solid #e6ddcd; border-top-color: #B89B5E; border-radius: 50%; margin: 18px auto; animation: s 1s linear infinite; }
+    @keyframes s { to { transform: rotate(360deg); } }
+  </style>
+  <script>
+    // Short wedding links:  <site>/<link-name>[/album|/rsvp|/pass|/usher|/dashboard][?…]
+    // GitHub Pages serves this page for every unknown path, so the router lives here.
+    (function () {
+      var seg = location.pathname.split('/').filter(Boolean);
+      // Project site on github.io → first segment is the repository name
+      var base = /\.github\.io$/i.test(location.hostname) && seg.length ? '/' + seg.shift() + '/' : '/';
+      var slug = (seg[0] || '').toLowerCase();
+      var page = { '': 'index.html', rsvp: 'index.html', album: 'photos.html', foto: 'photos.html', pass: 'guest.html', usher: 'kaunter.html', dashboard: 'dashboard.html' }[(seg[1] || '').toLowerCase()];
+      if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(slug) || !page || seg.length > 2) return;
+      var q = new URLSearchParams(location.search);
+      q.set('w', slug);
+      location.replace(base + 'app/' + page + '?' + q.toString() + ((seg[1] || '') === 'rsvp' ? '#rsvp' : location.hash));
+    })();
+  </script>
+</head>
+<body>
+  <div class="box">
+    <div class="mk"><svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="currentColor"><path d="M22 98V58a19 19 0 0 1 38 0v40M60 58a19 19 0 0 1 38 0v40" stroke-width="6.5"/><path d="M32 98V60a9 9 0 0 1 18 0v38M70 98V60a9 9 0 0 1 18 0v38" stroke-width="2.2" opacity=".55"/></g><path d="M60 12l3.2 8.3 8.3 3.2-8.3 3.2L60 35l-3.2-8.3-8.3-3.2 8.3-3.2z" fill="#E6D8B8"/></svg></div>
+    <div class="spin"></div>
+    <h1>Halaman tidak dijumpai</h1>
+    <p>Page not found — please check your link.</p>
+    <p><a id="home" href="/">MAJLISORA</a></p>
+  </div>
+  <script>
+    var s = location.pathname.split('/').filter(Boolean);
+    document.getElementById('home').href = /\.github\.io$/i.test(location.hostname) && s.length ? '/' + s[0] + '/' : '/';
+    document.querySelector('.spin').style.display = 'none';
+  </script>
+</body>
+</html>

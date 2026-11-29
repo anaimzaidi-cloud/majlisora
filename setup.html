@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ms" data-title-ms="Setup Majlis · MAJLISORA" data-title-en="Wedding Setup · MAJLISORA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Setup · MAJLISORA</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0B0B">
+  <link rel="icon" href="assets/majlisora-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=20261231">
+  <style>
+    .wz { display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: start; }
+    .progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 22px; }
+    .progress button { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: 600 .8rem var(--sans); color: var(--muted); }
+    .progress button::before { content: ""; display: block; height: 4px; border-radius: 999px; background: var(--line); margin-bottom: 8px; }
+    .progress button.done::before, .progress button.on::before { background: linear-gradient(90deg, var(--gold), var(--jade)); }
+    .progress button.on { color: var(--jade); }
+    .wz h1 { font-size: 1.9rem; margin-bottom: 4px; font-weight: 500; }
+    .wz h3 { font: 600 .95rem var(--sans); margin: 18px 0 10px; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg label { padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); cursor: pointer; text-align: center; font-weight: 600; font-size: .92rem; }
+    .seg label:has(input:checked) { border-color: var(--jade); background: var(--cream); color: var(--jade); }
+    .seg input { position: absolute; opacity: 0; }
+    .tp-cats { display: flex; gap: 6px; margin: 14px 0 12px; flex-wrap: wrap; }
+    .tp-cats button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font: 500 .85rem var(--sans); color: var(--muted); cursor: pointer; }
+    .tp-cats button.on { background: var(--jade); color: #fff; border-color: var(--jade); }
+    .tgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .tgrid label { cursor: pointer; border-radius: 14px; overflow: hidden; border: 2px solid var(--line); background: #fff; }
+    .tgrid label:has(input:checked) { border-color: var(--jade); box-shadow: 0 0 0 4px rgba(184,155,94,.35); }
+    .tgrid input { position: absolute; opacity: 0; }
+    .tgrid i { display: block; aspect-ratio: 1; background: var(--tile); background-size: 46px; }
+    .tgrid small { display: block; padding: 6px 4px; font-size: .7rem; font-weight: 600; text-align: center; }
+    .nav-btns { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+    .preview { position: sticky; top: 18px; }
+    .preview .device { width: 300px; }
+    .preview p { text-align: center; margin-top: 12px; }
+    .slots-hint { font-size: .85rem; color: var(--jade); background: var(--cream); border-radius: 10px; padding: 10px 12px; }
+    .done-links { display: grid; gap: 10px; margin: 18px 0; }
+    .lk { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--cream); }
+    .lk i { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--gold-2); background: var(--jade); flex: none; }
+    .lk i svg { width: 18px; height: 18px; }
+    .lk div { flex: 1; min-width: 0; }
+    .lk b { display: block; font-size: .92rem; }
+    .lk small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lk button, .lk a.btn { padding: 8px 14px; font-size: .8rem; }
+    .slug-in { display: flex; align-items: stretch; margin: 0 !important; font-size: 1rem !important; font-weight: 400 !important; color: inherit !important; }
+    .slug-in b { display: grid; place-items: center; padding: 0 12px; border: 1.5px solid var(--line); border-right: 0; border-radius: 12px 0 0 12px; background: var(--cream); color: var(--muted); font-weight: 500; white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+    .slug-in input { border-radius: 0 12px 12px 0 !important; font-weight: 600; }
+    .ok-t { color: #1d6b46; } .bad-t { color: #b42345; }
+    .link-preview { display: grid; gap: 8px; margin: 8px 0 18px; }
+    .link-preview div { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--cream); border: 1px solid var(--line); font-size: .9rem; }
+    .link-preview code { font: 600 .92rem var(--sans); color: var(--jade); word-break: break-all; }
+    .link-preview small { color: var(--muted); white-space: nowrap; }
+    .upsell { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--gold); background: #fbf6ea; }
+    .upsell > i svg { width: 22px; height: 22px; color: var(--gold); }
+    .upsell span { flex: 1; }
+    .keybox { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; border-radius: 14px; background: #fbf6ea; border: 1px dashed var(--gold); }
+    .keybox code { font: 700 1.3rem ui-monospace, Menlo, monospace; letter-spacing: .12em; color: #6b5532; }
+    @media (max-width: 900px) { .wz { grid-template-columns: 1fr; } .preview { position: static; } .tgrid { grid-template-columns: repeat(3, 1fr); } }
+  </style>
+</head>
+<body class="page">
+  <div class="page-wrap">
+    <div class="mini-nav"><a class="logo" href="index.html"><span class="mark"></span><span class="wordmark">MAJLISORA</span></a>
+      <span style="display:flex;gap:12px;align-items:center"><span class="secure" id="planTag"></span><span data-langtoggle></span></span></div>
+
+    <div class="card" id="loading"><p class="muted"><span lang="ms">Memuatkan…</span><span lang="en">Loading…</span></p></div>
+    <div class="card" id="bad" hidden><h2><span lang="ms">Pautan setup tidak sah</span><span lang="en">Invalid setup link</span></h2>
+      <p class="muted" style="margin-top:8px"><span lang="ms">Sila guna pautan dalam emel pengesahan pembayaran anda, atau WhatsApp kami.</span><span lang="en">Please use the link in your payment confirmation email, or WhatsApp us.</span></p>
+      <a class="btn btn-ghost" data-wa href="#" target="_blank" rel="noopener" style="margin-top:14px">WhatsApp</a></div>
+
+    <div class="wz" id="wizard" hidden>
+      <form class="card" id="wf" novalidate>
+        <div class="progress" id="prog">
+          <button type="button" data-go="0">1 · <span lang="ms">Pengantin</span><span lang="en">Couple</span></button>
+          <button type="button" data-go="1">2 · <span lang="ms">Majlis</span><span lang="en">Event</span></button>
+          <button type="button" data-go="2">3 · <span lang="ms">Tema</span><span lang="en">Theme</span></button>
+          <button type="button" data-go="3">4 · <span lang="ms">Hubungan</span><span lang="en">Contacts</span></button>
+          <button type="button" data-go="4">5 · <span lang="ms">Pautan</span><span lang="en">Link</span></button>
+        </div>
+
+        <!-- Step 1 -->
+        <div data-step="0">
+          <h1><span lang="ms">Siapa pengantin?</span><span lang="en">Who’s getting married?</span></h1>
+          <p class="muted"><span lang="ms">Nama ringkas dipaparkan besar pada kad jemputan.</span><span lang="en">The short name is shown large on the invitation.</span></p>
+          <h3><span lang="ms">Pengantin lelaki</span><span lang="en">Groom</span></h3>
+          <div class="row2"><label class="field"><span><span lang="ms">Nama penuh</span><span lang="en">Full name</span></span><input name="groomFull" maxlength="100" placeholder="Muhammad Aiman Bin Rashid"></label>
+            <label class="field"><span><span lang="ms">Nama ringkas</span><span lang="en">Short name</span></span><input name="groomShort" maxlength="30" placeholder="Aiman"></label></div>
+          <div class="row2"><label class="field"><span><span lang="ms">Nama bapa</span><span lang="en">Father’s name</span></span><input name="gFather" maxlength="100"></label><label class="field"><span><span lang="ms">Nama ibu</span><span lang="en">Mother’s name</span></span><input name="gMother" maxlength="100"></label></div>
+          <h3><span lang="ms">Pengantin perempuan</span><span lang="en">Bride</span></h3>
+          <div class="row2"><label class="field"><span><span lang="ms">Nama penuh</span><span lang="en">Full name</span></span><input name="brideFull" maxlength="100" placeholder="Nur Sofea Binti Kamal"></label>
+            <label class="field"><span><span lang="ms">Nama ringkas</span><span lang="en">Short name</span></span><input name="brideShort" maxlength="30" placeholder="Sofea"></label></div>
+          <div class="row2"><label class="field"><span><span lang="ms">Nama bapa</span><span lang="en">Father’s name</span></span><input name="bFather" maxlength="100"></label><label class="field"><span><span lang="ms">Nama ibu</span><span lang="en">Mother’s name</span></span><input name="bMother" maxlength="100"></label></div>
+          <h3><span lang="ms">Majlis ini dianjurkan oleh pihak</span><span lang="en">This majlis is hosted by the</span></h3>
+          <div class="seg"><label><input type="radio" name="host" value="groom" checked><span lang="ms">Pengantin lelaki</span><span lang="en">Groom’s family</span></label><label><input type="radio" name="host" value="bride"><span lang="ms">Pengantin perempuan</span><span lang="en">Bride’s family</span></label></div>
+        </div>
+
+        <!-- Step 2 -->
+        <div data-step="1" hidden>
+          <h1><span lang="ms">Bila & di mana?</span><span lang="en">When & where?</span></h1>
+          <p class="muted"><span lang="ms">Tetamu akan pilih slot masa ketibaan — dewan tak sesak.</span><span lang="en">Guests choose an arrival slot — no crowded hall.</span></p>
+          <div class="row3" style="margin-top:16px">
+            <label class="field"><span><span lang="ms">Tarikh</span><span lang="en">Date</span></span><input name="date" type="date"></label>
+            <label class="field"><span><span lang="ms">Mula</span><span lang="en">Start</span></span><input name="startTime" type="time" value="11:00"></label>
+            <label class="field"><span><span lang="ms">Tamat</span><span lang="en">End</span></span><input name="endTime" type="time" value="16:00"></label>
+          </div>
+          <div class="row2">
+            <label class="field"><span><span lang="ms">Panjang setiap slot</span><span lang="en">Slot length</span></span><select name="slotMinutes" id="slotSel"></select></label>
+            <label class="field"><span><span lang="ms">Jangkaan jumlah tetamu</span><span lang="en">Expected guests</span></span><input name="totalPax" type="number" min="10" max="5000" value="500"></label>
+          </div>
+          <p class="slots-hint" id="slotsHint"></p>
+          <label class="field" style="margin-top:14px"><span><span lang="ms">Nama tempat</span><span lang="en">Venue name</span></span><input name="venueName" maxlength="100" placeholder="Dewan Seri Melati"></label>
+          <label class="field"><span><span lang="ms">Alamat</span><span lang="en">Address</span></span><input name="venueAddress" maxlength="200" placeholder="Seksyen 7, 40000 Shah Alam, Selangor"><small><span lang="ms">Untuk butang Waze & Google Maps.</span><span lang="en">Used for the Waze & Google Maps buttons.</span></small></label>
+        </div>
+
+        <!-- Step 3 -->
+        <div data-step="2" hidden>
+          <h1><span lang="ms">Pilih tema</span><span lang="en">Choose a theme</span></h1>
+          <p class="muted"><span lang="ms">30 tema dalam 3 kategori. Lihat pratonton di sebelah — boleh tukar bila-bila masa.</span><span lang="en">30 themes in 3 categories. See the preview alongside — change it anytime.</span></p>
+          <div class="tp-cats" id="tpCats"></div>
+          <div class="tgrid" id="tgrid"></div>
+        </div>
+
+        <!-- Step 4 -->
+        <div data-step="3" hidden>
+          <h1><span lang="ms">Hubungan & sentuhan akhir</span><span lang="en">Contacts & finishing touches</span></h1>
+          <p class="muted"><span lang="ms">Tetamu boleh hubungi wakil melalui WhatsApp terus dari jemputan.</span><span lang="en">Guests can WhatsApp your representatives straight from the invitation.</span></p>
+          <h3><span lang="ms">Wakil pihak lelaki</span><span lang="en">Groom’s side contact</span></h3>
+          <div class="row2"><label class="field"><span><span lang="ms">Nama</span><span lang="en">Name</span></span><input name="c1Name" maxlength="40"></label><label class="field"><span><span lang="ms">Telefon</span><span lang="en">Phone</span></span><span class="phone-in"><b>+60</b><input name="c1Phone" type="tel" inputmode="numeric" maxlength="14"></span></label></div>
+          <h3><span lang="ms">Wakil pihak perempuan</span><span lang="en">Bride’s side contact</span></h3>
+          <div class="row2"><label class="field"><span><span lang="ms">Nama</span><span lang="en">Name</span></span><input name="c2Name" maxlength="40"></label><label class="field"><span><span lang="ms">Telefon</span><span lang="en">Phone</span></span><span class="phone-in"><b>+60</b><input name="c2Phone" type="tel" inputmode="numeric" maxlength="14"></span></label></div>
+          <label class="field"><span><span lang="ms">Hashtag (pilihan)</span><span lang="en">Hashtag (optional)</span></span><input name="hashtag" maxlength="40" placeholder="#AimanSofeaSelamanya"></label>
+          <label class="field"><span><span lang="ms">Kisah ringkas anda (pilihan)</span><span lang="en">Your short story (optional)</span></span><textarea name="story" rows="4" maxlength="2000" data-ph-ms="Bagaimana anda bertemu… (boleh dipecahkan kepada bab di dashboard)" data-ph-en="How you met… (you can split it into chapters in the dashboard)"></textarea></label>
+        </div>
+
+        <!-- Step 5: wedding link & domain -->
+        <div data-step="4" hidden>
+          <h1><span lang="ms">Pautan majlis anda</span><span lang="en">Your wedding link</span></h1>
+          <p class="muted"><span lang="ms">Inilah pautan yang anda kongsi kepada tetamu untuk RSVP & lihat jemputan.</span><span lang="en">This is the link you share with guests to RSVP and view the invitation.</span></p>
+          <div id="slugEdit">
+            <label class="field" style="margin-top:16px"><span><span lang="ms">Nama pautan</span><span lang="en">Link name</span></span>
+              <span class="slug-in"><b id="slugHost"></b><input name="slug" maxlength="30" autocomplete="off" spellcheck="false" placeholder="naim-nayli"></span>
+              <small id="slugMsg"></small></label>
+          </div>
+          <div class="link-preview" id="linkPreview"></div>
+          <div id="domainBox" hidden>
+            <h3><span lang="ms">Domain sendiri</span><span lang="en">Your own domain</span> <span class="tag" id="domainTag"></span></h3>
+            <div class="seg" style="margin-bottom:12px">
+              <label><input type="radio" name="domainMode" value="buy" checked><span lang="ms">Uruskan untuk saya</span><span lang="en">Register it for me</span></label>
+              <label><input type="radio" name="domainMode" value="own"><span lang="ms">Saya sudah ada domain</span><span lang="en">I already own one</span></label>
+            </div>
+            <label class="field"><span><span lang="ms">Domain pilihan</span><span lang="en">Preferred domain</span></span><input name="domain" maxlength="63" autocomplete="off" spellcheck="false" placeholder="naimnayli.com"><small id="domainMsg"></small></label>
+            <p class="small muted"><span lang="ms">Biasanya aktif dalam 1–2 hari bekerja. Kami emel anda sebaik siap — pautan pilihan anda berfungsi sementara itu.</span><span lang="en">Usually live within 1–2 working days. We’ll email you when it’s ready — your chosen link works in the meantime.</span></p>
+          </div>
+          <div class="upsell" id="domainUpsell" hidden>
+            <i data-ico="star"></i><span><b><span lang="ms">Mahu domain sendiri?</span><span lang="en">Want your own domain?</span></b><br>
+            <span class="small"><span lang="ms">cth. naimnayli.com — tambahan</span><span lang="en">e.g. naimnayli.com — add-on</span> <span id="upsellPrice"></span>.</span></span>
+            <a class="btn btn-ghost" data-wa href="#" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </div>
+
+        <p class="err" id="err" hidden></p>
+        <div class="nav-btns">
+          <button type="button" class="btn btn-ghost" id="back">←</button>
+          <button type="button" class="btn btn-primary" id="next">→</button>
+        </div>
+      </form>
+
+      <aside class="preview">
+        <div class="device"><div class="phone"><div class="screen"><iframe id="pv" title="Preview"></iframe></div></div></div>
+        <p class="small muted"><span lang="ms">Pratonton jemputan anda</span><span lang="en">Your invitation preview</span></p>
+      </aside>
+    </div>
+
+    <div class="card" id="done" hidden style="max-width:720px;margin:0 auto"></div>
+  </div>
+
+  <script src="platform-config.js?v=20261231"></script>
+  <script src="app/themes.js?v=20261231"></script>
+  <script src="app/boot.js?v=20261231"></script>
+  <script src="site.js?v=20261231"></script>
+  <script>
+    (function () {
+      const { P, $, $$, esc, ico, params, L } = Site;
+      const token = params.get('token') || '';
+      const form = $('#wf'), F = form.elements;
+      const demoQ = params.has('demo') ? '&demo' : '';
+      let step = 0, plan = 'majlis', theme = 'peranakan-kaca', tCat = 'premium', lastDone = null;
+      let rights = { path: true, sub: false, custom: false, customAddon: false }, subRoot = '', fixedSlug = '', slugOk = false, domainInfo = null;
+      const LAST = 4;
+      const PREVIEW = 'demo-preview-' + token.slice(-6);
+
+      function renderStatic() {
+        const sel = F.slotMinutes.value || '60';
+        $('#slotSel').innerHTML = [[30, { ms: '30 minit', en: '30 minutes' }], [60, { ms: '1 jam', en: '1 hour' }], [90, { ms: '1 jam 30 minit', en: '1 h 30 min' }], [120, { ms: '2 jam', en: '2 hours' }]]
+          .map(([v, l]) => `<option value="${v}" ${String(v) === sel ? 'selected' : ''}>${L(l)}</option>`).join('');
+        $('#back').textContent = L({ ms: '← Kembali', en: '← Back' });
+        $('#next').textContent = step === LAST ? L({ ms: 'Siapkan Jemputan ✓', en: 'Create My Invitation ✓' }) : L({ ms: 'Seterusnya →', en: 'Next →' });
+        renderLink();
+        $('#tpCats').innerHTML = Object.entries(THEMES.CATS).map(([k, v]) => `<button type="button" data-tc="${k}" class="${k === tCat ? 'on' : ''}">${esc(L(v))} · ${esc(L(v.desc))}</button>`).join('');
+        $('#tgrid').innerHTML = THEMES.list.filter((t) => t.cat === tCat).map((t) => `
+          <label title="${esc(L(t.tag))}"><input type="radio" name="theme" value="${t.id}" ${t.id === theme ? 'checked' : ''}><i style="--tile:${THEMES.tileUrl(t).replace(/"/g, '&quot;')}"></i><small>${esc(L(t.name))}</small></label>`).join('');
+        slotsHint();
+        if (lastDone) showDone(lastDone);
+      }
+      $('#tpCats').addEventListener('click', (e) => { const b = e.target.closest('[data-tc]'); if (b) { tCat = b.dataset.tc; renderStatic(); } });
+      $('#tgrid').addEventListener('change', (e) => { theme = e.target.value; preview(); });
+
+      const ph = (v) => v.replace(/\D/g, '').replace(/^60/, '').replace(/^(?!0)/, '0');
+      function data() {
+        return {
+          theme, host: F.host.value, hashtag: F.hashtag.value.trim(),
+          groom: { full: F.groomFull.value.trim(), short: F.groomShort.value.trim() }, bride: { full: F.brideFull.value.trim(), short: F.brideShort.value.trim() },
+          groomParents: { father: F.gFather.value.trim(), mother: F.gMother.value.trim() }, brideParents: { father: F.bFather.value.trim(), mother: F.bMother.value.trim() },
+          date: F.date.value, startTime: F.startTime.value, endTime: F.endTime.value, slotMinutes: Number(F.slotMinutes.value || 60), totalPax: Number(F.totalPax.value),
+          venue: { name: F.venueName.value.trim(), address: F.venueAddress.value.trim() },
+          contacts: { groom: [{ name: F.c1Name.value.trim(), phone: ph(F.c1Phone.value) }], bride: [{ name: F.c2Name.value.trim(), phone: ph(F.c2Phone.value) }] },
+          story: F.story.value.trim()
+        };
+      }
+      function fill(c) {
+        const set = (n, v) => { if (v !== undefined && v !== null && F[n]) F[n].value = v; };
+        set('groomFull', c.groom?.full); set('groomShort', c.groom?.short); set('brideFull', c.bride?.full); set('brideShort', c.bride?.short);
+        set('gFather', c.groomParents?.father); set('gMother', c.groomParents?.mother); set('bFather', c.brideParents?.father); set('bMother', c.brideParents?.mother);
+        set('date', c.date); set('startTime', c.startTime); set('endTime', c.endTime); set('totalPax', c.totalPax);
+        if (c.slotMinutes) F.slotMinutes.value = c.slotMinutes;
+        set('venueName', c.venue?.name); set('venueAddress', c.venue?.address); set('hashtag', c.hashtag);
+        const g = (c.contacts?.groom || [])[0], b = (c.contacts?.bride || [])[0];
+        if (g) { set('c1Name', g.name); set('c1Phone', String(g.phone).replace(/^60/, '0')); }
+        if (b) { set('c2Name', b.name); set('c2Phone', String(b.phone).replace(/^60/, '0')); }
+        if (c.theme) { theme = c.theme; tCat = THEMES.get(theme).cat; }
+        if (c.host) form.querySelector(`input[name=host][value="${c.host}"]`).checked = true;
+      }
+
+      // ---------- Live preview (their own names, in the chosen theme) ----------
+      let pvTimer;
+      function preview() {
+        clearTimeout(pvTimer);
+        pvTimer = setTimeout(() => {
+          const d = data();
+          const cfg = { ...P.DEMO_WEDDING, ...d, plan,
+            groom: { full: d.groom.full || 'Nama Penuh Pengantin Lelaki', short: d.groom.short || L({ ms: 'Lelaki', en: 'Groom' }) },
+            bride: { full: d.bride.full || 'Nama Penuh Pengantin Perempuan', short: d.bride.short || L({ ms: 'Perempuan', en: 'Bride' }) },
+            date: d.date || P.DEMO_WEDDING.date, venue: { name: d.venue.name || L({ ms: 'Nama Dewan', en: 'Venue Name' }), address: d.venue.address },
+            startTime: d.startTime < d.endTime ? d.startTime : '11:00', endTime: d.startTime < d.endTime ? d.endTime : '16:00', contacts: P.DEMO_WEDDING.contacts };
+          const all = JSON.parse(localStorage.getItem('wp_demo_tenants') || '{}');
+          all[PREVIEW] = cfg; localStorage.setItem('wp_demo_tenants', JSON.stringify(all));
+          $('#pv').src = `app/index.html?w=${PREVIEW}&lang=${Site.lang}&_=${Date.now()}`;
+        }, 500);
+      }
+      function fit() { const f = $('#pv'), s = f.parentElement.clientWidth / 390; f.style.transform = `scale(${s})`; f.style.height = (f.parentElement.clientHeight / s) + 'px'; }
+      window.addEventListener('resize', fit);
+
+      function slotsHint() {
+        const d = data();
+        if (!d.startTime || !d.endTime || d.startTime >= d.endTime) { $('#slotsHint').textContent = L({ ms: 'Masa tamat mesti selepas masa mula.', en: 'End time must be after start time.' }); return; }
+        const s = WP.buildSlots(d.startTime, d.endTime, d.slotMinutes);
+        const per = Math.ceil((d.totalPax || 0) / s.length);
+        $('#slotsHint').textContent = L({ ms: `${s.length} slot · kira-kira ${per} tetamu setiap slot (${s[0].label.ms} … ${s[s.length - 1].label.ms})`,
+          en: `${s.length} slots · about ${per} guests per slot (${s[0].label.en} … ${s[s.length - 1].label.en})` });
+      }
+
+      // ---------- Steps ----------
+      const err = (m) => { $('#err').textContent = m ? L(m) : ''; $('#err').hidden = !m; };
+      function valid(i) {
+        const d = data();
+        if (i === 0 && (!d.groom.full || !d.groom.short || !d.bride.full || !d.bride.short)) return { ms: 'Sila isi nama penuh & nama ringkas kedua-dua pengantin.', en: 'Please fill in the full and short names of both bride and groom.' };
+        if (i === 1 && !d.date) return { ms: 'Sila pilih tarikh majlis.', en: 'Please choose the wedding date.' };
+        if (i === 1 && !(d.startTime < d.endTime)) return { ms: 'Masa tamat mesti selepas masa mula.', en: 'End time must be after start time.' };
+        if (i === 1 && !d.venue.name) return { ms: 'Sila isi nama tempat.', en: 'Please enter the venue name.' };
+        if (i === 4 && !fixedSlug && !slugOk) return { ms: 'Sila pilih nama pautan yang tersedia.', en: 'Please choose an available link name.' };
+        if (i === 4 && rights.custom && F.domain.value.trim() && !validDomain(F.domain.value)) return { ms: 'Domain tidak sah (cth. naimnayli.com).', en: 'Invalid domain (e.g. naimnayli.com).' };
+        return '';
+      }
+      function go(i) {
+        step = Math.max(0, Math.min(LAST, i));
+        $$('[data-step]').forEach((el) => (el.hidden = Number(el.dataset.step) !== step));
+        $$('#prog button').forEach((b, k) => { b.classList.toggle('on', k === step); b.classList.toggle('done', k < step); });
+        $('#back').style.visibility = step ? 'visible' : 'hidden';
+        renderStatic();
+        err('');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      $('#prog').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-go]'); if (!b) return;
+        const to = Number(b.dataset.go);
+        for (let k = 0; k < to; k++) { const m = valid(k); if (m) { go(k); return err(m); } }
+        go(to);
+      });
+      $('#back').onclick = () => go(step - 1);
+      $('#next').onclick = async () => {
+        const m = valid(step); if (m) return err(m);
+        if (step < LAST) return go(step + 1);
+        const btn = $('#next'); btn.disabled = true; btn.textContent = L({ ms: 'Menyediakan majlis anda…', en: 'Creating your wedding…' });
+        try {
+          const res = await Site.call('saveSetup', { token, data: data(), appBase: new URL('app/', location.href).href, lang: Site.lang,
+            slug: fixedSlug ? '' : Site.slugify(F.slug.value), domain: rights.custom ? F.domain.value.trim() : '', domainMode: F.domainMode.value });
+          if (!res.ok) {
+            const msg = { INVALID: { ms: 'Sila semak semula maklumat anda.', en: 'Please check your details.' }, SLUG_TAKEN: { ms: 'Nama pautan sudah digunakan — pilih yang lain.', en: 'That link name is taken — choose another.' }, INVALID_DOMAIN: { ms: 'Domain tidak sah.', en: 'Invalid domain.' } }[res.error];
+            btn.disabled = false; go(res.error === 'SLUG_TAKEN' || res.error === 'INVALID_DOMAIN' ? 4 : step); err(msg || { ms: 'Maaf, ralat berlaku. Cuba lagi.', en: 'Sorry, something went wrong. Please try again.' }); return;
+          }
+          showDone(res);
+        } catch (e) { err({ ms: 'Tiada sambungan internet. Cuba lagi.', en: 'No internet connection. Please try again.' }); btn.disabled = false; go(step); }
+      };
+      form.addEventListener('input', () => { slotsHint(); preview(); });
+      form.addEventListener('change', () => { slotsHint(); preview(); });
+
+      // ---------- Link name & domain ----------
+      const validDomain = (v) => /^(?=.{4,63}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(v.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, ''));
+      let slugTimer, slugSeq = 0;
+      function suggestSlug(s) { if (!fixedSlug && !F.slug.value) { F.slug.value = s; checkSlug(); } }
+      async function checkSlug() {
+        if (fixedSlug) return;
+        const want = Site.slugify(F.slug.value), seq = ++slugSeq;
+        slugOk = false;
+        const msg = $('#slugMsg');
+        if (want.length < 3) { msg.className = 'bad-t'; msg.textContent = L({ ms: 'Sekurang-kurangnya 3 huruf (a–z, 0–9, -).', en: 'At least 3 characters (a–z, 0–9, -).' }); renderLink(); return; }
+        msg.className = ''; msg.textContent = L({ ms: 'Menyemak…', en: 'Checking…' });
+        const r = await Site.call('checkSlug', { slug: want, token });
+        if (seq !== slugSeq) return;
+        slugOk = !!r.available;
+        msg.className = slugOk ? 'ok-t' : 'bad-t';
+        msg.textContent = slugOk ? L({ ms: '✓ Tersedia', en: '✓ Available' }) : L({ TAKEN: { ms: '✕ Sudah digunakan — cuba yang lain', en: '✕ Already taken — try another' }, RESERVED: { ms: '✕ Nama ini tidak boleh digunakan', en: '✕ This name can’t be used' }, SHORT: { ms: '✕ Terlalu pendek', en: '✕ Too short' } }[r.reason] || { ms: '✕ Tidak tersedia', en: '✕ Not available' });
+        renderLink();
+      }
+      F.slug.addEventListener('input', () => { F.slug.value = F.slug.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-'); clearTimeout(slugTimer); slugTimer = setTimeout(checkSlug, 400); });
+      F.slug.addEventListener('blur', () => { F.slug.value = Site.slugify(F.slug.value); });
+      function renderLink() {
+        $('#slugHost').textContent = Site.publicHost() + '/';
+        $('#slugEdit').hidden = !!fixedSlug;
+        const s = fixedSlug || Site.slugify(F.slug.value) || 'nama-anda';
+        const rowL = (url, label) => `<div><code>${esc(url)}</code><small>${L(label)}</small></div>`;
+        const custom = rights.custom && F.domain.value.trim() ? F.domain.value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '') : '';
+        $('#linkPreview').innerHTML = rowL(Site.publicHost() + '/' + s, fixedSlug ? { ms: 'Pautan anda', en: 'Your link' } : { ms: 'Semua pakej', en: 'All plans' }) +
+          (rights.sub ? rowL(s + '.' + subRoot, { ms: 'Subdomain', en: 'Subdomain' }) : '') +
+          (custom ? rowL(custom, domainInfo && domainInfo.status === 'active' && domainInfo.name === custom ? { ms: '✓ Aktif', en: '✓ Live' } : { ms: 'Domain — sedang disediakan', en: 'Domain — being set up' }) : '');
+        $('#domainBox').hidden = !rights.custom;
+        $('#domainTag').textContent = Site.planOf(plan).domains.custom ? L({ ms: 'Termasuk', en: 'Included' }) : L({ ms: 'Tambahan dibayar', en: 'Paid add-on' });
+        $('#domainUpsell').hidden = !rights.customAddon;
+        $('#upsellPrice').textContent = Site.rm(P.DOMAIN_ADDON_PRICE);
+      }
+      F.domain.addEventListener('input', () => {
+        const v = F.domain.value.trim();
+        $('#domainMsg').className = v && !validDomain(v) ? 'bad-t' : '';
+        $('#domainMsg').textContent = v && !validDomain(v) ? L({ ms: 'Format: namaanda.com / .my / .com.my', en: 'Format: yourname.com / .my / .com.my' }) : '';
+        renderLink();
+      });
+      form.addEventListener('focusout', (e) => { if (e.target.name === 'brideShort' || e.target.name === 'groomShort') suggestSlug(Site.slugify(F.groomShort.value + '-' + F.brideShort.value)); });
+
+      // ---------- Done ----------
+      function showDone(res) {
+        lastDone = res;
+        $('#wizard').hidden = true;
+        const Lk = res.links, d = data();
+        const dq = demoQ ? '&demo' : '';
+        const share = L({ ms: `Assalamualaikum & salam sejahtera.\n\nDengan penuh kesyukuran, kami menjemput anda ke Majlis Walimatul Urus ${d.groom.short} & ${d.bride.short}.\n\nMohon sahkan kehadiran di sini:\n${Lk.invite}`,
+          en: `Assalamualaikum & warm greetings.\n\nWith gratitude, we invite you to the wedding reception of ${d.groom.short} & ${d.bride.short}.\n\nPlease RSVP here:\n${Lk.invite}` });
+        const row = (icon, title, url, cta) => url ? `<div class="lk"><i>${ico(icon)}</i><div><b>${L(title)}</b><small>${esc(url)}</small></div>
+          <button class="btn btn-ghost" data-copy="${esc(url)}">${L({ ms: 'Salin', en: 'Copy' })}</button><a class="btn btn-primary" href="${esc(url + dq)}" target="_blank" rel="noopener">${L(cta)}</a></div>` : '';
+        const open = { ms: 'Buka', en: 'Open' };
+        $('#done').innerHTML = `
+          <div class="center"><div style="width:76px;height:76px;margin:0 auto;border-radius:50%;display:grid;place-items:center;color:var(--gold-2);background:linear-gradient(180deg,#2b2724,#0b0a09)">${ico('check')}</div>
+          <h1 style="font-size:2rem;margin:16px 0 6px;font-weight:500">${res.created ? L({ ms: 'Tahniah! Majlis anda sudah siap.', en: 'Congratulations! Your wedding is live.' }) : L({ ms: 'Perubahan disimpan.', en: 'Changes saved.' })}</h1>
+          <p class="muted">${L({ ms: 'Semua pautan juga telah dihantar ke emel anda.', en: 'All links were also sent to your email.' })}</p></div>
+          <div class="done-links">
+            ${row('heart', Site.planOf(plan).flags.invite ? { ms: 'Jemputan untuk tetamu (RSVP)', en: 'Invitation for guests (RSVP)' } : { ms: 'Album tetamu (kongsi & imbas QR)', en: 'Guest album (share & scan the QR)' }, Lk.invite, open)}
+            ${Lk.short && Lk.short !== Lk.invite ? row('sparkle', { ms: 'Pautan pendek', en: 'Short link' }, Lk.short, open) : ''}
+            ${Lk.domainRequested ? `<div class="lk"><i>${ico('star')}</i><div><b>${esc(Lk.domainRequested)}</b><small>${L({ ms: 'Domain sendiri sedang disediakan — kami emel anda bila aktif', en: 'Own domain being set up — we’ll email you when it’s live' })}</small></div></div>` : ''}
+            ${row('chart', { ms: 'Dashboard anda', en: 'Your dashboard' }, Lk.dashboard, open)}
+            ${Site.planOf(plan).flags.invite ? row('camera', { ms: 'Album, menu & aturcara (QR meja)', en: 'Album, menu & programme (table QR)' }, Lk.album, open) : ''}
+            ${row('sparkle', { ms: 'Skrin dewan (paparan langsung)', en: 'Hall screen (live slideshow)' }, Lk.screen, open)}
+            ${row('qr', { ms: 'Cetak kad QR meja', en: 'Print table QR cards' }, Lk.print, { ms: 'Cetak', en: 'Print' })}
+            ${row('tablet', { ms: 'Aplikasi Usher (urus majlis di lokasi)', en: 'Usher App (manage the majlis onsite)' }, Lk.usher, open)}
+          </div>
+          <div class="keybox"><span><b>${L({ ms: 'Kunci dashboard', en: 'Dashboard key' })}</b><br><span class="small muted">${L({ ms: 'Diperlukan untuk log masuk. Rahsiakan.', en: 'Needed to sign in. Keep it private.' })}</span></span><code>${esc(res.adminKey)}</code></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+            <a class="btn btn-primary" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">${ico('chat')}${L({ ms: 'Kongsi Jemputan di WhatsApp', en: 'Share Invitation on WhatsApp' })}</a>
+            <button class="btn btn-ghost" id="editAgain">${L({ ms: 'Edit maklumat', en: 'Edit details' })}</button>
+          </div>`;
+        $('#done').hidden = false;
+        $('#editAgain').onclick = () => { lastDone = null; $('#done').hidden = true; $('#wizard').hidden = false; go(0); };
+        $$('[data-copy]').forEach((b) => b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✓'; });
+        window.scrollTo({ top: 0 });
+      }
+      document.addEventListener('langchange', () => { renderStatic(); if (!lastDone) preview(); });
+
+      // ---------- Load ----------
+      (async () => {
+        const res = token ? await Site.call('setupLoad', { token }) : { ok: false };
+        $('#loading').hidden = true;
+        if (!res.ok) { $('#bad').hidden = false; Site.decorate(); return; }
+        plan = res.plan; rights = res.domains || rights; subRoot = res.subRoot || ''; fixedSlug = res.slug || ''; domainInfo = res.domain;
+        if (domainInfo && domainInfo.name) { F.domain.value = domainInfo.name; if (domainInfo.mode) form.querySelector(`input[name=domainMode][value="${domainInfo.mode}"]`).checked = true; }
+        $('#planTag').innerHTML = `${ico('shield')}${esc(Site.planOf(plan).name)} · ${esc(res.order.email)}`;
+        renderStatic(); // build the slot-length options before pre-filling
+        if (res.config) fill(res.config);
+        else {
+          const [a, b] = String(res.order.coupleNames || '').split('&').map((s) => s.trim());
+          if (a) F.groomShort.value = a; if (b) F.brideShort.value = b;
+          if (a && b) suggestSlug(Site.slugify(a + '-' + b));
+          if (res.order.weddingDate) F.date.value = res.order.weddingDate;
+          if (res.order.theme && THEMES.list.some((t) => t.id === res.order.theme)) { theme = res.order.theme; tCat = THEMES.get(theme).cat; }
+        }
+        $('#wizard').hidden = false;
+        go(0); fit(); preview();
+      })();
+    })();
+  </script>
+</body>
+</html>
