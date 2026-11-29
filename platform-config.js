@@ -18,6 +18,8 @@ window.PLATFORM = {
   PUBLIC_HOST: 'majlisora.com',
   SUBDOMAIN_ROOT: 'majlisora.com',
   DOMAIN_ADDON_PRICE: 79,
+  // Live link for music control (iPad → laptop). Empty = wss://<PUBLIC_HOST> (the edge worker's /live route).
+  LIVE_BASE: '',
 
   // One-time price per event (pilot prices, Dec 2026). `flags` switch features on inside the wedding app.
   // Keep ids, prices, flags and domains the same as PLANS_ in apps-script/Code.gs.
@@ -25,7 +27,7 @@ window.PLATFORM = {
     {
       id: 'kenangan', name: 'Kenangan', price: 129,
       blurb: { ms: 'Setiap detik tetamu, satu album', en: 'Every guest moment, one album' },
-      flags: { invite: false, pass: false, album: true, hub: false, usher: false, live: false, seating: false },
+      flags: { invite: false, pass: false, album: true, hub: false, usher: false, live: false, seating: false, music: false },
       domains: { sub: false, custom: false, customAddon: false },
       features: [
         { ms: 'Album tetamu — gambar & video tanpa app (QR meja)', en: 'Guest album — photos & videos, no app (table QR)' },
@@ -38,7 +40,7 @@ window.PLATFORM = {
     {
       id: 'majlis', name: 'Majlis', price: 249, popular: true,
       blurb: { ms: 'Paling popular — jemputan, RSVP & kenangan', en: 'Most popular — invitation, RSVP & memories' },
-      flags: { invite: true, pass: true, album: true, hub: true, usher: false, live: false, seating: false },
+      flags: { invite: true, pass: true, album: true, hub: true, usher: false, live: false, seating: false, music: false },
       domains: { sub: true, custom: false, customAddon: true },
       features: [
         { ms: 'Semua dalam Kenangan', en: 'Everything in Kenangan' },
@@ -51,20 +53,21 @@ window.PLATFORM = {
     {
       id: 'pro', name: 'Majlis Pro', price: 449,
       blurb: { ms: 'Untuk majlis besar — sistem cadangkan, anda tekan', en: 'For big weddings — the system suggests, you tap' },
-      flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: false },
+      flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: false, music: true },
       domains: { sub: true, custom: true, customAddon: false },
       features: [
         { ms: 'Semua dalam Majlis', en: 'Everything in Majlis' },
         { ms: 'Aplikasi Usher: urus & kemas kini majlis di lokasi', en: 'Usher App: update & manage the majlis onsite' },
         { ms: 'Kiraan tetamu & cenderahati secara langsung', en: 'Live guest & door-gift count' },
         { ms: 'Dashboard Live + cadangan tindakan', en: 'Live dashboard + recommended actions' },
+        { ms: 'Kawalan muzik majlis dari iPad (tanpa wayar)', en: 'Wedding music controlled from an iPad (wireless)' },
         { ms: 'Bantuan setup oleh pasukan MAJLISORA', en: 'Setup help from the MAJLISORA team' }
       ]
     },
     {
       id: 'prestige', name: 'Majlis Prestige', price: 899, prestige: true,
       blurb: { ms: 'Untuk majlis berprestij — imbas, terus ke meja', en: 'For distinguished weddings — scan, straight to the table' },
-      flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: true },
+      flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: true, music: true },
       domains: { sub: true, custom: true, customAddon: false },
       features: [
         { ms: 'Semua dalam Majlis Pro', en: 'Everything in Majlis Pro' },

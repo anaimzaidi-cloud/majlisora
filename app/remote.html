@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Kawalan Muzik · {{couple}}</title>
+  <meta name="theme-color" content="#0B0B0B">
+  <link rel="icon" href="../assets/majlisora-mark.svg">
+  <link rel="apple-touch-icon" href="../assets/majlisora-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stage.css?v=20270103">
+  <style>
+    body { overscroll-behavior: none; }
+    .wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; padding: 18px 22px max(22px, env(safe-area-inset-bottom)); }
+    .player { display: flex; flex-direction: column; gap: 16px; background: radial-gradient(80% 60% at 20% 0%, rgba(201,169,106,.18), transparent 60%), var(--k-panel); }
+    .title { font: 500 clamp(1.8rem, 4vw, 2.7rem) var(--k-serif); line-height: 1.12; min-height: 2.3em; }
+    .k-progress { height: 8px; cursor: pointer; }
+    .transport { display: flex; justify-content: center; align-items: center; gap: 22px; margin: 4px 0; }
+    .transport button { width: 72px; height: 72px; border-radius: 50%; border: 1px solid var(--k-line); background: rgba(255,255,255,.05); font-size: 1.6rem; }
+    .transport .big { width: 104px; height: 104px; border: 0; background: linear-gradient(180deg, #E6D8B8, #C9A96A); color: #141210; font-size: 2.4rem; box-shadow: 0 18px 44px -16px rgba(201,169,106,.9); }
+    .transport button:active { transform: scale(.96); }
+    .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .quick .k-btn { padding: 16px; border-radius: 16px; font-size: 1rem; }
+    .vol { display: flex; align-items: center; gap: 12px; }
+    .vol span { min-width: 46px; text-align: right; color: var(--k-mute); font-variant-numeric: tabular-nums; }
+    .vol input { height: 34px; }
+    .moments { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .moments button { text-align: left; padding: 16px; border-radius: 18px; border: 1px solid var(--k-line); background: rgba(255,255,255,.03); min-height: 92px; display: grid; align-content: space-between; gap: 6px; }
+    .moments b { font: 500 1.1rem var(--k-serif); }
+    .moments small { color: var(--k-mute); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .moments button.none { opacity: .45; }
+    .moments button.playing { border-color: var(--k-gold); background: linear-gradient(135deg, rgba(201,169,106,.28), rgba(201,169,106,.05)); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs button { flex: 1; padding: 12px; border-radius: 14px; border: 1px solid var(--k-line); background: none; }
+    .tabs button.on { border-color: var(--k-gold); color: var(--k-gold2); background: rgba(201,169,106,.12); }
+    .scroll { max-height: 40vh; overflow: auto; }
+    .k-list li { padding: 12px 14px; }
+    .k-list .mini { padding: 8px 14px; font-size: .85rem; }
+    .join { min-height: calc(100dvh - 70px); display: grid; place-items: center; padding: 24px; }
+    .join .k-card { width: min(480px, 100%); display: grid; gap: 14px; text-align: center; padding: 30px; }
+    .join h1 { font: 500 2rem var(--k-serif); }
+    .join input { text-align: center; font: 500 2rem var(--k-serif); letter-spacing: .3em; }
+    .offline { padding: 12px 16px; border-radius: 14px; background: rgba(242,179,91,.12); color: var(--k-warn); font-size: .9rem; }
+    @media (orientation: portrait), (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+  </style>
+  <script src="../platform-config.js?v=20270103"></script>
+  <script src="themes.js?v=20270103"></script>
+  <script src="boot.js?v=20270103" data-scripts="common.js,live.js,remote.js"></script>
+</head>
+<body data-requires="music">
+  <header class="k-bar">
+    <div class="k-brand">
+      <svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#F7F3EC"><path d="M22 98V58a19 19 0 0 1 38 0v40M60 58a19 19 0 0 1 38 0v40" stroke-width="6.5"/><path d="M32 98V60a9 9 0 0 1 18 0v38M70 98V60a9 9 0 0 1 18 0v38" stroke-width="2.2" opacity=".55"/></g><path d="M60 12l3.2 8.3 8.3 3.2-8.3 3.2L60 35l-3.2-8.3-8.3-3.2 8.3-3.2z" fill="#E6D8B8"/></svg>
+      <div><small>KAWALAN MUZIK</small><b>{{couple}}</b></div>
+    </div>
+    <div class="k-status"><span class="k-dot" id="dot"></span><span id="conn">—</span><button class="k-btn" id="leave" style="padding:6px 12px;font-size:.78rem" hidden>Tukar kod</button></div>
+  </header>
+
+  <section class="join" id="join">
+    <form class="k-card" id="joinForm">
+      <h1>Sambung ke Konsol Audio</h1>
+      <p style="color:var(--k-mute)">Masukkan kod 6 digit yang dipaparkan pada laptop di sistem bunyi.</p>
+      <input class="k-inp" id="codeIn" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="000 000" required>
+      <button class="k-gold" type="submit">Sambung</button>
+    </form>
+  </section>
+
+  <main class="wrap" id="app" hidden>
+    <section class="k-card player">
+      <div class="k-h">Sedang dimainkan <span id="state">—</span></div>
+      <p class="title" id="title">—</p>
+      <div><div class="k-progress" id="seek"><i id="bar" style="width:0"></i></div><div class="k-times"><span id="tPos">0:00</span><span id="tDur">0:00</span></div></div>
+      <div class="transport">
+        <button data-c="prev" aria-label="Sebelum">⏮</button>
+        <button data-c="toggle" class="big" id="toggle" aria-label="Main / Jeda">▶</button>
+        <button data-c="next" aria-label="Seterusnya">⏭</button>
+      </div>
+      <p style="text-align:center;color:var(--k-mute)" id="upnext"></p>
+      <div class="vol"><span>🔈</span><input class="k-range" id="vol" type="range" min="0" max="100" value="85"><span id="volV">85%</span></div>
+      <div class="quick">
+        <button class="k-btn" id="duck">🎤 Mod Ucapan</button>
+        <button class="k-btn" data-c="fade">Fade keluar</button>
+      </div>
+      <p class="offline" id="noConsole" hidden>Konsol Audio di laptop tidak dalam talian. Pastikan halaman Konsol Audio terbuka dan laptop bersambung ke internet.</p>
+    </section>
+
+    <div style="display:grid;gap:18px;align-content:start">
+      <section class="k-card">
+        <div class="k-h">Detik majlis <span>sekali tekan — terus dimainkan</span></div>
+        <div class="moments" id="moments"></div>
+      </section>
+      <section class="k-card">
+        <div class="tabs"><button class="on" data-tab="queue">Seterusnya</button><button data-tab="lib">Semua lagu</button></div>
+        <input class="k-inp" id="search" placeholder="Cari lagu…" hidden style="margin-bottom:10px">
+        <ul class="k-list scroll" id="list"></ul>
+      </section>
+    </div>
+  </main>
+  <div class="k-toast" id="toast" hidden></div>
+</body>
+</html>

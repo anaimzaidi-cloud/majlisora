@@ -1,25 +1,33 @@
-# MAJLISORA edge worker
-# 1) npx wrangler login
-# 2) npx wrangler r2 bucket create majlisora-media
-# 3) npx wrangler secret put MEDIA_SECRET        (any long random string; put the same in Apps Script → MEDIA_SECRET)
-# 4) npx wrangler deploy                         → https://majlisora-edge.<your-account>.workers.dev  (= MEDIA_BASE)
+# MAJLISORA edge worker — deploy from this folder:
+#   npx wrangler login        (once)
+#   npx wrangler deploy
+# First-time only (already done if photos work): npx wrangler r2 bucket create majlisora-media
+#                                               npx wrangler secret put MEDIA_SECRET
 name = "majlisora-edge"
 main = "worker.js"
-compatibility_date = "2025-01-01"
+compatibility_date = "2025-04-01"
 workers_dev = true
 
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "majlisora-media"
 
+# Live rooms for music control (free plan: SQLite-backed Durable Objects)
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "LiveRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LiveRoom"]
+
 [vars]
-ORIGIN = "https://anaimzaidi-cloud.github.io/majlisora"         # your GitHub Pages site (no trailing slash)
-BACKEND_URL = "https://script.google.com/macros/s/AKfycbwVGHEqUcVbgxA3ydbqKJiLLpPgPZ5px5qq8clhuiOI8LDsTaStOKrHh_xHIGMhqQs/exec"     # Apps Script web app URL
+ORIGIN = "https://anaimzaidi-cloud.github.io/majlisora"
+BACKEND_URL = "https://script.google.com/macros/s/AKfycbwVGHEqUcVbgxA3ydbqKJiLLpPgPZ5px5qq8clhuiOI8LDsTaStOKrHh_xHIGMhqQs/exec"
 ROOT_DOMAIN = "majlisora.com"
 
-# Later, when you own majlisora.com (README → Domains): uncomment the routes.
-# routes = [
-#   { pattern = "majlisora.com/*", zone_name = "majlisora.com" },
-#   { pattern = "www.majlisora.com/*", zone_name = "majlisora.com" },
-#   { pattern = "*.majlisora.com/*", zone_name = "majlisora.com" }
-# ]
+routes = [
+  { pattern = "majlisora.com/*", zone_name = "majlisora.com" },
+  { pattern = "www.majlisora.com/*", zone_name = "majlisora.com" },
+  { pattern = "*.majlisora.com/*", zone_name = "majlisora.com" }
+]

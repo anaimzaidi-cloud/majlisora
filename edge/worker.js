@@ -6,7 +6,9 @@
 //      naimnayli.com (couple's domain)  → that couple's invitation (Majlis Pro / add-on)
 //   3. majlisora.com/billplz-callback       → forwards Billplz payment notices to Apps Script and answers 200 OK
 //
-// Settings (wrangler.toml [vars]):  ORIGIN, BACKEND_URL, ROOT_DOMAIN · R2 binding MEDIA · secret MEDIA_SECRET
+//   4. /live/<room>  → real-time link for wedding music control (iPad → laptop at the sound system)
+//
+// Settings (wrangler.toml [vars]):  ORIGIN, BACKEND_URL, ROOT_DOMAIN · R2 binding MEDIA · secret MEDIA_SECRET · Durable Object LIVE
 // Page map on wedding hosts:  /  /rsvp → app/index.html · /album → photos.html · /pass → guest.html
 //                             /usher → kaunter.html · /dashboard → dashboard.html · /<file> → app/<file>
 
@@ -18,8 +20,9 @@ export default {
     const host = url.hostname.toLowerCase().replace(/^www\./, '');
     const origin = String(env.ORIGIN || '').replace(/\/$/, '');
 
-    // 0. Media storage (R2)
+    // 0. Media storage (R2) · live rooms (music control)
     if (url.pathname.startsWith('/media/')) return handleMedia(request, env, url);
+    if (url.pathname.startsWith('/live/')) return handleLive(request, env, url);
     if (host.endsWith('.workers.dev')) return new Response('MAJLISORA edge', { headers: { 'Content-Type': 'text/plain' } });
 
     // 3. Billplz callback relay (Apps Script answers POSTs with a 302; Billplz wants a 200)
@@ -48,7 +51,7 @@ export default {
 };
 
 async function proxy(target, request) {
-  const r = await fetch(target, { method: request.method === 'HEAD' ? 'HEAD' : 'GET', cf: { cacheTtl: 300 } });
+  const r = await fetch(target, { method: request.method === 'HEAD' ? 'HEAD' : 'GET', cf: { cacheTtlByStatus: { '200-299': 120, '404': 0, '500-599': 0 } } });
   const h = new Headers(r.headers);
   h.delete('x-github-request-id');
   return new Response(r.body, { status: r.status, headers: h });
@@ -201,4 +204,60 @@ async function handleMedia(request, env, url) {
   return fail(405, 'METHOD');
 }
 
-export { handleMedia, hmacHex };
+// =====================================================================================
+// Live rooms — real-time link between the laptop at the sound system (Konsol Audio) and the iPads (Kawalan Muzik).
+// One Durable Object per room "<wedding>-<6-digit code>". Remotes send commands → the console; the console sends
+// its state (now playing, queue, moments) → every remote. The last state & library are kept so a remote that joins
+// later sees everything at once. Uses the hibernation API, so an idle room costs nothing.
+const ROOM_RE = /^[a-z0-9-]{3,60}-\d{6}$/;
+
+async function handleLive(request, env, url) {
+  const room = decodeURIComponent(url.pathname.slice('/live/'.length));
+  if (!ROOM_RE.test(room)) return new Response('Bad room', { status: 400 });
+  if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected WebSocket', { status: 426 });
+  if (!env.LIVE) return new Response('Live rooms not configured', { status: 503 });
+  return env.LIVE.get(env.LIVE.idFromName(room)).fetch(request);
+}
+
+class LiveRoom {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+
+  async fetch(request) {
+    const role = new URL(request.url).searchParams.get('role') === 'console' ? 'console' : 'remote';
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server, [role]);
+    if (role === 'remote') {
+      const [library, state] = await Promise.all([this.ctx.storage.get('library'), this.ctx.storage.get('state')]);
+      if (library) server.send(library);
+      if (state) server.send(state);
+    }
+    this.presence();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== 'string' || raw.length > 300000) return;
+    let m;
+    try { m = JSON.parse(raw); } catch (e) { return; }
+    const role = this.ctx.getTags(ws)[0];
+    if (m.t === 'ping') return ws.send('{"t":"pong"}');
+    if (role === 'console' && (m.t === 'state' || m.t === 'library')) {
+      await this.ctx.storage.put(m.t, raw);
+      this.send('remote', raw);
+    } else if (role === 'remote' && m.t === 'cmd') {
+      this.send('console', raw);
+    }
+  }
+
+  webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code, 'bye'); } catch (e) { /* already closed */ } this.presence(); }
+  webSocketError() { this.presence(); }
+
+  send(tag, raw) { for (const s of this.ctx.getWebSockets(tag)) { try { s.send(raw); } catch (e) { /* gone */ } } }
+  presence() {
+    const msg = JSON.stringify({ t: 'presence', consoles: this.ctx.getWebSockets('console').length, remotes: this.ctx.getWebSockets('remote').length });
+    for (const s of this.ctx.getWebSockets()) { try { s.send(msg); } catch (e) { /* gone */ } }
+  }
+}
+
+export { handleMedia, hmacHex, handleLive, LiveRoom };

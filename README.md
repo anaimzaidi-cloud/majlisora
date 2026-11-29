@@ -27,7 +27,7 @@ live instantly → guests RSVP at e.g. `…/majlisora/naim-nayli`.
 | **Kenangan** | RM129 | Guest album (photos & videos, table QR), hall-screen slideshow, approval, QR cards. Main link opens the **album**. | `<site>/naim-nayli` |
 | **Majlis** | RM249 | + invitation (30 themes), RSVP time slots, WhatsApp pass & reminders, hub (menu, plan, programme, story) | + `naim-nayli.majlisora.com` (once `SUBDOMAIN_ROOT` is set) · own domain = RM79 add-on |
 | **Majlis Pro** | RM449 | + Usher App, live dashboard & recommended actions, setup help | + own domain included (1 year) |
-| **Majlis Prestige** | RM1,499 | + **Prestige Check-in**: iPad scans the guest's QR pass → arrived + table decided instantly (VIP/family pins, zones, parties kept together), VIP arrival alerts, table on the guest's pass, Seating tab for the planner | same as Pro |
+| **Majlis Prestige** | RM899 | + **Prestige Check-in**: iPad scans the guest's QR pass → arrived + table decided instantly (VIP/family pins, zones, parties kept together), VIP arrival alerts, table on the guest's pass, Seating tab for the planner | same as Pro |
 | Planner Studio | RM199 / month | Sold by WhatsApp during the pilot (5 active events) | |
 
 Prices/features live in `platform-config.js` (`PLANS`) **and** `Code.gs` (`PLANS_`) — keep both in sync.
@@ -149,6 +149,26 @@ checklist 7 days before · congratulations the day after.
   if no table fits, the fullest-fitting table is flagged "+N chairs" and the team is alerted.
 - **Alerts:** VIP arrivals and "extra chairs" appear on every iPad and on the dashboard within seconds.
 - **Guests:** the reception pass shows a QR; after check-in it shows *MEJA 12*.
+
+## Wedding music from an iPad (Majlis Pro & Prestige)
+- **Laptop at the sound system:** open `app/audio.html?w=<link-name>` (Chrome/Edge), log in to the dashboard on that laptop once
+  (or pair it as an usher device), press *Mulakan Konsol*, choose the music folder. Songs play from the laptop — nothing is uploaded.
+  Assign a song to each moment (Ketibaan pengantin, Persandingan, Potong kek…). Connect the laptop to the speakers by cable/HDMI/Bluetooth.
+- **iPad:** scan the QR on the console (or open `app/remote.html` and type the 6-digit code). Big play/pause/next, volume,
+  *Mod Ucapan* (lowers music for speeches/doa), *Fade keluar*, one-tap moments, search & queue any song. Several iPads can join.
+- **How it connects:** a real-time "live room" on the edge worker (`/live/<wedding>-<code>`, Cloudflare Durable Object). The laptop and
+  iPad can be on different networks (venue Wi-Fi + phone hotspot). Requires deploying the worker with Wrangler (see *Deploy the edge worker*).
+
+## Plan recommender
+On the landing page (*Bantu saya pilih pakej* / *Tidak pasti?* under pricing): 4 questions → the right plan with reasons and a checkout button.
+
+## Deploy the edge worker (needed for live music rooms)
+Durable Objects can't be added from the Cloudflare dashboard editor, so deploy once from this PC:
+1. Install **Node.js LTS** from https://nodejs.org (Windows installer, all defaults). Re-open PowerShell.
+2. `cd C:\Users\1000338700\Desktop\Devin\WedPlatform\edge`
+3. `npx wrangler login` → a browser opens → **Allow**.
+4. `npx wrangler deploy` → it uploads `worker.js`, keeps your R2 bucket & `MEDIA_SECRET`, adds the live rooms and the majlisora.com routes.
+5. Check: `https://majlisora.com/` still opens and photos still upload. Later worker changes: just run step 4 again.
 
 ## Languages & themes
 - BM | EN toggle on every sales page; the order remembers the language for emails. `Site.L({ ms, en })` in JS.

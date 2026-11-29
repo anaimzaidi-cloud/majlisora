@@ -1119,10 +1119,10 @@ function json_(obj) {
 // Prices are decided HERE (never trust the browser). Keep names/prices in sync with platform-config.js.
 // domains: path = <site>/<link-name> · sub = <link-name>.<SUBDOMAIN_ROOT> · custom = couple's own domain
 const PLANS_ = {
-  kenangan: { name: 'Kenangan', price: 129, flags: { invite: false, pass: false, album: true, hub: false, usher: false, live: false }, domains: { sub: false, custom: false, customAddon: false } },
-  majlis: { name: 'Majlis', price: 249, flags: { invite: true, pass: true, album: true, hub: true, usher: false, live: false }, domains: { sub: true, custom: false, customAddon: true } },
-  pro: { name: 'Majlis Pro', price: 449, flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: false }, domains: { sub: true, custom: true, customAddon: false } },
-  prestige: { name: 'Majlis Prestige', price: 1499, flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: true }, domains: { sub: true, custom: true, customAddon: false } }
+  kenangan: { name: 'Kenangan', price: 129, flags: { invite: false, pass: false, album: true, hub: false, usher: false, live: false, music: false }, domains: { sub: false, custom: false, customAddon: false } },
+  majlis: { name: 'Majlis', price: 249, flags: { invite: true, pass: true, album: true, hub: true, usher: false, live: false, music: false }, domains: { sub: true, custom: false, customAddon: true } },
+  pro: { name: 'Majlis Pro', price: 449, flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: false, music: true }, domains: { sub: true, custom: true, customAddon: false } },
+  prestige: { name: 'Majlis Prestige', price: 899, flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: true, music: true }, domains: { sub: true, custom: true, customAddon: false } }
 };
 // Plan ids sold before the Dec 2026 pilot pricing
 const LEGACY_PLANS_ = { asas: 'majlis', premium: 'majlis', platinum: 'pro' };
@@ -1669,7 +1669,7 @@ function weddingLinks_(appBase, slug, plan, t, siteBase) {
     dashboard: appBase + 'dashboard.html' + q,
     album: f.album ? appBase + 'photos.html' + q : '', print: f.album ? appBase + 'print.html' + q : '',
     usher: f.usher ? appBase + 'kaunter.html' + q : '', screen: f.album ? appBase + 'slideshow.html' + q : '',
-    concierge: f.seating ? appBase + 'concierge.html' + q : ''
+    concierge: f.seating ? appBase + 'concierge.html' + q : '', audio: f.music ? appBase + 'audio.html' + q : ''
   };
 }
 
@@ -1713,7 +1713,8 @@ function emailLive_(o, links, adminKey) {
     row(T_(o, 'Jemputan (kongsi kepada tetamu)', 'Invitation (share with guests)'), links.invite) + row(T_(o, 'Dashboard anda', 'Your dashboard'), links.dashboard) +
     row(T_(o, 'Album & menu (QR meja)', 'Album & menu (table QR)'), links.album) + row(T_(o, 'Cetak QR meja', 'Print table QR'), links.print) +
     row(T_(o, 'Aplikasi Usher (urus majlis di lokasi)', 'Usher App (manage the majlis onsite)'), links.usher) + row(T_(o, 'Skrin dewan', 'Hall screen'), links.screen) +
-    row(T_(o, 'Prestige Check-in (iPad: imbas QR → meja automatik)', 'Prestige Check-in (iPad: scan QR → automatic table)'), links.concierge) + '</table>' +
+    row(T_(o, 'Prestige Check-in (iPad: imbas QR → meja automatik)', 'Prestige Check-in (iPad: scan QR → automatic table)'), links.concierge) +
+    row(T_(o, 'Konsol Audio (laptop di sistem bunyi — kawal dari iPad)', 'Audio Console (laptop at the sound system — control from an iPad)'), links.audio) + '</table>' +
     (links.domainRequested ? '<p>' + T_(o, 'Domain <b>' + links.domainRequested + '</b> sedang disediakan — kami akan emel anda sebaik ia aktif (biasanya 1–2 hari bekerja).',
       'Your domain <b>' + links.domainRequested + '</b> is being set up — we’ll email you as soon as it’s live (usually 1–2 working days).') + '</p>' : '') +
     '<p>' + T_(o, 'Kunci dashboard anda', 'Your dashboard key') + ': <b style="font-size:18px;letter-spacing:.1em">' + adminKey + '</b> (' + T_(o, 'rahsiakan', 'keep it private') + ')</p>' +

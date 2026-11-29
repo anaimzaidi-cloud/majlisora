@@ -40,7 +40,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=20270102">
+  <link rel="stylesheet" href="site.css?v=20270103">
 </head>
 <body>
   <nav class="nav">
@@ -74,6 +74,7 @@
           <a class="btn btn-primary" href="#harga"><span lang="ms">Pilih Pakej</span><span lang="en">Choose a Plan</span> <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" href="app/index.html?w=demo" target="_blank" rel="noopener"><span lang="ms">Lihat Contoh Jemputan</span><span lang="en">See a Sample Invitation</span></a>
         </div>
+        <button class="quiz-link" type="button" data-qopen><span lang="ms">Bantu saya pilih pakej →</span><span lang="en">Help me choose a plan →</span></button>
         <div class="trust">
           <span><i data-ico="check"></i><span lang="ms">Tiada aplikasi untuk tetamu</span><span lang="en">No app for guests</span></span>
           <span><i data-ico="check"></i><span lang="ms">Bayar sekali, tiada yuran bulanan</span><span lang="en">Pay once, no monthly fees</span></span>
@@ -146,6 +147,7 @@
         <div class="feat rv"><div class="ico" data-ico="heart"></div><h3><span lang="ms">Kisah cinta & aturcara</span><span lang="en">Love story & programme</span> <span class="tag">Majlis</span></h3><p><span lang="ms">Ceritakan perjalanan anda kepada tetamu.</span><span lang="en">Share your journey with your guests.</span></p></div>
         <div class="feat rv"><div class="ico" data-ico="tablet"></div><h3><span lang="ms">Aplikasi Usher</span><span lang="en">Usher App</span> <span class="tag">Majlis Pro</span></h3><p><span lang="ms">Usher urus & kemas kini majlis di lokasi — tetamu, cenderahati & foto. Berfungsi tanpa internet.</span><span lang="en">Ushers update & manage the majlis onsite — guests, door gifts & photos. Works offline.</span></p></div>
         <div class="feat rv feat-prestige"><div class="ico" data-ico="qr"></div><h3><span lang="ms">Imbas QR, terus ke meja</span><span lang="en">Scan QR, straight to the table</span> <span class="tag">Prestige</span></h3><p><span lang="ms">iPad usher imbas pas tetamu — sistem tentukan meja serta-merta. Tiada senarai kertas, tiada keputusan manual.</span><span lang="en">The usher's iPad scans the guest pass — the system decides the table instantly. No paper lists, no manual decisions.</span></p></div>
+        <div class="feat rv"><div class="ico" data-ico="sparkle"></div><h3><span lang="ms">Muzik dikawal dari iPad</span><span lang="en">Music controlled from an iPad</span> <span class="tag">Majlis Pro</span></h3><p><span lang="ms">Laptop di sistem bunyi, iPad di tangan anda — main lagu ketibaan pengantin, mod ucapan & fade keluar dengan sekali tekan.</span><span lang="en">The laptop stays at the sound system, the iPad in your hand — play the entrance song, speech mode & fade-out in one tap.</span></p></div>
         <div class="feat rv"><div class="ico" data-ico="chart"></div><h3><span lang="ms">Dashboard Live</span><span lang="en">Live Dashboard</span> <span class="tag">Majlis Pro</span></h3><p><span lang="ms">Pengurus majlis nampak kesesakan & stok — bertindak lebih awal.</span><span lang="en">The floor manager sees crowding & stock — and acts early.</span></p></div>
       </div>
     </div>
@@ -218,6 +220,7 @@
         <span class="eyebrow"><span lang="ms">Harga telus</span><span lang="en">Simple pricing</span></span>
         <h2><span lang="ms">Bayar sekali. Guna untuk seluruh majlis.</span><span lang="en">Pay once. Use it for the whole wedding.</span></h2>
         <p><span lang="ms">Tiada yuran bulanan. Tiada had bilangan tetamu.</span><span lang="en">No monthly fees. No guest limit.</span></p>
+        <button class="btn btn-ghost quiz-open" type="button" data-qopen><span lang="ms">Tidak pasti? Jawab 4 soalan — kami cadangkan pakej</span><span lang="en">Not sure? Answer 4 questions — we'll suggest a plan</span> <span aria-hidden="true">→</span></button>
       </div>
       <div class="plans" id="plans"></div>
       <div id="prestige"></div>
@@ -290,6 +293,15 @@
     </div>
   </div>
 
+
+  <!-- ================= PLAN RECOMMENDER ================= -->
+  <div class="quiz" id="quiz" hidden role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="quiz-box">
+      <button class="quiz-x" type="button" data-qclose aria-label="Close">&times;</button>
+      <div class="quiz-progress"><i id="quizBar"></i></div>
+      <div id="quizBody"></div>
+    </div>
+  </div>
   <footer>
     <div class="wrap">
       <span class="logo"><span class="mark"></span><span><span class="wordmark">MAJLISORA</span><br><small>Majlis + Aura · © <span id="yr"></span></small></span></span>
@@ -302,9 +314,9 @@
     </div>
   </footer>
 
-  <script src="platform-config.js?v=20270102"></script>
-  <script src="app/themes.js?v=20270102"></script>
-  <script src="site.js?v=20270102"></script>
+  <script src="platform-config.js?v=20270103"></script>
+  <script src="app/themes.js?v=20270103"></script>
+  <script src="site.js?v=20270103"></script>
   <script>
     (function () {
       const { P, $, $$, esc, ico, L, reveal } = Site;
@@ -375,7 +387,75 @@
         if (f.getAttribute('src') !== want) f.setAttribute('src', want);
         $$('a[href^="app/index.html?w=demo"]').forEach((a) => { const u = new URL(a.getAttribute('href'), location.href); u.searchParams.set('lang', Site.lang); a.setAttribute('href', 'app/index.html' + u.search); });
       }
-      document.addEventListener('langchange', () => { renderThemes(); renderPlans(); syncDemoLang(); });
+      // ---------- Plan recommender: 4 simple questions → the right plan, with reasons ----------
+      const QZ = [
+        { id: 'invite', q: { ms: 'Anda sudah ada kad jemputan & RSVP?', en: 'Do you already have an invitation & RSVP?' },
+          a: [['no', { ms: 'Belum — perlukan semuanya', en: 'Not yet — I need everything' }], ['yes', { ms: 'Sudah — saya cuma mahu album tetamu', en: 'Yes — I only want the guest album' }]] },
+        { id: 'guests', q: { ms: 'Berapa ramai tetamu dijangka?', en: 'How many guests do you expect?' },
+          a: [['s', { ms: 'Kurang 300', en: 'Under 300' }], ['m', { ms: '300 – 800', en: '300 – 800' }], ['l', { ms: '800 – 1,500', en: '800 – 1,500' }], ['xl', { ms: 'Lebih 1,500', en: 'Over 1,500' }]] },
+        { id: 'day', q: { ms: 'Siapa uruskan hari majlis?', en: 'Who runs the wedding day?' },
+          a: [['family', { ms: 'Keluarga sendiri', en: 'Our own family' }], ['usher', { ms: 'Ada usher / kaunter pendaftaran', en: 'We have ushers / a registration desk' }], ['pro', { ms: 'Perancang majlis / pengurus lantai profesional', en: 'A professional planner / floor manager' }]] },
+        { id: 'seat', q: { ms: 'Tetamu duduk ikut meja yang ditetapkan (VIP, keluarga)?', en: 'Do guests sit at assigned tables (VIP, family)?' },
+          a: [['no', { ms: 'Tidak — duduk bebas', en: 'No — free seating' }], ['some', { ms: 'Hanya VIP & keluarga terdekat', en: 'Only VIPs & close family' }], ['all', { ms: 'Ya — semua tetamu ikut meja', en: 'Yes — every guest has a table' }]] }
+      ];
+      let qi = 0, ans = {};
+      function recommend(a) {
+        const why = [];
+        if (a.invite === 'yes' && a.seat === 'no' && a.day !== 'pro') {
+          why.push({ ms: 'Anda sudah ada kad jemputan — Kenangan beri album tetamu & skrin dewan tanpa bayar dua kali.', en: 'You already have an invitation — Kenangan adds the guest album & hall screen without paying twice.' });
+          if (a.guests === 'l' || a.guests === 'xl') why.push({ ms: 'Majlis besar = lebih banyak gambar tetamu; semuanya tersusun dalam satu album.', en: 'A big wedding means many guest photos — all organised in one album.' });
+          return { id: 'kenangan', why, alt: 'majlis' };
+        }
+        if (a.seat !== 'no' || (a.day === 'pro' && (a.guests === 'l' || a.guests === 'xl'))) {
+          if (a.seat !== 'no') why.push({ ms: 'Tetamu duduk ikut meja — iPad imbas QR & sistem tentukan meja serta-merta, tanpa senarai kertas.', en: 'Guests have tables — the iPad scans the QR and the system decides the table instantly, no paper lists.' });
+          if (a.seat === 'some') why.push({ ms: 'Pin meja VIP & keluarga; tetamu lain diberi meja secara automatik.', en: 'Pin VIP & family tables; everyone else is seated automatically.' });
+          if (a.day === 'pro') why.push({ ms: 'Perancang & pengurus lantai dapat amaran VIP tiba dan meja penuh secara langsung.', en: 'Your planner & floor manager get live VIP-arrival and full-table alerts.' });
+          if (a.guests === 'xl' || a.guests === 'l') why.push({ ms: 'Untuk ' + (a.guests === 'xl' ? 'lebih 1,500' : '800 – 1,500') + ' tetamu, pintu masuk kekal lancar — sesaat setiap tetamu.', en: 'For ' + (a.guests === 'xl' ? 'over 1,500' : '800 – 1,500') + ' guests the entrance stays smooth — a second per guest.' });
+          return { id: 'prestige', why, alt: 'pro' };
+        }
+        if (a.day === 'usher' || a.day === 'pro' || a.guests === 'l' || a.guests === 'xl') {
+          if (a.day !== 'family') why.push({ ms: 'Usher anda dapat Aplikasi Usher — kira tetamu & cenderahati, berfungsi tanpa internet.', en: 'Your ushers get the Usher App — count guests & door gifts, works offline.' });
+          if (a.guests === 'l' || a.guests === 'xl') why.push({ ms: 'Majlis besar perlukan Dashboard Live: nampak kesesakan & stok, bertindak lebih awal.', en: 'A big wedding needs the Live Dashboard: see crowding & stock, act early.' });
+          why.push({ ms: 'Termasuk semua dalam Majlis — jemputan, RSVP ikut slot, pas WhatsApp & album.', en: 'Includes everything in Majlis — invitation, RSVP by slot, WhatsApp pass & album.' });
+          return { id: 'pro', why, alt: 'majlis' };
+        }
+        why.push({ ms: 'Jemputan cantik, RSVP ikut slot masa supaya dewan tak sesak, pas terus ke WhatsApp tetamu.', en: 'A beautiful invitation, RSVP by time slot so the hall never crowds, a pass straight to guests\u2019 WhatsApp.' });
+        why.push({ ms: 'Album tetamu & skrin dewan termasuk — semua kenangan dalam satu tempat.', en: 'Guest album & hall screen included — every memory in one place.' });
+        return { id: 'majlis', why, alt: a.guests === 's' ? 'kenangan' : 'pro' };
+      }
+      function renderQuiz() {
+        $('#quizBar').style.width = ((qi) / QZ.length * 100) + '%';
+        if (qi < QZ.length) {
+          const q = QZ[qi];
+          $('#quizBody').innerHTML = `<p class="quiz-step">${L({ ms: 'Soalan', en: 'Question' })} ${qi + 1} / ${QZ.length}</p>
+            <h3 id="quizTitle">${esc(L(q.q))}</h3>
+            <div class="quiz-opts">${q.a.map(([v, l]) => `<button type="button" data-qa="${v}" class="${ans[q.id] === v ? 'on' : ''}">${esc(L(l))}</button>`).join('')}</div>
+            ${qi ? `<button type="button" class="quiz-back" data-qback>← ${L({ ms: 'Kembali', en: 'Back' })}</button>` : ''}`;
+          return;
+        }
+        const r = recommend(ans), p = Site.planOf(r.id), alt = Site.planOf(r.alt);
+        $('#quizBar').style.width = '100%';
+        $('#quizBody').innerHTML = `<p class="quiz-step">${L({ ms: 'Cadangan kami', en: 'Our recommendation' })}</p>
+          <div class="quiz-result ${p.prestige ? 'prestige' : ''}">
+            <h3>${esc(p.name)}</h3><div class="quiz-price"><small>${P.CURRENCY}</small>${p.price}</div>
+            <p class="quiz-blurb">${esc(L(p.blurb))}</p>
+            <ul>${r.why.map((w) => `<li>${ico('check')}<span>${esc(L(w))}</span></li>`).join('')}</ul>
+            <a class="btn ${p.prestige ? 'btn-gold' : 'btn-primary'} btn-block" href="checkout.html?plan=${p.id}">${L({ ms: 'Teruskan dengan', en: 'Continue with' })} ${esc(p.name)} →</a>
+          </div>
+          <p class="quiz-alt">${L({ ms: 'Atau pertimbangkan', en: 'Or consider' })} <a href="checkout.html?plan=${alt.id}">${esc(alt.name)} (${Site.rm(alt.price)})</a> · <button type="button" data-qrestart>${L({ ms: 'Jawab semula', en: 'Start over' })}</button></p>`;
+      }
+      const openQuiz = () => { qi = 0; ans = {}; $('#quiz').hidden = false; renderQuiz(); document.body.style.overflow = 'hidden'; };
+      const closeQuiz = () => { $('#quiz').hidden = true; document.body.style.overflow = ''; };
+      $$('[data-qopen]').forEach((b) => b.addEventListener('click', openQuiz));
+      $('#quiz').addEventListener('click', (e) => {
+        if (e.target.id === 'quiz' || e.target.closest('[data-qclose]')) return closeQuiz();
+        const a = e.target.closest('[data-qa]');
+        if (a) { ans[QZ[qi].id] = a.dataset.qa; qi++; setTimeout(renderQuiz, 120); a.classList.add('on'); return; }
+        if (e.target.closest('[data-qback]')) { qi = Math.max(0, qi - 1); return renderQuiz(); }
+        if (e.target.closest('[data-qrestart]')) { qi = 0; ans = {}; return renderQuiz(); }
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#quiz').hidden) closeQuiz(); });
+      document.addEventListener('langchange', () => { renderThemes(); renderPlans(); syncDemoLang(); if (!$('#quiz').hidden) renderQuiz(); });
 
       // Scale the live demo into the phone frame
       function fitDemo() {

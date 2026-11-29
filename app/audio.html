@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Konsol Audio · {{couple}}</title>
+  <meta name="theme-color" content="#0B0B0B">
+  <link rel="icon" href="../assets/majlisora-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="stage.css?v=20270103">
+  <style>
+    .wrap { display: grid; grid-template-columns: 1.15fr 1fr 1.05fr; gap: 18px; padding: 20px 24px 28px; }
+    .now { grid-row: span 2; display: flex; flex-direction: column; gap: 18px; background: radial-gradient(80% 60% at 20% 0%, rgba(201,169,106,.16), transparent 60%), var(--k-panel); }
+    .now-title { font: 500 clamp(1.8rem, 3vw, 2.6rem) var(--k-serif); line-height: 1.15; min-height: 2.4em; }
+    .now-next { color: var(--k-mute); font-size: .9rem; }
+    .transport { display: flex; align-items: center; justify-content: center; gap: 18px; }
+    .transport button { width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--k-line); background: rgba(255,255,255,.04); font-size: 1.3rem; }
+    .transport .big { width: 86px; height: 86px; border: 0; background: linear-gradient(180deg, #E6D8B8, #C9A96A); color: #141210; font-size: 2rem; box-shadow: 0 16px 40px -16px rgba(201,169,106,.9); }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row label { font-size: .8rem; color: var(--k-mute); min-width: 64px; }
+    .row .k-range { flex: 1; }
+    .pair { display: flex; gap: 16px; align-items: center; padding: 14px; border-radius: 18px; border: 1px dashed rgba(201,169,106,.45); }
+    .pair .qr { width: 104px; height: 104px; background: #fff; border-radius: 12px; padding: 6px; flex: none; }
+    .pair .qr svg { width: 100%; height: 100%; display: block; }
+    .pair b { font: 500 2rem var(--k-serif); letter-spacing: .14em; color: var(--k-gold2); display: block; }
+    .pair small { color: var(--k-mute); }
+    .moments { display: grid; gap: 8px; }
+    .mom { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.03); }
+    .mom b { font-weight: 500; font-size: .95rem; }
+    .mom select { grid-column: 1 / -1; width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--k-line); background: #0b0b0b; font-size: .85rem; }
+    .mom button { border: 0; border-radius: 999px; padding: 7px 14px; background: rgba(201,169,106,.18); color: var(--k-gold2); font-size: .82rem; }
+    .lib-tools { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .scroll { max-height: 46vh; overflow: auto; }
+    .start { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; text-align: center; padding: 24px; background: radial-gradient(70% 60% at 50% 40%, #221e18, #0b0b0b); }
+    .start h1 { font: 500 2.2rem var(--k-serif); margin: 14px 0 8px; }
+    .start p { color: var(--k-mute); max-width: 520px; margin: 0 auto 22px; line-height: 1.6; }
+    .start svg { width: 76px; }
+    .lock { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; text-align: center; padding: 24px; background: var(--k-bg); }
+    @media (max-width: 1100px) { .wrap { grid-template-columns: 1fr 1fr; } .now { grid-column: 1 / -1; grid-row: auto; } }
+    @media (max-width: 720px) { .wrap { grid-template-columns: 1fr; } }
+  </style>
+  <script src="../platform-config.js?v=20270103"></script>
+  <script src="themes.js?v=20270103"></script>
+  <script src="boot.js?v=20270103" data-scripts="assets/vendor/qrcode.js,common.js,api.js,live.js,audio.js"></script>
+</head>
+<body data-requires="music">
+  <header class="k-bar">
+    <div class="k-brand">
+      <svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#F7F3EC"><path d="M22 98V58a19 19 0 0 1 38 0v40M60 58a19 19 0 0 1 38 0v40" stroke-width="6.5"/><path d="M32 98V60a9 9 0 0 1 18 0v38M70 98V60a9 9 0 0 1 18 0v38" stroke-width="2.2" opacity=".55"/></g><path d="M60 12l3.2 8.3 8.3 3.2-8.3 3.2L60 35l-3.2-8.3-8.3-3.2 8.3-3.2z" fill="#E6D8B8"/></svg>
+      <div><small>KONSOL AUDIO</small><b>{{couple}}</b></div>
+    </div>
+    <div class="k-status"><span class="k-dot" id="dot"></span><span id="conn">Menyambung…</span></div>
+  </header>
+
+  <main class="wrap">
+    <section class="k-card now">
+      <div class="k-h">Sedang dimainkan <span id="nowState">—</span></div>
+      <p class="now-title" id="nowTitle">Pilih folder muzik untuk bermula</p>
+      <div><div class="k-progress"><i id="bar" style="width:0"></i></div><div class="k-times"><span id="tPos">0:00</span><span id="tDur">0:00</span></div></div>
+      <div class="transport">
+        <button id="prev" title="Sebelum">⏮</button>
+        <button id="play" class="big" title="Main / Jeda">▶</button>
+        <button id="next" title="Seterusnya">⏭</button>
+      </div>
+      <p class="now-next" id="nowNext"></p>
+      <div class="row"><label>Kelantangan</label><input class="k-range" id="vol" type="range" min="0" max="100" value="85"><span id="volV">85%</span></div>
+      <div class="row">
+        <button class="k-btn" id="duck">🎤 Mod Ucapan</button>
+        <button class="k-btn" id="fade">Fade keluar</button>
+        <button class="k-btn on" id="xf">Crossfade 4s</button>
+        <button class="k-btn" id="shuffle">Rawak</button>
+      </div>
+      <div class="pair">
+        <div class="qr" id="qr"></div>
+        <div><small>Kod untuk iPad</small><b id="code">— — —</b><small id="remotes">Imbas QR atau buka <u>Kawalan Muzik</u> dan masukkan kod.</small><br>
+          <button class="k-btn" id="newCode" style="margin-top:8px;padding:6px 12px;font-size:.78rem">Tukar kod</button></div>
+      </div>
+    </section>
+
+    <section class="k-card">
+      <div class="k-h">Detik majlis <span>tekan ▶ pada iPad atau di sini</span></div>
+      <div class="moments" id="moments"></div>
+    </section>
+
+    <section class="k-card">
+      <div class="k-h">Seterusnya <span id="qCount"></span></div>
+      <ul class="k-list scroll" id="queue" style="max-height:30vh"></ul>
+    </section>
+
+    <section class="k-card" style="grid-column: 2 / -1">
+      <div class="k-h">Pustaka muzik <span id="libCount">0 lagu</span></div>
+      <div class="lib-tools">
+        <button class="k-gold" id="pickDir">Pilih folder muzik</button>
+        <button class="k-btn" id="reconnect" hidden>Sambung semula folder</button>
+        <label class="k-btn" style="cursor:pointer">Pilih fail<input id="pickFiles" type="file" accept="audio/*" multiple hidden></label>
+        <input class="k-inp" id="search" placeholder="Cari lagu…" style="flex:1;min-width:180px;padding:10px 14px">
+      </div>
+      <ul class="k-list scroll" id="library"><li class="k-empty">Muzik dimainkan terus dari laptop ini — tiada muat naik. MP3, M4A, WAV, AAC.</li></ul>
+    </section>
+  </main>
+
+  <div class="start" id="start">
+    <div>
+      <svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#F7F3EC"><path d="M22 98V58a19 19 0 0 1 38 0v40M60 58a19 19 0 0 1 38 0v40" stroke-width="6.5"/><path d="M32 98V60a9 9 0 0 1 18 0v38M70 98V60a9 9 0 0 1 18 0v38" stroke-width="2.2" opacity=".55"/></g><path d="M60 12l3.2 8.3 8.3 3.2-8.3 3.2L60 35l-3.2-8.3-8.3-3.2 8.3-3.2z" fill="#E6D8B8"/></svg>
+      <h1>Konsol Audio</h1>
+      <p>Sambungkan laptop ini ke sistem bunyi (kabel audio / HDMI / Bluetooth). Pastikan laptop dicas dan mod tidur dimatikan. Kemudian tekan butang di bawah.</p>
+      <button class="k-gold" id="startBtn">Mulakan Konsol</button>
+    </div>
+  </div>
+  <div class="lock" id="lock" hidden><div><h1 style="font:500 1.8rem var(--k-serif)">Akses diperlukan</h1><p style="color:var(--k-mute);margin-top:10px">Log masuk ke Dashboard majlis pada laptop ini, atau daftarkan laptop sebagai peranti usher (Dashboard → Settings → Usher devices).</p></div></div>
+  <div class="k-toast" id="toast" hidden></div>
+  <div class="k-demo" id="demoTag" hidden>DEMO</div>
+  <audio id="deckA" preload="auto"></audio><audio id="deckB" preload="auto"></audio>
+</body>
+</html>
