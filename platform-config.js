@@ -62,7 +62,7 @@ window.PLATFORM = {
       ]
     },
     {
-      id: 'prestige', name: 'Majlis Prestige', price: 1499, prestige: true,
+      id: 'prestige', name: 'Majlis Prestige', price: 899, prestige: true,
       blurb: { ms: 'Untuk majlis berprestij — imbas, terus ke meja', en: 'For distinguished weddings — scan, straight to the table' },
       flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: true },
       domains: { sub: true, custom: true, customAddon: false },
