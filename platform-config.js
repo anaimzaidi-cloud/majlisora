@@ -6,7 +6,7 @@ window.PLATFORM = {
   BRAND_SUB: 'Majlis + Aura',
   TAGLINE: { ms: 'Majlis anda, tersusun indah.', en: 'Your majlis, beautifully in order.' },
   // Google Apps Script web app URL (see README). Empty = demo mode (no real payments).
-  BACKEND_URL: '',
+  BACKEND_URL: 'https://script.google.com/macros/s/AKfycbwVGHEqUcVbgxA3ydbqKJiLLpPgPZ5px5qq8clhuiOI8LDsTaStOKrHh_xHIGMhqQs/exec',
   SUPPORT_WHATSAPP: '60145284585',
   SUPPORT_EMAIL: 'hello@majlisora.my',
   CURRENCY: 'RM',
