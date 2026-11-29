@@ -69,6 +69,7 @@
     if (b.dataset.tab === 'settings') loadUshers();
     if (b.dataset.tab === 'content') loadContentEditor();
     if (b.dataset.tab === 'live') renderLive();
+    if (b.dataset.tab === 'seating') loadSeating();
   }));
   $('#refreshBtn').onclick = () => load().then((ok) => ok && toast('Refreshed'));
 
@@ -327,6 +328,117 @@
       </div>`;
     }).join('');
     $('#liveUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString('en-MY');
+  }
+
+
+  // ---------- SEATING (Majlis Prestige) ----------
+  const ZONES = { vip: 'VIP', family: 'Family', general: 'Guests' };
+  const SSIDES = { any: 'Any side', bride: 'Bride', groom: 'Groom' };
+  let seating = { tables: [], guests: [], events: [] }, editTables = null, openTable = null, alertSince = '', alertsSeeded = false;
+  const seenAlerts = new Set();
+  async function loadSeating() {
+    if (!C.features.seating || !key) return;
+    const res = await API.admin(key, 'seating', {});
+    if (!res.ok) return;
+    seating = res;
+    if (!editTables || $('#planDirty').hidden) editTables = res.tables.map((t) => ({ ...t }));
+    if (!alertsSeeded) { (res.events || []).forEach((e) => seenAlerts.add(e.id)); alertSince = res.events.length ? res.events[res.events.length - 1].timestamp : ''; alertsSeeded = true; }
+    renderSeating();
+  }
+  const tLabel = (id) => (seating.tables.find((t) => t.id === id) || {}).label || '';
+  function renderSeating() {
+    const T = seating.tables, G = seating.guests, occ = SeatEngine.occupancy(T, G);
+    const inPax = G.reduce((a, g) => a + (g.checkedIn ? g.arrivedPax || g.pax : 0), 0), exp = G.reduce((a, g) => a + (g.attending === 'yes' ? g.pax : 0), 0);
+    const seats = T.reduce((a, t) => a + t.seats, 0), vips = G.filter((g) => g.vip);
+    const kpi = (l, v, s, cls = '') => `<div class="kpi ${cls}"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+    $('#seatKpis').innerHTML = [
+      kpi('Seated', inPax, `of ${exp} expected pax`),
+      kpi('Tables full', `${T.filter((t) => occ[t.id].used >= t.seats).length}/${T.length}`, `${seats} seats in the plan`),
+      kpi('Seats free', T.reduce((a, t) => a + Math.max(0, occ[t.id].free), 0), seats < exp ? `plan is ${exp - seats} seats short` : 'incl. held seats', seats < exp ? 'bad' : ''),
+      kpi('VIP arrived', `${vips.filter((g) => g.checkedIn).length}/${vips.length}`, `${G.filter((g) => g.tablePinned).length} guests pinned`, 'attn')
+    ].join('');
+    $('#floor').innerHTML = T.length ? T.map((t) => {
+      const o = occ[t.id], pct = Math.min(100, (o.used / t.seats) * 100), res = Math.min(100 - pct, (o.reserved / t.seats) * 100);
+      return `<button class="ttile z-${t.zone} ${o.used >= t.seats ? 'full' : ''} ${o.free < 0 ? 'over' : ''} ${openTable === t.id ? 'sel' : ''}" data-tile="${esc(t.id)}">
+        <b>${esc(t.label)}</b><small>${ZONES[t.zone]}${t.side !== 'any' ? ' · ' + SSIDES[t.side] : ''}</small>
+        <span class="tbar"><i style="width:${pct}%"></i><em style="width:${res}%"></em></span><small>${o.used}/${t.seats}${o.reserved ? ` · ${o.reserved} held` : ''}</small></button>`;
+    }).join('') : '<p class="muted">No table plan yet — generate one below and press <b>Save table plan</b>.</p>';
+    renderTableDetail();
+    renderTableEditor();
+    renderSeatGuests();
+    $('#seatEvents').innerHTML = (seating.events || []).slice().reverse().map((e) => `<div class="alert ${e.type === 'vip' ? 'info' : 'warn'}">${esc(e.text)} <span class="muted small">· ${fmtTime(e.timestamp)}${e.device ? ' · ' + esc(e.device) : ''}</span></div>`).join('') || '<p class="muted small">No alerts yet.</p>';
+  }
+  function renderTableDetail() {
+    const t = seating.tables.find((x) => x.id === openTable);
+    if (!t) { $('#tableDetail').innerHTML = ''; return; }
+    const here = seating.guests.filter((g) => g.table === t.id);
+    $('#tableDetail').innerHTML = `<div class="tdetail"><h3>Table ${esc(t.label)} <span class="muted small">${ZONES[t.zone]} · ${SSIDES[t.side]} · ${t.seats} seats</span></h3>
+      ${here.length ? `<table><tr><th>Guest</th><th>Pax</th><th>Status</th><th>Move to</th></tr>${here.map((g) => `<tr><td>${g.vip ? '<span class="pill vip">VIP</span> ' : ''}${esc(g.name)}</td>
+        <td>${g.checkedIn ? g.arrivedPax : g.pax}</td><td>${g.checkedIn ? '✓ seated ' + fmtTime(g.checkInTime) : g.tablePinned ? 'pinned · not arrived' : '—'}</td>
+        <td>${tableSelect(g, 'move')}</td></tr>`).join('')}</table>` : '<p class="muted small">Nobody at this table yet.</p>'}</div>`;
+  }
+  const tableSelect = (g, kind) => `<select data-pin="${esc(g.id)}" data-kind="${kind}"><option value="">${kind === 'move' ? '—' : 'Auto'}</option>${seating.tables.map((t) => `<option value="${esc(t.id)}" ${g.tablePinned && g.table === t.id ? 'selected' : ''}>${esc(t.label)} · ${ZONES[t.zone]}</option>`).join('')}</select>`;
+  function renderTableEditor() {
+    const zoneOpt = (z) => Object.entries(ZONES).map(([k, v]) => `<option value="${k}" ${k === z ? 'selected' : ''}>${v}</option>`).join('');
+    const sideOpt = (s) => Object.entries(SSIDES).map(([k, v]) => `<option value="${k}" ${k === s ? 'selected' : ''}>${v}</option>`).join('');
+    $('#tableEditor').innerHTML = '<tr><th>Table</th><th>Seats</th><th>Zone</th><th>Side</th><th></th></tr>' + (editTables || []).map((t, i) => `<tr data-i="${i}">
+      <td><input data-f="label" value="${esc(t.label)}" maxlength="12"></td><td><input data-f="seats" type="number" min="1" max="40" value="${t.seats}"></td>
+      <td><select data-f="zone">${zoneOpt(t.zone)}</select></td><td><select data-f="side">${sideOpt(t.side)}</select></td>
+      <td><button class="btn sm danger" data-del="${i}" title="Remove">✕</button></td></tr>`).join('');
+  }
+  function renderSeatGuests() {
+    const q = ($('#seatSearch').value || '').toLowerCase(), f = $('#seatFilter').value;
+    const list = seating.guests.filter((g) => (!q || g.name.toLowerCase().includes(q)) && (!f || (f === 'vip' && g.vip) || (f === 'pinned' && g.tablePinned) || (f === 'in' && g.checkedIn) || (f === 'wait' && !g.checkedIn)))
+      .sort((a, b) => Number(b.vip) - Number(a.vip) || Number(b.tablePinned) - Number(a.tablePinned) || a.name.localeCompare(b.name));
+    $('#seatGuests').innerHTML = '<tr><th>Guest</th><th>Pax</th><th>Side</th><th>VIP</th><th>Pin to table</th><th>Now</th></tr>' + list.map((g) => `<tr>
+      <td>${esc(g.name)}<br><span class="muted small">${esc(relLabel(g.relation))}${g.walkIn ? ' · walk-in' : ''}</span></td><td>${g.checkedIn ? g.arrivedPax : g.pax}</td>
+      <td><span class="pill ${g.side}">${SIDES[g.side] || '—'}</span></td>
+      <td><input type="checkbox" data-vip="${esc(g.id)}" ${g.vip ? 'checked' : ''}></td>
+      <td>${tableSelect(g, 'pin')}</td>
+      <td>${g.checkedIn ? `<b>Table ${esc(tLabel(g.table))}</b>` : g.tablePinned ? `<span class="muted">held · ${esc(tLabel(g.table))}</span>` : '<span class="muted">—</span>'}</td></tr>`).join('');
+  }
+  $('#floor').addEventListener('click', (e) => { const b = e.target.closest('[data-tile]'); if (!b) return; openTable = openTable === b.dataset.tile ? null : b.dataset.tile; renderSeating(); });
+  $('[data-panel="seating"]').addEventListener('change', async (e) => {
+    const el = e.target;
+    if (el.dataset.vip) { const res = await action('setGuestSeat', { id: el.dataset.vip, vip: el.checked }); if (res.ok) { toast(el.checked ? 'Marked VIP' : 'VIP removed'); loadSeating(); } return; }
+    if (el.dataset.pin) {
+      if (el.dataset.kind === 'move' && !el.value) return;
+      const res = await action('setGuestSeat', { id: el.dataset.pin, table: el.value });
+      if (res.ok) { toast(el.value ? `Pinned to table ${tLabel(el.value)}` : 'Back to automatic seating'); loadSeating(); }
+      return;
+    }
+    const row = el.closest('#tableEditor tr[data-i]');
+    if (row && el.dataset.f) { editTables[row.dataset.i][el.dataset.f] = el.dataset.f === 'seats' ? Number(el.value) : el.value; $('#planDirty').hidden = false; }
+  });
+  $('#seatSearch').addEventListener('input', renderSeatGuests);
+  $('#seatFilter').addEventListener('change', renderSeatGuests);
+  $('#tableEditor').addEventListener('click', (e) => { const b = e.target.closest('[data-del]'); if (!b) return; editTables.splice(Number(b.dataset.del), 1); $('#planDirty').hidden = false; renderTableEditor(); });
+  $('#addTable').onclick = () => { const n = (editTables || []).length + 1; editTables.push({ id: 't' + Date.now().toString(36), label: String(n), seats: 10, zone: 'general', side: 'any' }); $('#planDirty').hidden = false; renderTableEditor(); };
+  $('#genBtn').onclick = () => {
+    if (seating.guests.some((g) => g.table) && !confirm('Replace the table plan? Guests on tables that no longer exist go back to automatic seating.')) return;
+    editTables = SeatEngine.generateTables({ count: $('#genCount').value, seats: $('#genSeats').value, vip: $('#genVip').value, familyPerSide: $('#genFam').value });
+    $('#planDirty').hidden = false; renderTableEditor();
+  };
+  $('#saveTables').onclick = async () => {
+    const res = await action('setSeating', { tables: editTables });
+    if (res.ok) { $('#planDirty').hidden = true; editTables = null; toast('Table plan saved — the iPads use it now'); loadSeating(); }
+  };
+  // VIP arrivals & overflow from any device, shown on every tab
+  async function pollSeatAlerts() {
+    if (!C.features.seating || !key || !alertsSeeded || $('#app').hidden) return;
+    const res = await API.admin(key, 'alerts', { since: alertSince }).catch(() => null);
+    if (!res || !res.ok) return;
+    const fresh = (res.events || []).filter((ev) => !seenAlerts.has(ev.id));
+    fresh.forEach((ev) => { seenAlerts.add(ev.id); vipBanner(ev); seating.events = (seating.events || []).concat(ev); });
+    alertSince = res.now || alertSince;
+    if (fresh.length && !$('[data-panel="seating"]').hidden) loadSeating();
+  }
+  function vipBanner(ev) {
+    const el = document.createElement('div');
+    el.className = 'vip-banner ' + ev.type;
+    el.innerHTML = `<b>${ev.type === 'vip' ? 'VIP ARRIVED' : 'ACTION NEEDED'}</b><span>${esc(ev.text)}</span>`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 9000);
   }
 
   // ---------- Settings: gift stock ----------
@@ -619,10 +731,12 @@
   // ---------- Boot ----------
   // Plans without the Live view open on the RSVP tab
   if (!C.features.live) $(C.features.invite ? '[data-tab="overview"]' : '[data-tab="photos"]').click();
-  if (key) load(true).then((ok) => ok && C.features.album && loadPhotos());
+  if (key) load(true).then((ok) => { if (ok && C.features.album) loadPhotos(); if (ok) loadSeating(); });
   setInterval(() => {
     if ($('#app').hidden || document.hidden) return;
     load(true);
     if (!$('[data-panel="live"]').hidden) loadPhotos();
+    if (!$('[data-panel="seating"]').hidden) loadSeating();
   }, 30000);
+  setInterval(() => { if (!document.hidden) pollSeatAlerts(); }, 10000);
 })();

@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashboard.css?v=20270101">
+  <link rel="stylesheet" href="dashboard.css?v=20270102">
   <style>html.wp-loading body{opacity:0}</style>
-  <script src="../platform-config.js?v=20270101"></script>
-  <script src="themes.js?v=20270101"></script>
-  <script src="boot.js?v=20270101" data-scripts="assets/vendor/qrcode.js,api.js,insights.js,dashboard.js"></script>
+  <script src="../platform-config.js?v=20270102"></script>
+  <script src="themes.js?v=20270102"></script>
+  <script src="boot.js?v=20270102" data-scripts="seating.js,assets/vendor/qrcode.js,api.js,insights.js,dashboard.js"></script>
 </head>
 <body>
   <!-- Login -->
@@ -34,6 +34,7 @@
       <div class="brand"><div class="tile-dot sm"></div><div><b>{{couple}}</b><small id="updated">—</small></div></div>
       <nav class="tabs" id="tabs">
         <button data-tab="live" class="active" data-feature="live">Live</button>
+        <button data-tab="seating" data-feature="seating">Seating</button>
         <button data-tab="overview" data-feature="invite">RSVP</button>
         <button data-tab="guests" data-feature="invite">Guests</button>
         <button data-tab="groups" data-feature="invite">Links</button>
@@ -58,6 +59,7 @@
           <span class="muted small" id="liveUpdated"></span>
           <span class="live-links">
             <a class="btn sm" href="kaunter.html" target="_blank">Usher App</a>
+            <a class="btn sm" href="concierge.html" target="_blank" data-feature="seating">Prestige Check-in</a>
             <a class="btn sm" href="slideshow.html" target="_blank">Hall screen</a>
             <a class="btn sm" href="photos.html" target="_blank">Guest hub</a>
           </span>
@@ -68,6 +70,41 @@
           <div class="panel-head"><h2>Arrivals by slot</h2><span class="muted small">Green = through the door (gift pad) · grey = RSVP expected</span></div>
           <div id="liveSlots"></div>
         </div>
+      </section>
+
+      <!-- SEATING (Majlis Prestige): table plan, VIP/pins, live floor -->
+      <section data-panel="seating" hidden>
+        <div class="kpis" id="seatKpis"></div>
+        <div class="panel">
+          <div class="panel-head"><h2>Live floor</h2>
+            <span class="muted small">Gold = VIP zone · bar = seats taken · striped = held for pinned guests. Click a table to see who is there.</span>
+            <span class="live-links"><a class="btn sm primary" href="concierge.html" target="_blank">Open Prestige Check-in (iPad)</a></span></div>
+          <div class="floor" id="floor"></div>
+          <div id="tableDetail"></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h2>Table plan</h2><span class="muted small">Generate a plan, fine-tune it, then save.</span></div>
+            <div class="inline-form gen">
+              <label>Tables <input type="number" id="genCount" value="30" min="1" max="200"></label>
+              <label>Seats <input type="number" id="genSeats" value="10" min="1" max="40"></label>
+              <label>VIP tables <input type="number" id="genVip" value="3" min="0"></label>
+              <label>Family tables / side <input type="number" id="genFam" value="4" min="0"></label>
+              <button class="btn" id="genBtn">Generate</button>
+            </div>
+            <div class="table-wrap tall"><table id="tableEditor" class="seat-edit"></table></div>
+            <div class="inline-form"><button class="btn" id="addTable">+ Table</button><button class="btn primary" id="saveTables">Save table plan</button><span class="pill no" id="planDirty" hidden>Unsaved changes</span></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>VIP &amp; pinned guests</h2><span class="muted small">Mark VIPs and pin VIPs/family to a table. Everyone else is seated automatically at the scan.</span></div>
+            <div class="filters">
+              <input id="seatSearch" placeholder="Search guest">
+              <select id="seatFilter"><option value="">All attending</option><option value="vip">VIP</option><option value="pinned">Pinned</option><option value="in">Checked in</option><option value="wait">Not arrived</option></select>
+            </div>
+            <div class="table-wrap tall"><table id="seatGuests" class="guests"></table></div>
+          </div>
+        </div>
+        <div class="panel"><div class="panel-head"><h2>Alerts</h2><span class="muted small">VIP arrivals and tables that need extra chairs</span></div><div id="seatEvents"></div></div>
       </section>
 
       <!-- OVERVIEW (RSVP planning) -->

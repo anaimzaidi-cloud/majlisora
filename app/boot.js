@@ -91,7 +91,7 @@
     c.hashtag = c.hashtag || '';
     c.plan = (P.LEGACY_PLANS || {})[c.plan] || c.plan || 'pro';
     const planDef = (P.PLANS || []).find((p) => p.id === c.plan);
-    c.features = Object.assign({ invite: true, pass: true, album: true, hub: true, usher: true, live: true }, planDef ? planDef.flags : {});
+    c.features = Object.assign({ invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: false }, planDef ? planDef.flags : {});
     c.dateText = dateText(c.date);
     c.dateDots = dateDots(c.date);
     c.timeText = { ms: `${timeMs(c.startTime)} – ${timeMs(c.endTime)}`, en: `${timeEn(c.startTime)} – ${timeEn(c.endTime)}` };
@@ -197,7 +197,7 @@
   const domReady = new Promise((r) => (document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', r) : r()));
   document.documentElement.classList.add('wp-loading');
   const style = document.createElement('style');
-  style.textContent = ['invite', 'pass', 'album', 'hub', 'usher', 'live'].map((f) => `html.no-${f} [data-feature~="${f}"]{display:none!important}`).join('');
+  style.textContent = ['invite', 'pass', 'album', 'hub', 'usher', 'live', 'seating'].map((f) => `html.no-${f} [data-feature~="${f}"]{display:none!important}`).join('');
   document.head.appendChild(style);
 
   const cached = !demo && JSON.parse(localStorage.getItem(CACHE) || 'null');

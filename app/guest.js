@@ -28,7 +28,8 @@
       usher: 'Petugas', usher_in: 'Daftar Masuk', usher_done: 'Sudah daftar masuk', usher_undo: 'Batal daftar masuk',
       goodies_give: 'Beri Cenderahati', goodies_given: '✓ Cenderahati diberi', goodies_undo: 'batal',
       status_yes: 'Disahkan hadir', status_no: 'Tidak hadir', walkin: 'Tetamu tanpa RSVP',
-      help: 'Tiada telefon atau ada masalah? Sila ke kaunter pendaftaran di pintu dewan.'
+      help: 'Tiada telefon atau ada masalah? Sila ke kaunter pendaftaran di pintu dewan.',
+      your_table: 'Meja anda', qr_show: 'Tunjukkan QR ini kepada petugas di pintu masuk — meja anda dipaparkan serta-merta.', table_word: 'MEJA'
     },
     en: {
       walimah: 'Wedding Reception', loading: 'Loading…', hello: 'Hello, {name}', welcome: 'Welcome, {name}!',
@@ -48,7 +49,8 @@
       usher: 'Usher', usher_in: 'Check In', usher_done: 'Checked in', usher_undo: 'Undo check-in',
       goodies_give: 'Give Gift', goodies_given: '✓ Gift given', goodies_undo: 'undo',
       status_yes: 'Confirmed', status_no: 'Not attending', walkin: 'Walk-in guest',
-      help: 'No phone or having trouble? Please go to the registration counter at the hall entrance.'
+      help: 'No phone or having trouble? Please go to the registration counter at the hall entrance.',
+      your_table: 'Your table', qr_show: 'Show this QR to the usher at the entrance — your table appears instantly.', table_word: 'TABLE'
     }
   }, () => render());
 
@@ -80,6 +82,7 @@
         <div class="pass-band"><span>${t('pass_band')}</span></div>
         <p class="pass-label">${t('pass_label')}</p>
         <h2 class="pass-name">${esc(g.name)}</h2>
+        ${g.tableLabel ? `<div class="pass-table"><span>${t('table_word')}</span><b>${esc(g.tableLabel)}</b></div>` : ''}
         <div class="pass-pax"><b>${g.arrivedPax || g.pax}</b><span>${Common.lang === 'ms' ? 'orang' : 'pax'}</span></div>
         <p class="small muted">${t('checked_at', { time: hhmm(g.checkInTime) })}${g.walkIn ? ' · ' + t('walkin') : ''}</p>
       </div>
@@ -140,8 +143,12 @@
             <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://waze.com/ul?q=${encodeURIComponent(C.venue.mapsQuery)}&navigate=yes">Waze</a>
             <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(C.venue.mapsQuery)}">Google Maps</a>
           </div>
+          ${C.features.seating && g.attending === 'yes' ? `<div class="seatqr">
+            <div class="qr">${Common.qrSvg(Common.guestUrl(g.id), 5)}</div>
+            ${g.tableLabel ? `<p class="seatqr-table">${t('your_table')}: <b>${esc(g.tableLabel)}</b></p>` : ''}
+            <p class="small">${t('qr_show')}</p></div>` : ''}
           ${reconfirmBlock(g)}
-          ${g.attending === 'yes' ? `<p class="small muted">${t('qr_note')}</p>` : ''}
+          ${g.attending === 'yes' && !C.features.seating ? `<p class="small muted">${t('qr_note')}</p>` : ''}
           ${links(false)}`;
         break;
 

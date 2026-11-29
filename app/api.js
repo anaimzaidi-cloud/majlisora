@@ -18,7 +18,7 @@
   const clampPax = (v) => Math.min(C.maxPax, Math.max(1, parseInt(v, 10) || 1));
 
   // ---------------- Demo backend (mirrors apps-script/Code.gs) ----------------
-  const db = () => Object.assign({ rsvps: [], groups: [], config: {}, photos: [] }, JSON.parse(localStorage.getItem(LS_KEY) || '{}'));
+  const db = () => seedDemo(Object.assign({ rsvps: [], groups: [], config: {}, photos: [], events: [] }, JSON.parse(localStorage.getItem(LS_KEY) || '{}')));
   const save = (d) => localStorage.setItem(LS_KEY, JSON.stringify(d));
   const demoBlobs = {}; // uploadId -> base64 chunks (demo only)
   const capacities = (d) => {
@@ -35,18 +35,59 @@
     return Object.fromEntries(C.slots.map((s) => [s.id, { used: used[s.id], capacity: cap[s.id] }]));
   };
   const slotLabel = (id) => ((C.slots.find((s) => s.id === id) || {}).label || {}).ms || '';
-  const guestInfo = (r) => ({
+  // ---------------- Seating (Majlis Prestige) — same engine as the server ----------------
+  const seatingOn = () => !!(C.features && C.features.seating) && !!window.SeatEngine;
+  const tablesOf = (d) => (window.SeatEngine ? SeatEngine.normalizeTables(((d.config.seating_json && JSON.parse(d.config.seating_json)) || {}).tables || []) : []);
+  const tableLabelOf = (d, id) => (tablesOf(d).find((t) => t.id === id) || {}).label || '';
+  const seat = (d, r, pax) => {
+    const s = SeatEngine.assign({ ...r }, tablesOf(d), d.rsvps, pax);
+    if (s) { r.table = s.table; r.seatedAt = r.seatedAt || nowIso(); }
+    return s;
+  };
+  const logEvent = (d, type, text, guestId, table, device) => (d.events = d.events || []).push({ id: rid('e'), timestamp: nowIso(), type, text, guestId, table: table || '', device: device || 'Admin' });
+  const seatView = (r) => ({ id: r.id, name: r.name, phone: r.phone || '', pax: Number(r.pax) || 0, arrivedPax: Number(r.arrivedPax) || 0, side: r.side, relation: r.relation,
+    attending: r.attending, vip: !!r.vip, table: r.table || '', tablePinned: !!r.tablePinned, checkedIn: !!r.checkedIn, checkInTime: r.checkInTime || '', walkIn: !!r.walkIn });
+  const seatResult = (d, r, s, first, who) => {
+    if (first && r.vip) logEvent(d, 'vip', `VIP tiba: ${r.name}${s ? ' · Meja ' + s.label : ''} (${r.arrivedPax || 1} orang)`, r.id, s && s.label, who);
+    if (s && s.over) logEvent(d, 'overflow', `Meja ${s.label} perlukan ${s.extra} kerusi tambahan — ${r.name}`, r.id, s.label, who);
+    save(d);
+    return { ok: true, first, guest: seatView(r), seat: s };
+  };
+  // Sample wedding: a ready seating plan & guest list so the Prestige demo looks real
+  function seedDemo(d) {
+    if (window.TENANT !== 'demo' || d.seeded || !window.SeatEngine) return d;
+    d.seeded = true;
+    d.config.seating_json = JSON.stringify({ tables: SeatEngine.generateTables({ count: 30, seats: 10, vip: 3, familyPerSide: 4 }) });
+    const people = [
+      ["Tan Sri Dato' Hamzah Yusof", 2, 'groom', 'others', true], ["Datin Seri Aminah Kassim", 2, 'bride', 'others', true], ['Dato\' Dr. Faizal Rahman', 3, 'groom', 'colleagues', true],
+      ['Puan Sri Rohani & Keluarga', 4, 'bride', 'family', false], ['Hj. Kamal Hassan', 5, 'bride', 'family', false], ['Pak Long Rashid', 4, 'groom', 'family', false],
+      ['Mak Ngah Faridah', 3, 'groom', 'relatives', false], ['Ahmad Zaki', 2, 'groom', 'friends', false], ['Nurul Huda', 1, 'bride', 'friends', false],
+      ['Syafiq & Aina', 2, 'bride', 'colleagues', false], ['Keluarga Mohd Yusri', 6, 'groom', 'neighbours', false], ['Dr. Lim Wei Ming', 2, 'bride', 'colleagues', false],
+      ['Siti Mariam', 3, 'bride', 'relatives', false], ['Hakim Ismail', 1, 'groom', 'friends', false], ['Rosmah & Anak-anak', 5, 'bride', 'neighbours', false]
+    ];
+    people.forEach(([name, pax, side, relation, vip], i) => d.rsvps.push({ id: 'r' + (100 + i), timestamp: nowIso(), name, phone: '01' + String(23456700 + i), attending: 'yes', pax, side, relation,
+      slot: (C.slots[i % Math.max(1, C.slots.length)] || {}).id || '', group: '', message: '', checkedIn: false, walkIn: false, vip, table: i === 0 ? 't1' : i === 1 ? 't1' : '', tablePinned: i < 2 }));
+    localStorage.setItem(LS_KEY, JSON.stringify(d));
+    return d;
+  }
+
+  const guestInfo = (r, d) => ({
     id: r.id, name: r.name, attending: r.attending, pax: Number(r.pax) || 0, slot: r.slot, slotLabel: slotLabel(r.slot),
     side: r.side, checkedIn: !!r.checkedIn, checkInTime: r.checkInTime || '', arrivedPax: Number(r.arrivedPax) || 0,
-    reconfirm: r.reconfirm || '', walkIn: !!r.walkIn, goodies: !!r.goodies
+    reconfirm: r.reconfirm || '', walkIn: !!r.walkIn, goodies: !!r.goodies,
+    tableLabel: d && seatingOn() && r.table && (r.checkedIn || r.tablePinned) ? tableLabelOf(d, r.table) : ''
   });
   const checkinOpen = (d) => {
     const m = d.config.checkin_mode || 'auto';
     return m === 'open' || (m === 'auto' && new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }) === C.date);
   };
-  const markArrived = (r, pax) => {
+  // Every check-in path seats the guest automatically on Prestige weddings (d = demo db)
+  const markArrived = (r, pax, d) => {
+    const before = { ...r };
     if (!r.checkedIn) r.checkInTime = nowIso();
-    r.checkedIn = true; r.arrivedPax = clampPax(pax || r.pax); r.attending = 'yes';
+    r.arrivedPax = clampPax(pax || r.pax); r.attending = 'yes';
+    if (d && seatingOn()) { const s = SeatEngine.assign(before, tablesOf(d), d.rsvps, r.arrivedPax); if (s) { r.table = s.table; r.seatedAt = r.seatedAt || nowIso(); } }
+    r.checkedIn = true;
   };
   const byPhone = (d, phone) => d.rsvps.find((r) => normPhone(r.phone) === phone);
   const photoCounts = (d, deviceId, phone) => {
@@ -80,11 +121,11 @@
     },
     lookup(b) {
       const d = db(), r = byPhone(d, normPhone(b.phone));
-      return r ? { ok: true, guest: guestInfo(r), checkinOpen: checkinOpen(d) } : { ok: false, error: 'NOT_FOUND', checkinOpen: checkinOpen(d) };
+      return r ? { ok: true, guest: guestInfo(r, d), checkinOpen: checkinOpen(d) } : { ok: false, error: 'NOT_FOUND', checkinOpen: checkinOpen(d) };
     },
     guest(b) {
       const d = db(), r = d.rsvps.find((x) => x.id === b.id);
-      return r ? { ok: true, guest: guestInfo(r), checkinOpen: checkinOpen(d) } : { ok: false, error: 'NOT_FOUND' };
+      return r ? { ok: true, guest: guestInfo(r, d), checkinOpen: checkinOpen(d) } : { ok: false, error: 'NOT_FOUND' };
     },
     reconfirm(b) {
       const d = db(), r = d.rsvps.find((x) => x.id === b.id);
@@ -92,15 +133,15 @@
       r.reconfirm = b.value === 'no' ? 'no' : 'yes'; r.reconfirmTime = nowIso();
       if (r.reconfirm === 'no') r.attending = 'no'; else if (r.slot) r.attending = 'yes';
       save(d);
-      return { ok: true, guest: guestInfo(r) };
+      return { ok: true, guest: guestInfo(r, d) };
     },
     selfCheckin(b) {
       const d = db();
       if (!checkinOpen(d)) return { ok: false, error: 'CHECKIN_CLOSED' };
       const r = b.id ? d.rsvps.find((x) => x.id === b.id) : byPhone(d, normPhone(b.phone));
       if (!r) return { ok: false, error: 'NOT_FOUND' };
-      markArrived(r, b.pax); save(d);
-      return { ok: true, guest: guestInfo(r) };
+      markArrived(r, b.pax, d); save(d);
+      return { ok: true, guest: guestInfo(r, d) };
     },
     walkin(b) {
       const d = db();
@@ -112,8 +153,8 @@
         r = { id: rid('w'), timestamp: nowIso(), name, phone, attending: 'yes', pax: clampPax(b.pax), side: b.side === 'bride' ? 'bride' : 'groom', relation: clean(b.relation, 40), slot: '', group: '', message: '', walkIn: true };
         d.rsvps.push(r);
       }
-      markArrived(r, b.pax); save(d);
-      return { ok: true, guest: guestInfo(r) };
+      markArrived(r, b.pax, d); save(d);
+      return { ok: true, guest: guestInfo(r, d) };
     },
     photoInit(b) {
       const d = db(), type = b.type === 'video' ? 'video' : 'image';
@@ -164,7 +205,8 @@
     return { ok: true, slots: slotsInfo(d), group: g ? { code: g.code, name: g.name, side: g.side, slot: g.slot } : null, wishes };
   }
 
-  const USHER_ACTIONS = ['usherWhoami', 'usherData', 'checkin', 'goodies', 'adminWalkin', 'giftLog', 'photosAdmin', 'setPhotoStatus'];
+  const USHER_ACTIONS = ['usherWhoami', 'usherData', 'checkin', 'goodies', 'adminWalkin', 'giftLog', 'photosAdmin', 'setPhotoStatus', 'seating', 'seatCheckin', 'seatWalkin', 'alerts'];
+  const SEAT_ACTIONS = ['seating', 'seatCheckin', 'seatWalkin', 'alerts', 'setSeating', 'setGuestSeat'];
   const giftTotals = (d) => {
     const stock = d.config.gift_stock != null ? Number(d.config.gift_stock) : 1000;
     const given = (d.gifts || []).reduce((a, g) => a + g.count, 0);
@@ -174,7 +216,57 @@
     const d = db();
     const usher = b.key !== DEMO_ADMIN_KEY && USHER_ACTIONS.includes(b.action) ? (d.ushers || []).find((u) => u.token === b.usherToken && !u.revoked) : null;
     if (b.key !== DEMO_ADMIN_KEY && !usher) return { ok: false, error: 'UNAUTHORIZED' };
+    if (SEAT_ACTIONS.includes(b.action) && !seatingOn()) return { ok: false, error: 'NOT_IN_PLAN' };
+    const who = usher ? usher.name : 'Admin';
     switch (b.action) {
+      case 'seating':
+        return { ok: true, tables: tablesOf(d), guests: d.rsvps.filter((r) => r.attending === 'yes' || r.checkedIn || r.vip).map(seatView), events: (d.events || []).slice(-30), now: '' };
+      case 'seatCheckin': {
+        const r = d.rsvps.find((x) => x.id === b.id);
+        if (!r) return { ok: false, error: 'NOT_FOUND' };
+        const first = !r.checkedIn, before = { ...r };
+        if (first) r.checkInTime = nowIso();
+        r.arrivedPax = clampPax(b.pax || (first ? r.pax : r.arrivedPax)); r.attending = 'yes';
+        const s = SeatEngine.assign(before, tablesOf(d), d.rsvps, r.arrivedPax);
+        if (s) { r.table = s.table; r.seatedAt = r.seatedAt || nowIso(); }
+        r.checkedIn = true;
+        return seatResult(d, r, s, first, who);
+      }
+      case 'seatWalkin': {
+        const name = clean(b.name, 100), phone = normPhone(b.phone);
+        if (!name || (phone && phone.length < 9)) return { ok: false, error: 'INVALID' };
+        const ex = phone ? byPhone(d, phone) : null;
+        if (ex) return demoAdmin({ ...b, action: 'seatCheckin', id: ex.id });
+        const pax = clampPax(b.pax);
+        const r = { id: rid('w'), timestamp: nowIso(), name, phone, attending: 'yes', pax, side: b.side === 'bride' ? 'bride' : 'groom',
+          relation: ['family', 'relatives'].includes(b.relation) ? b.relation : 'others', slot: '', group: '', message: '', walkIn: true, checkedIn: false, vip: !!b.vip };
+        const s = seat(d, r, pax);
+        Object.assign(r, { checkedIn: true, checkInTime: nowIso(), arrivedPax: pax });
+        d.rsvps.push(r);
+        return seatResult(d, r, s, true, who);
+      }
+      case 'alerts': {
+        const ev = (d.events || []).filter((e) => !b.since || e.timestamp >= b.since).slice(-20);
+        return { ok: true, events: ev, now: ev.length ? ev[ev.length - 1].timestamp : (b.since || '') };
+      }
+      case 'setSeating': {
+        const tables = SeatEngine.normalizeTables(b.tables), ids = tables.map((t) => t.id);
+        d.config.seating_json = JSON.stringify({ tables, updated: nowIso() });
+        d.rsvps.forEach((r) => { if (r.table && !ids.includes(r.table)) { r.table = ''; r.tablePinned = false; } });
+        save(d);
+        return { ok: true, tables };
+      }
+      case 'setGuestSeat': {
+        const r = d.rsvps.find((x) => x.id === b.id);
+        if (!r) return { ok: false, error: 'NOT_FOUND' };
+        if (b.vip !== undefined) r.vip = !!b.vip;
+        if (b.table !== undefined) {
+          if (b.table && !tablesOf(d).some((t) => t.id === b.table)) return { ok: false, error: 'NO_TABLE' };
+          if (b.table) { r.table = b.table; r.tablePinned = true; } else { r.tablePinned = false; if (!r.checkedIn) r.table = ''; }
+        }
+        save(d);
+        return { ok: true, guest: seatView(r) };
+      }
       case 'usherWhoami': return { ok: true, name: usher ? usher.name : 'Admin' };
       case 'usherData':
         return { ok: true, rsvps: d.rsvps.map((r) => ({ ...r, goodies: !!r.goodies })), gifts: giftTotals(d),
@@ -218,16 +310,16 @@
       case 'checkin': {
         const r = d.rsvps.find((x) => x.id === b.id);
         if (!r) return { ok: false, error: 'NOT_FOUND' };
-        if (b.value) markArrived(r, b.pax); else Object.assign(r, { checkedIn: false, checkInTime: '', arrivedPax: '' });
+        if (b.value) markArrived(r, b.pax, d); else Object.assign(r, { checkedIn: false, checkInTime: '', arrivedPax: '' }, r.tablePinned ? {} : { table: '', seatedAt: '' });
         save(d);
-        return { ok: true, guest: guestInfo(r) };
+        return { ok: true, guest: guestInfo(r, d) };
       }
       case 'setCheckinMode': d.config.checkin_mode = b.mode; save(d); return { ok: true, checkinOpen: checkinOpen(d) };
       case 'goodies': {
         const r = d.rsvps.find((x) => x.id === b.id);
         if (!r) return { ok: false, error: 'NOT_FOUND' };
         r.goodies = b.value ? nowIso() : ''; save(d);
-        return { ok: true, guest: guestInfo(r) };
+        return { ok: true, guest: guestInfo(r, d) };
       }
       case 'adminWalkin': {
         const name = clean(b.name, 100), phone = normPhone(b.phone);
@@ -235,8 +327,8 @@
         let r = phone ? byPhone(d, phone) : null;
         const existing = !!r;
         if (!r) { r = { id: rid('w'), timestamp: nowIso(), name, phone, attending: 'yes', pax: clampPax(b.pax), side: b.side === 'bride' ? 'bride' : 'groom', relation: '', slot: '', group: '', message: '', walkIn: true }; d.rsvps.push(r); }
-        markArrived(r, b.pax); save(d);
-        return { ok: true, existing, guest: guestInfo(r) };
+        markArrived(r, b.pax, d); save(d);
+        return { ok: true, existing, guest: guestInfo(r, d) };
       }
       case 'photosAdmin': return { ok: true, photos: d.photos, albumUrl: '' };
       case 'setPhotoStatus': {

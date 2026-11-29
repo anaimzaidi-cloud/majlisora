@@ -201,7 +201,8 @@ window.Site = (function () {
     const custom = o.domain && o.domainStatus === 'active' ? `https://${o.domain}/` : '';
     return { invite: custom || sub || short, short, sub, custom, app: `${appBase}index.html${q}`, domainRequested: o.domainStatus === 'requested' ? o.domain : '',
       dashboard: `${appBase}dashboard.html${q}`, album: f.album ? `${appBase}photos.html${q}` : '',
-      print: f.album ? `${appBase}print.html${q}` : '', usher: f.usher ? `${appBase}kaunter.html${q}` : '', screen: f.album ? `${appBase}slideshow.html${q}` : '' };
+      print: f.album ? `${appBase}print.html${q}` : '', usher: f.usher ? `${appBase}kaunter.html${q}` : '', screen: f.album ? `${appBase}slideshow.html${q}` : '',
+      concierge: f.seating ? `${appBase}concierge.html${q}` : '' };
   }
 
   async function call(action, body = {}) {

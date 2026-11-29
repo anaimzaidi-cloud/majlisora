@@ -27,6 +27,7 @@ live instantly → guests RSVP at e.g. `…/majlisora/naim-nayli`.
 | **Kenangan** | RM129 | Guest album (photos & videos, table QR), hall-screen slideshow, approval, QR cards. Main link opens the **album**. | `<site>/naim-nayli` |
 | **Majlis** | RM249 | + invitation (30 themes), RSVP time slots, WhatsApp pass & reminders, hub (menu, plan, programme, story) | + `naim-nayli.majlisora.com` (once `SUBDOMAIN_ROOT` is set) · own domain = RM79 add-on |
 | **Majlis Pro** | RM449 | + Usher App, live dashboard & recommended actions, setup help | + own domain included (1 year) |
+| **Majlis Prestige** | RM1,499 | + **Prestige Check-in**: iPad scans the guest's QR pass → arrived + table decided instantly (VIP/family pins, zones, parties kept together), VIP arrival alerts, table on the guest's pass, Seating tab for the planner | same as Pro |
 | Planner Studio | RM199 / month | Sold by WhatsApp during the pilot (5 active events) | |
 
 Prices/features live in `platform-config.js` (`PLANS`) **and** `Code.gs` (`PLANS_`) — keep both in sync.
@@ -136,6 +137,18 @@ checklist 7 days before · congratulations the day after.
 | 15 GB Drive for all albums (without R2) | Set up R2 (step 2b) |
 | "Download all photos" ZIP for couples on R2 | Coming with Memories v2 (PRD KEEP-3); until then photos open/download one by one |
 | Apps Script answers POSTs with a redirect; Billplz may mark some callbacks "failed" and retry | harmless (payments are double-checked on the thank-you page); set `CALLBACK_URL` to the edge relay (step 6) to get clean 200s |
+
+## Majlis Prestige — QR check-in & automatic seating
+- **Planner (dashboard → Seating):** generate a table plan (tables, seats, VIP tables, family tables per side), fine-tune zones/sides, save.
+  Mark VIPs and pin VIPs/family to tables; everyone else is seated automatically at the scan. Live floor shows every table filling up.
+- **Entrance (iPad → `app/concierge.html?w=<link-name>`, or dashboard → Live → Prestige Check-in):** pair the iPad once (Settings → Usher devices),
+  tap *Mulakan Imbasan*, scan the QR on each guest's pass (camera, or a USB/Bluetooth QR scanner). The table appears instantly — predicted on
+  the iPad, confirmed by the server. Adjust pax with −/+, search by name for guests without a pass, register walk-ins.
+- **Seating rules (`app/seating.js`, copied verbatim into `Code.gs`):** pinned table → keep table on re-scan → matching zone & side →
+  general → any non-VIP → any; inside a tier fill started tables first, tightest fit. Seats are held for pinned guests. A party never splits;
+  if no table fits, the fullest-fitting table is flagged "+N chairs" and the team is alerted.
+- **Alerts:** VIP arrivals and "extra chairs" appear on every iPad and on the dashboard within seconds.
+- **Guests:** the reception pass shows a QR; after check-in it shows *MEJA 12*.
 
 ## Languages & themes
 - BM | EN toggle on every sales page; the order remembers the language for emails. `Site.L({ ms, en })` in JS.

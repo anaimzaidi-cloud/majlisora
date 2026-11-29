@@ -292,3 +292,26 @@ footer a { text-decoration: none; }
 .studio-price small { color: rgba(255,255,255,.7); }
 .studio .btn-ghost { color: #fff; border-color: rgba(255,255,255,.4); background: transparent; }
 @media (max-width: 760px) { .studio { flex-direction: column; align-items: flex-start; } .studio-price { justify-items: start; text-align: left; } }
+
+/* Majlis Prestige card */
+.prestige-card { margin-top: 30px; display: grid; grid-template-columns: 1fr 1.05fr 1fr; gap: 34px; align-items: center; padding: 42px 44px; border-radius: 30px; color: #fff;
+  background: radial-gradient(60% 90% at 0% 0%, rgba(201,169,106,.28), transparent 60%), radial-gradient(50% 80% at 100% 100%, rgba(201,169,106,.14), transparent 60%), linear-gradient(160deg, #1b1714, #070605);
+  border: 1px solid rgba(201,169,106,.55); box-shadow: 0 40px 90px -40px rgba(20,14,6,.85); }
+.prestige-card h3 { font: 500 2.2rem var(--display); color: #fff; margin: 8px 0 4px; }
+.pc-eyebrow { font: 600 .7rem var(--sans); letter-spacing: .34em; color: var(--gold-2); }
+.pc-blurb { opacity: .78; margin: 0 0 18px; }
+.prestige-card .price { font: 600 3.2rem var(--display); line-height: 1; color: var(--gold-2); }
+.prestige-card .price small { font: 500 .9rem var(--sans); opacity: .7; }
+.prestige-card .per { font-size: .82rem; opacity: .7; margin: 6px 0 20px; }
+.pc-link { display: block; margin-top: 14px; color: var(--gold-2); font-size: .88rem; }
+.pc-flow { display: grid; gap: 12px; }
+.pc-flow div { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+.pc-flow b { width: 42px; height: 42px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 500 1.05rem var(--display); color: var(--gold-2); border: 1px solid rgba(230,216,184,.35); }
+.pc-flow .me { background: linear-gradient(90deg, rgba(201,169,106,.3), rgba(201,169,106,.06)); border-color: rgba(201,169,106,.6); }
+.pc-flow .me b { background: linear-gradient(180deg, #E6D8B8, #C9A96A); color: #141210; border: 0; font-size: 1.15rem; }
+.pc-feats { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pc-feats li { display: flex; gap: 10px; font-size: .93rem; }
+.pc-feats svg { width: 18px; height: 18px; flex: none; margin-top: 3px; color: var(--gold-2); }
+.feat-prestige { background: linear-gradient(180deg, #1b1714, #0b0a09) !important; color: #fff; border-color: rgba(201,169,106,.5) !important; }
+.feat-prestige p { color: rgba(255,255,255,.72) !important; } .feat-prestige .ico { background: linear-gradient(180deg, #E6D8B8, #C9A96A) !important; color: #141210 !important; }
+@media (max-width: 1000px) { .prestige-card { grid-template-columns: 1fr; padding: 32px 26px; } }

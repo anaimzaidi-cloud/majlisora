@@ -25,11 +25,15 @@ const PHOTO_LIMITS = { image: 5, video: 1 };
 const PHOTO_MAX_BYTES = { image: 15 * 1024 * 1024, video: 150 * 1024 * 1024 };
 
 const RSVP_HEADERS = ['id', 'timestamp', 'name', 'phone', 'attending', 'pax', 'side', 'relation', 'slot', 'group', 'message',
-  'checkedIn', 'checkInTime', 'arrivedPax', 'walkIn', 'reconfirm', 'reconfirmTime', 'reminderSent', 'reminderStatus', 'goodies', 'confirmSent'];
+  'checkedIn', 'checkInTime', 'arrivedPax', 'walkIn', 'reconfirm', 'reconfirmTime', 'reminderSent', 'reminderStatus', 'goodies', 'confirmSent',
+  'vip', 'table', 'tablePinned', 'seatedAt'];
+// Live alerts for the team (VIP arrivals, tables needing extra chairs) — Majlis Prestige
+const EVENT_HEADERS = ['id', 'timestamp', 'type', 'text', 'guestId', 'table', 'device'];
 const GROUP_HEADERS = ['code', 'name', 'side', 'slot', 'note', 'created'];
 const CONFIG_HEADERS = ['key', 'value'];
 const USHER_HEADERS = ['token', 'name', 'deviceId', 'created', 'lastSeen', 'revoked'];
-const USHER_ACTIONS = ['usherWhoami', 'usherData', 'checkin', 'goodies', 'adminWalkin', 'giftLog', 'photosAdmin', 'setPhotoStatus'];
+const USHER_ACTIONS = ['usherWhoami', 'usherData', 'checkin', 'goodies', 'adminWalkin', 'giftLog', 'photosAdmin', 'setPhotoStatus',
+  'seating', 'seatCheckin', 'seatWalkin', 'alerts'];
 const CONTENT_MAX_CHARS = 45000; // story, programme, menu & floor plan edited from the dashboard (one Config cell)
 // Door gift tally: one gift per person handed out at the entrance = headcount through the door
 const GIFT_HEADERS = ['id', 'timestamp', 'count', 'device'];
@@ -62,7 +66,8 @@ function weddingPost_(b) {
 const FEATURE_FOR_ACTION_ = {
   photoInit: 'album', photoChunk: 'album', photoDone: 'album', photosAdmin: 'album', setPhotoStatus: 'album', deletePhoto: 'album',
   usherPair: 'usher', usherData: 'usher', giftLog: 'usher', setGiftStock: 'usher', pairCode: 'usher', ushers: 'usher', revokeUsher: 'usher',
-  sendReminders: 'pass', testReminder: 'pass', setContent: 'hub', rsvp: 'invite'
+  sendReminders: 'pass', testReminder: 'pass', setContent: 'hub', rsvp: 'invite',
+  seating: 'seating', seatCheckin: 'seating', seatWalkin: 'seating', setSeating: 'seating', setGuestSeat: 'seating', alerts: 'seating'
 };
 
 function weddingAction_(b) {
@@ -107,6 +112,12 @@ function weddingAction_(b) {
       case 'deletePhoto': return deletePhoto_(b);
       case 'sendReminders': return sendReminders_(b);
       case 'testReminder': return testReminder_(b);
+      case 'seating': return seating_();
+      case 'seatCheckin': return seatCheckin_(b, usher);
+      case 'seatWalkin': return seatWalkin_(b, usher);
+      case 'alerts': return alerts_(b);
+      case 'setSeating': return setSeating_(b);
+      case 'setGuestSeat': return setGuestSeat_(b);
     }
     return { ok: false, error: 'UNKNOWN_ACTION' };
 }
@@ -187,12 +198,253 @@ function setContent_(b) {
   return { ok: true };
 }
 
+// ---------------- Seating (Majlis Prestige): QR check-in → table decided instantly ----------------
+// The engine below is copied from app/seating.js (SEAT-ENGINE block) — edit it there, then re-copy.
+// SEAT-ENGINE-START
+var SeatEngine = (function () {
+  var ZONES = ['vip', 'family', 'general'];
+  var SIDES = ['any', 'bride', 'groom'];
+  function truthy(v) { return v === true || v === 'TRUE' || v === 'true'; }
+  function num(v, d) { var n = Number(v); return isFinite(n) && n > 0 ? n : d; }
+
+  /** vip (flagged by the planner) · family (family & relatives) · general (everyone else) */
+  function category(g) {
+    if (truthy(g.vip)) return 'vip';
+    return g.relation === 'family' || g.relation === 'relatives' ? 'family' : 'general';
+  }
+
+  /** Seats per table: used (checked-in people) and reserved (pinned guests not here yet). */
+  function occupancy(tables, guests, exceptId) {
+    var occ = {};
+    tables.forEach(function (t) { occ[t.id] = { seats: num(t.seats, 0), used: 0, reserved: 0, free: 0 }; });
+    guests.forEach(function (g) {
+      if (String(g.id) === String(exceptId) || !g.table || !occ[g.table]) return;
+      if (truthy(g.checkedIn)) occ[g.table].used += num(g.arrivedPax, num(g.pax, 1));
+      else if (truthy(g.tablePinned) && g.attending === 'yes') occ[g.table].reserved += num(g.pax, 1);
+    });
+    Object.keys(occ).forEach(function (k) { var o = occ[k]; o.free = o.seats - o.used - o.reserved; });
+    return occ;
+  }
+
+  /**
+   * Hybrid auto-seating. Order of preference:
+   *  1. table pinned by the planner · 2. table already given (re-scan / pax change) if it still fits
+   *  3. matching zone + side → matching zone → general + side → general → any non-VIP → any
+   *     (inside a tier: tables already in use first, then the tightest fit, then table order)
+   *  4. nothing fits the whole party → table with the most free seats, flagged "over" with the extra chairs needed
+   */
+  function assign(guest, tables, guests, pax) {
+    if (!tables || !tables.length) return null;
+    pax = Math.max(1, Math.round(num(pax, num(guest.pax, 1))));
+    var occ = occupancy(tables, guests, guest.id);
+    var byId = {}, order = {};
+    tables.forEach(function (t, i) { byId[t.id] = t; order[t.id] = i; });
+    function result(t, how) {
+      var o = occ[t.id];
+      return { table: t.id, label: t.label, zone: t.zone, side: t.side || 'any', how: how,
+        seats: o.seats, used: o.used + pax, over: o.free < pax, extra: Math.max(0, pax - o.free) };
+    }
+    if (guest.table && byId[guest.table] && truthy(guest.tablePinned)) return result(byId[guest.table], 'pinned');
+    if (guest.table && byId[guest.table] && truthy(guest.checkedIn) && occ[guest.table].free >= pax) return result(byId[guest.table], 'kept');
+
+    var cat = category(guest), side = guest.side;
+    function sideOk(t) { return !t.side || t.side === 'any' || t.side === side; }
+    var tiers = [
+      function (t) { return t.zone === cat && sideOk(t); },
+      function (t) { return t.zone === cat; },
+      function (t) { return t.zone === 'general' && sideOk(t); },
+      function (t) { return t.zone === 'general'; },
+      function (t) { return t.zone !== 'vip'; },
+      function () { return true; }
+    ];
+    function cmp(a, b) {
+      var ua = occ[a.id].used > 0 ? 0 : 1, ub = occ[b.id].used > 0 ? 0 : 1;
+      if (ua !== ub) return ua - ub;
+      if (occ[a.id].free !== occ[b.id].free) return occ[a.id].free - occ[b.id].free;
+      return order[a.id] - order[b.id];
+    }
+    var i, fit, cands;
+    for (i = 0; i < tiers.length; i++) {
+      fit = tables.filter(tiers[i]).filter(function (t) { return occ[t.id].free >= pax; });
+      if (fit.length) return result(fit.sort(cmp)[0], 'auto');
+    }
+    for (i = 0; i < tiers.length; i++) {
+      cands = tables.filter(tiers[i]);
+      if (cands.length) {
+        return result(cands.sort(function (a, b) { return occ[b.id].free - occ[a.id].free || order[a.id] - order[b.id]; })[0], 'overflow');
+      }
+    }
+    return null;
+  }
+
+  /** Clean a table list from the dashboard (max 200 tables, 1–40 seats). */
+  function normalizeTables(list) {
+    var seen = {}, out = [];
+    (list || []).slice(0, 200).forEach(function (t, i) {
+      t = t || {};
+      var id = /^t[\w-]{1,20}$/.test(String(t.id || '')) ? String(t.id) : 't' + (i + 1);
+      while (seen[id]) id += 'x';
+      seen[id] = true;
+      out.push({
+        id: id, label: String(t.label == null || t.label === '' ? i + 1 : t.label).replace(/[<>"]/g, '').slice(0, 12),
+        seats: Math.min(40, Math.max(1, Math.round(num(t.seats, 10)))),
+        zone: ZONES.indexOf(t.zone) >= 0 ? t.zone : 'general',
+        side: SIDES.indexOf(t.side) >= 0 ? t.side : 'any'
+      });
+    });
+    return out;
+  }
+
+  /** Quick plan: VIP tables first, then family tables per side (alternating), then general. */
+  function generateTables(o) {
+    var count = Math.min(200, Math.max(1, Math.round(num(o.count, 30)))), seats = Math.round(num(o.seats, 10));
+    var vip = Math.min(count, Math.round(Number(o.vip) || 0)), fam = Math.round(Number(o.familyPerSide) || 0);
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      var zone = 'general', side = 'any';
+      if (i < vip) zone = 'vip';
+      else if (i < vip + fam * 2) { zone = 'family'; side = (i - vip) % 2 === 0 ? 'bride' : 'groom'; }
+      list.push({ id: 't' + (i + 1), label: String(i + 1), seats: seats, zone: zone, side: side });
+    }
+    return normalizeTables(list);
+  }
+
+  return { ZONES: ZONES, SIDES: SIDES, truthy: truthy, category: category, occupancy: occupancy, assign: assign, normalizeTables: normalizeTables, generateTables: generateTables };
+})();
+// SEAT-ENGINE-END
+
+const seatingOn_ = function () { return !!(TENANT_ && TENANT_.flags && TENANT_.flags.seating); };
+function seatTables_() {
+  try { return SeatEngine.normalizeTables((JSON.parse(getConfig_().seating_json || '{}') || {}).tables || []); } catch (e) { return []; }
+}
+function tableLabel_(id) { const t = seatTables_().find(function (x) { return x.id === id; }); return t ? t.label : ''; }
+
+/** Decide this guest's table (call inside the lock). r = the guest BEFORE this check-in. */
+function seatFields_(r, rsvps, pax) {
+  const tables = seatTables_();
+  const seat = SeatEngine.assign(r, tables, rsvps, pax);
+  return { f: seat ? { table: seat.table, seatedAt: r.seatedAt || now_() } : {}, seat: seat };
+}
+
+function logEvent_(type, text, guestId, table, device) {
+  writeObj_('Events', EVENT_HEADERS, { id: newId_('e'), timestamp: now_(), type: type, text: clean_(text, 200), guestId: guestId || '', table: table || '', device: clean_(device, 40) });
+}
+function recentEvents_(since, limit) {
+  return read_('Events', EVENT_HEADERS)
+    .filter(function (e) { return !since || String(e.timestamp) >= String(since); }) // inclusive: clients skip ids they already have
+    .slice(-(limit || 20))
+    .map(function (e) { return { id: String(e.id), timestamp: e.timestamp, type: e.type, text: e.text, table: String(e.table || ''), device: e.device }; });
+}
+/** New alerts since the newest one the device has seen (cursor = event time, never the clock → nothing is missed). */
+function alerts_(b) {
+  const ev = recentEvents_(b.since, 20);
+  return { ok: true, events: ev, now: ev.length ? ev[ev.length - 1].timestamp : (b.since || '') };
+}
+
+function seatGuestView_(r) {
+  return { id: String(r.id), name: r.name, phone: String(r.phone || ''), pax: Number(r.pax) || 0, arrivedPax: Number(r.arrivedPax) || 0,
+    side: r.side, relation: r.relation, attending: r.attending, vip: truthy_(r.vip), table: String(r.table || ''), tablePinned: truthy_(r.tablePinned),
+    checkedIn: truthy_(r.checkedIn), checkInTime: r.checkInTime || '', walkIn: truthy_(r.walkIn) };
+}
+
+/** Everything the iPad / dashboard needs to seat guests (and to predict instantly). */
+function seating_() {
+  const rsvps = read_('RSVP', RSVP_HEADERS);
+  return { ok: true, tables: seatTables_(),
+    guests: rsvps.filter(function (r) { return r.attending === 'yes' || truthy_(r.checkedIn) || truthy_(r.vip); }).map(seatGuestView_),
+    events: recentEvents_('', 30), now: '' };
+}
+
+function seatResult_(res, usher) {
+  const r = res.r, seat = res.seat, who = usher ? usher.name : 'Admin';
+  if (res.first && truthy_(r.vip)) logEvent_('vip', 'VIP tiba: ' + r.name + (seat ? ' · Meja ' + seat.label : '') + ' (' + (Number(r.arrivedPax) || 1) + ' orang)', r.id, seat && seat.label, who);
+  if (seat && seat.over) logEvent_('overflow', 'Meja ' + seat.label + ' perlukan ' + seat.extra + ' kerusi tambahan — ' + r.name, r.id, seat.label, who);
+  return { ok: true, first: res.first, guest: seatGuestView_(r), seat: seat };
+}
+
+/** Scan → arrived + seated in one step. Re-scan or a new pax count keeps the table if it still fits. */
+function seatCheckin_(b, usher) {
+  const res = withLock_(function () {
+    const rsvps = read_('RSVP', RSVP_HEADERS);
+    const r = findById_(rsvps, b.id);
+    if (!r) return { ok: false, error: 'NOT_FOUND' };
+    const first = !truthy_(r.checkedIn);
+    const f = markArrived_(r, b.pax || (first ? r.pax : r.arrivedPax));
+    const s = seatFields_(r, rsvps, f.arrivedPax);
+    Object.assign(f, s.f);
+    setFields_('RSVP', RSVP_HEADERS, r._row, f);
+    return { ok: true, first: first, r: Object.assign(r, f), seat: s.seat };
+  });
+  return res.ok ? seatResult_(res, usher) : res;
+}
+
+/** Guest not on the list: register + seat at once (phone optional). */
+function seatWalkin_(b, usher) {
+  const name = clean_(b.name, 100), phone = normPhone_(b.phone);
+  if (!name || (phone && phone.length < 9)) return { ok: false, error: 'INVALID' };
+  const res = withLock_(function () {
+    const rsvps = read_('RSVP', RSVP_HEADERS);
+    const existing = phone ? findByPhone_(rsvps, phone) : null;
+    if (existing) {
+      const first = !truthy_(existing.checkedIn);
+      const f = markArrived_(existing, b.pax);
+      const s = seatFields_(existing, rsvps, f.arrivedPax);
+      Object.assign(f, s.f);
+      setFields_('RSVP', RSVP_HEADERS, existing._row, f);
+      return { ok: true, first: first, r: Object.assign(existing, f), seat: s.seat };
+    }
+    const pax = clampPax_(b.pax);
+    const row = {
+      id: newId_('w'), timestamp: now_(), name: name, phone: phone, attending: 'yes', pax: pax,
+      side: b.side === 'bride' ? 'bride' : 'groom', relation: ['family', 'relatives'].indexOf(b.relation) >= 0 ? b.relation : 'others',
+      slot: '', group: '', message: '', checkedIn: false, walkIn: true, vip: b.vip ? true : ''
+    };
+    const s = seatFields_(row, rsvps, pax);
+    Object.assign(row, { checkedIn: true, checkInTime: now_(), arrivedPax: pax }, s.f);
+    writeObj_('RSVP', RSVP_HEADERS, row);
+    return { ok: true, first: true, r: row, seat: s.seat };
+  });
+  return res.ok ? seatResult_(res, usher) : res;
+}
+
+/** Dashboard: save the table plan. Guests on removed tables lose that table. */
+function setSeating_(b) {
+  const tables = SeatEngine.normalizeTables(b.tables);
+  return withLock_(function () {
+    setConfig_('seating_json', JSON.stringify({ tables: tables, updated: now_() }));
+    const ids = tables.map(function (t) { return t.id; });
+    read_('RSVP', RSVP_HEADERS).forEach(function (r) {
+      if (r.table && ids.indexOf(String(r.table)) < 0) setFields_('RSVP', RSVP_HEADERS, r._row, { table: '', tablePinned: '' });
+    });
+    return { ok: true, tables: tables };
+  });
+}
+
+/** Dashboard: VIP flag and/or pin a guest to a table ('' = back to automatic). */
+function setGuestSeat_(b) {
+  return withLock_(function () {
+    const r = findById_(read_('RSVP', RSVP_HEADERS), b.id);
+    if (!r) return { ok: false, error: 'NOT_FOUND' };
+    const f = {};
+    if (b.vip !== undefined) f.vip = b.vip ? true : '';
+    if (b.table !== undefined) {
+      const t = String(b.table || '');
+      if (t && !seatTables_().some(function (x) { return x.id === t; })) return { ok: false, error: 'NO_TABLE' };
+      if (t) { f.table = t; f.tablePinned = true; }
+      else { f.tablePinned = ''; if (!truthy_(r.checkedIn)) f.table = ''; }
+    }
+    setFields_('RSVP', RSVP_HEADERS, r._row, f);
+    return { ok: true, guest: seatGuestView_(Object.assign(r, f)) };
+  });
+}
+
 // ---------------- Guest self-service ----------------
 function guestInfo_(r) {
   return {
     id: String(r.id), name: r.name, attending: r.attending, pax: Number(r.pax) || 0, slot: r.slot, slotLabel: SLOT_LABELS[r.slot] || '',
     side: r.side, checkedIn: truthy_(r.checkedIn), checkInTime: r.checkInTime || '', arrivedPax: Number(r.arrivedPax) || 0,
-    reconfirm: r.reconfirm || '', walkIn: truthy_(r.walkIn), goodies: !!r.goodies
+    reconfirm: r.reconfirm || '', walkIn: truthy_(r.walkIn), goodies: !!r.goodies,
+    tableLabel: seatingOn_() && r.table && (truthy_(r.checkedIn) || truthy_(r.tablePinned)) ? tableLabel_(r.table) : ''
   };
 }
 
@@ -228,6 +480,7 @@ function selfCheckin_(b) {
     const r = b.id ? findById_(rsvps, b.id) : findByPhone_(rsvps, normPhone_(b.phone));
     if (!r) return { ok: false, error: 'NOT_FOUND' };
     const f = markArrived_(r, b.pax);
+    if (seatingOn_()) Object.assign(f, seatFields_(r, rsvps, f.arrivedPax).f);
     setFields_('RSVP', RSVP_HEADERS, r._row, f);
     return { ok: true, guest: guestInfo_(Object.assign(r, f)) };
   });
@@ -242,6 +495,7 @@ function walkin_(b) {
     const existing = findByPhone_(rsvps, phone);
     if (existing) {
       const f = markArrived_(existing, b.pax);
+      if (seatingOn_()) Object.assign(f, seatFields_(existing, rsvps, f.arrivedPax).f);
       setFields_('RSVP', RSVP_HEADERS, existing._row, f);
       return { ok: true, guest: guestInfo_(Object.assign(existing, f)) };
     }
@@ -251,6 +505,7 @@ function walkin_(b) {
       side: b.side === 'bride' ? 'bride' : 'groom', relation: clean_(b.relation, 40), slot: '', group: '', message: '',
       checkedIn: true, checkInTime: now_(), arrivedPax: pax, walkIn: true
     };
+    if (seatingOn_()) Object.assign(row, seatFields_(Object.assign({}, row, { checkedIn: false }), rsvps, pax).f);
     writeObj_('RSVP', RSVP_HEADERS, row);
     return { ok: true, guest: guestInfo_(row) };
   });
@@ -261,9 +516,11 @@ function adminWalkin_(b) {
   const name = clean_(b.name, 100), phone = normPhone_(b.phone);
   if (!name || (phone && phone.length < 9)) return { ok: false, error: 'INVALID' };
   return withLock_(function () {
-    const existing = phone ? findByPhone_(read_('RSVP', RSVP_HEADERS), phone) : null;
+    const rsvps = read_('RSVP', RSVP_HEADERS);
+    const existing = phone ? findByPhone_(rsvps, phone) : null;
     if (existing) {
       const f = markArrived_(existing, b.pax);
+      if (seatingOn_()) Object.assign(f, seatFields_(existing, rsvps, f.arrivedPax).f);
       setFields_('RSVP', RSVP_HEADERS, existing._row, f);
       return { ok: true, existing: true, guest: guestInfo_(Object.assign(existing, f)) };
     }
@@ -273,6 +530,7 @@ function adminWalkin_(b) {
       side: b.side === 'bride' ? 'bride' : 'groom', relation: clean_(b.relation, 40), slot: '', group: '', message: '',
       checkedIn: true, checkInTime: now_(), arrivedPax: pax, walkIn: true
     };
+    if (seatingOn_()) Object.assign(row, seatFields_(Object.assign({}, row, { checkedIn: false }), rsvps, pax).f);
     writeObj_('RSVP', RSVP_HEADERS, row);
     return { ok: true, guest: guestInfo_(row) };
   });
@@ -358,9 +616,12 @@ function setCapacity_(b) {
 
 function checkin_(b) {
   return withLock_(function () {
-    const r = findById_(read_('RSVP', RSVP_HEADERS), b.id);
+    const rsvps = read_('RSVP', RSVP_HEADERS);
+    const r = findById_(rsvps, b.id);
     if (!r) return { ok: false, error: 'NOT_FOUND' };
     const f = b.value ? markArrived_(r, b.pax) : { checkedIn: false, checkInTime: '', arrivedPax: '' };
+    if (seatingOn_() && b.value) Object.assign(f, seatFields_(r, rsvps, f.arrivedPax).f);
+    if (!b.value && !truthy_(r.tablePinned)) { f.table = ''; f.seatedAt = ''; } // undo frees an automatic seat
     setFields_('RSVP', RSVP_HEADERS, r._row, f);
     return { ok: true, guest: guestInfo_(Object.assign(r, f)) };
   });
@@ -860,7 +1121,8 @@ function json_(obj) {
 const PLANS_ = {
   kenangan: { name: 'Kenangan', price: 129, flags: { invite: false, pass: false, album: true, hub: false, usher: false, live: false }, domains: { sub: false, custom: false, customAddon: false } },
   majlis: { name: 'Majlis', price: 249, flags: { invite: true, pass: true, album: true, hub: true, usher: false, live: false }, domains: { sub: true, custom: false, customAddon: true } },
-  pro: { name: 'Majlis Pro', price: 449, flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true }, domains: { sub: true, custom: true, customAddon: false } }
+  pro: { name: 'Majlis Pro', price: 449, flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: false }, domains: { sub: true, custom: true, customAddon: false } },
+  prestige: { name: 'Majlis Prestige', price: 1499, flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: true }, domains: { sub: true, custom: true, customAddon: false } }
 };
 // Plan ids sold before the Dec 2026 pilot pricing
 const LEGACY_PLANS_ = { asas: 'majlis', premium: 'majlis', platinum: 'pro' };
@@ -875,7 +1137,7 @@ const THEME_IDS_ = ['gading-minimal', 'monokrom', 'linen-putih', 'oat-karamel', 
 const ORDER_HEADERS = ['orderId', 'created', 'plan', 'amount', 'name', 'email', 'phone', 'coupleNames', 'weddingDate', 'theme',
   'status', 'billCode', 'refno', 'paidAt', 'setupToken', 'slug', 'emailLog', 'note', 'siteBase', 'lang', 'gateway', 'domainAddon'];
 const TENANT_HEADERS = ['slug', 'orderId', 'plan', 'created', 'sheetId', 'folderId', 'email', 'eventDate', 'status', 'config', 'domain', 'domainStatus', 'domainMode'];
-const WEDDING_SHEETS_ = [['RSVP', RSVP_HEADERS], ['Groups', GROUP_HEADERS], ['Config', CONFIG_HEADERS], ['Photos', PHOTO_HEADERS], ['Ushers', USHER_HEADERS], ['Gifts', GIFT_HEADERS]];
+const WEDDING_SHEETS_ = [['RSVP', RSVP_HEADERS], ['Groups', GROUP_HEADERS], ['Config', CONFIG_HEADERS], ['Photos', PHOTO_HEADERS], ['Ushers', USHER_HEADERS], ['Gifts', GIFT_HEADERS], ['Events', EVENT_HEADERS]];
 const MS_DAYS_ = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
 const MS_MONTHS_ = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
 
@@ -1406,7 +1668,8 @@ function weddingLinks_(appBase, slug, plan, t, siteBase) {
     domainRequested: t && t.domainStatus === 'requested' ? t.domain : '',
     dashboard: appBase + 'dashboard.html' + q,
     album: f.album ? appBase + 'photos.html' + q : '', print: f.album ? appBase + 'print.html' + q : '',
-    usher: f.usher ? appBase + 'kaunter.html' + q : '', screen: f.album ? appBase + 'slideshow.html' + q : ''
+    usher: f.usher ? appBase + 'kaunter.html' + q : '', screen: f.album ? appBase + 'slideshow.html' + q : '',
+    concierge: f.seating ? appBase + 'concierge.html' + q : ''
   };
 }
 
@@ -1449,7 +1712,8 @@ function emailLive_(o, links, adminKey) {
     '<p>' + T_(o, 'Tahniah! Ini pautan anda:', 'Congratulations! Here are your links:') + '</p><table style="font-size:14px">' +
     row(T_(o, 'Jemputan (kongsi kepada tetamu)', 'Invitation (share with guests)'), links.invite) + row(T_(o, 'Dashboard anda', 'Your dashboard'), links.dashboard) +
     row(T_(o, 'Album & menu (QR meja)', 'Album & menu (table QR)'), links.album) + row(T_(o, 'Cetak QR meja', 'Print table QR'), links.print) +
-    row(T_(o, 'Aplikasi Usher (urus majlis di lokasi)', 'Usher App (manage the majlis onsite)'), links.usher) + row(T_(o, 'Skrin dewan', 'Hall screen'), links.screen) + '</table>' +
+    row(T_(o, 'Aplikasi Usher (urus majlis di lokasi)', 'Usher App (manage the majlis onsite)'), links.usher) + row(T_(o, 'Skrin dewan', 'Hall screen'), links.screen) +
+    row(T_(o, 'Prestige Check-in (iPad: imbas QR → meja automatik)', 'Prestige Check-in (iPad: scan QR → automatic table)'), links.concierge) + '</table>' +
     (links.domainRequested ? '<p>' + T_(o, 'Domain <b>' + links.domainRequested + '</b> sedang disediakan — kami akan emel anda sebaik ia aktif (biasanya 1–2 hari bekerja).',
       'Your domain <b>' + links.domainRequested + '</b> is being set up — we’ll email you as soon as it’s live (usually 1–2 working days).') + '</p>' : '') +
     '<p>' + T_(o, 'Kunci dashboard anda', 'Your dashboard key') + ': <b style="font-size:18px;letter-spacing:.1em">' + adminKey + '</b> (' + T_(o, 'rahsiakan', 'keep it private') + ')</p>' +

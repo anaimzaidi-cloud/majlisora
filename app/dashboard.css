@@ -187,3 +187,29 @@ table.guests td.msg { max-width: 260px; color: var(--muted); white-space: pre-wr
 .pe-item:not(.sel) .pe-resize { display: none; }
 
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; z-index: 100; box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+
+/* ---------- Seating (Majlis Prestige) ---------- */
+.floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; }
+.ttile { text-align: left; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 10px 12px; cursor: pointer; font: inherit; display: grid; gap: 4px; }
+.ttile b { font-family: 'Cinzel', serif; font-size: 1.35rem; color: var(--jade-dark); line-height: 1; }
+.ttile small { color: var(--muted); font-size: 11px; }
+.ttile.z-vip { border-color: var(--gold); background: linear-gradient(180deg, #fffaf0, #fff); }
+.ttile.z-family { border-color: color-mix(in srgb, var(--jade) 35%, #fff); }
+.ttile.full { background: color-mix(in srgb, var(--jade) 6%, #fff); }
+.ttile.over { border-color: var(--rose); box-shadow: 0 0 0 2px #fde8ee; }
+.ttile.sel { box-shadow: 0 0 0 3px color-mix(in srgb, var(--jade) 35%, transparent); }
+.tbar { display: flex; height: 6px; border-radius: 999px; background: #eee; overflow: hidden; }
+.tbar i { background: var(--jade); } .ttile.z-vip .tbar i { background: var(--gold); }
+.tbar em { background: repeating-linear-gradient(45deg, #c9c9c9 0 3px, transparent 3px 6px); }
+.tdetail { margin-top: 14px; padding: 14px; border-radius: 12px; background: #fafafa; border: 1px solid var(--line); }
+.tdetail h3 { margin: 0 0 8px; }
+.tdetail table { width: 100%; border-collapse: collapse; font-size: 13px; } .tdetail td, .tdetail th { padding: 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.seat-edit input, .seat-edit select, #seatGuests select { padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; font: inherit; max-width: 140px; }
+.seat-edit input[type=number] { width: 64px; }
+.table-wrap.tall { max-height: 460px; overflow: auto; }
+.inline-form.gen { flex-wrap: wrap; } .inline-form.gen input { width: 70px; }
+.pill.vip { background: #fff4d6; color: #8a6510; font-weight: 600; }
+.vip-banner { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 200; min-width: min(560px, 92vw); padding: 14px 20px; border-radius: 16px;
+  background: linear-gradient(90deg, #1b1712, #2b2418); color: #fff; border: 1px solid #C9A96A; box-shadow: 0 20px 50px -20px rgba(0,0,0,.6); display: grid; gap: 2px; animation: vb .3s ease; }
+.vip-banner b { color: #E6D8B8; letter-spacing: .24em; font-size: 11px; } .vip-banner.overflow { border-color: #F2B35B; } .vip-banner.overflow b { color: #F2B35B; }
+@keyframes vb { from { opacity: 0; transform: translate(-50%, -10px); } }

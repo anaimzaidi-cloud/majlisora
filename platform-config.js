@@ -25,7 +25,7 @@ window.PLATFORM = {
     {
       id: 'kenangan', name: 'Kenangan', price: 129,
       blurb: { ms: 'Setiap detik tetamu, satu album', en: 'Every guest moment, one album' },
-      flags: { invite: false, pass: false, album: true, hub: false, usher: false, live: false },
+      flags: { invite: false, pass: false, album: true, hub: false, usher: false, live: false, seating: false },
       domains: { sub: false, custom: false, customAddon: false },
       features: [
         { ms: 'Album tetamu — gambar & video tanpa app (QR meja)', en: 'Guest album — photos & videos, no app (table QR)' },
@@ -38,7 +38,7 @@ window.PLATFORM = {
     {
       id: 'majlis', name: 'Majlis', price: 249, popular: true,
       blurb: { ms: 'Paling popular — jemputan, RSVP & kenangan', en: 'Most popular — invitation, RSVP & memories' },
-      flags: { invite: true, pass: true, album: true, hub: true, usher: false, live: false },
+      flags: { invite: true, pass: true, album: true, hub: true, usher: false, live: false, seating: false },
       domains: { sub: true, custom: false, customAddon: true },
       features: [
         { ms: 'Semua dalam Kenangan', en: 'Everything in Kenangan' },
@@ -51,7 +51,7 @@ window.PLATFORM = {
     {
       id: 'pro', name: 'Majlis Pro', price: 449,
       blurb: { ms: 'Untuk majlis besar — sistem cadangkan, anda tekan', en: 'For big weddings — the system suggests, you tap' },
-      flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true },
+      flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: false },
       domains: { sub: true, custom: true, customAddon: false },
       features: [
         { ms: 'Semua dalam Majlis', en: 'Everything in Majlis' },
@@ -59,6 +59,20 @@ window.PLATFORM = {
         { ms: 'Kiraan tetamu & cenderahati secara langsung', en: 'Live guest & door-gift count' },
         { ms: 'Dashboard Live + cadangan tindakan', en: 'Live dashboard + recommended actions' },
         { ms: 'Bantuan setup oleh pasukan MAJLISORA', en: 'Setup help from the MAJLISORA team' }
+      ]
+    },
+    {
+      id: 'prestige', name: 'Majlis Prestige', price: 1499, prestige: true,
+      blurb: { ms: 'Untuk majlis berprestij — imbas, terus ke meja', en: 'For distinguished weddings — scan, straight to the table' },
+      flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: true },
+      domains: { sub: true, custom: true, customAddon: false },
+      features: [
+        { ms: 'Semua dalam Majlis Pro', en: 'Everything in Majlis Pro' },
+        { ms: 'Daftar masuk QR dengan iPad — sesaat setiap tetamu', en: 'QR check-in on iPad — a second per guest' },
+        { ms: 'Tempat duduk automatik: meja terus dipaparkan', en: 'Automatic seating: the table appears instantly' },
+        { ms: 'Meja VIP & keluarga, amaran ketibaan VIP', en: 'VIP & family tables, VIP arrival alerts' },
+        { ms: 'Pas tetamu dengan QR & nombor meja', en: 'Guest pass with QR & table number' },
+        { ms: 'Sesi setup & latihan bersama pasukan MAJLISORA', en: 'Setup & usher briefing with the MAJLISORA team' }
       ]
     }
   ],
@@ -69,7 +83,7 @@ window.PLATFORM = {
 
   // Sample wedding shown in all "See a sample" demos (no real data)
   DEMO_WEDDING: {
-    plan: 'pro', theme: 'peranakan-kaca', host: 'groom', hashtag: '#AimanSofeaSelamanya',
+    plan: 'prestige', theme: 'peranakan-kaca', host: 'groom', hashtag: '#AimanSofeaSelamanya',
     groom: { full: 'Muhammad Aiman Bin Rashid', short: 'Aiman' },
     bride: { full: 'Nur Sofea Binti Kamal', short: 'Sofea' },
     groomParents: { father: 'Rashid Bin Ahmad', mother: 'Faridah Binti Yusof' },
