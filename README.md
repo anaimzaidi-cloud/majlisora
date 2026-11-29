@@ -17,7 +17,7 @@ live instantly → guests RSVP at e.g. `…/majlisora/naim-nayli`.
 | `platform-config.js` | Brand, prices, plan features, domain settings, backend URL |
 | `app/` | The wedding app used by every couple (`?w=<link-name>`) |
 | `apps-script/Code.gs` | Backend for everything (platform + all weddings) |
-| `edge/` | Cloudflare worker for subdomains & couples' own domains (later, once you own majlisora.my) |
+| `edge/` | Cloudflare worker for subdomains & couples' own domains (later, once you own majlisora.com) |
 | `serve.py` | Local preview that behaves like GitHub Pages (`python serve.py` → http://localhost:8090) |
 
 ## Wedding links & domains
@@ -25,7 +25,7 @@ live instantly → guests RSVP at e.g. `…/majlisora/naim-nayli`.
 | Plan | Price | What's inside | Link options |
 |---|---|---|---|
 | **Kenangan** | RM129 | Guest album (photos & videos, table QR), hall-screen slideshow, approval, QR cards. Main link opens the **album**. | `<site>/naim-nayli` |
-| **Majlis** | RM249 | + invitation (30 themes), RSVP time slots, WhatsApp pass & reminders, hub (menu, plan, programme, story) | + `naim-nayli.majlisora.my` (once `SUBDOMAIN_ROOT` is set) · own domain = RM79 add-on |
+| **Majlis** | RM249 | + invitation (30 themes), RSVP time slots, WhatsApp pass & reminders, hub (menu, plan, programme, story) | + `naim-nayli.majlisora.com` (once `SUBDOMAIN_ROOT` is set) · own domain = RM79 add-on |
 | **Majlis Pro** | RM449 | + Usher App, live dashboard & recommended actions, setup help | + own domain included (1 year) |
 | Planner Studio | RM199 / month | Sold by WhatsApp during the pilot (5 active events) | |
 
@@ -72,7 +72,7 @@ from guests' phones to R2 (≈ RM3 per event for 2 years, no bandwidth fees). No
    the contents of `edge/worker.js` → **Deploy**.
 3. Worker → **Settings → Bindings → Add → R2 bucket**: variable name `MEDIA`, bucket `majlisora-media`.
 4. Worker → **Settings → Variables and Secrets**: add **Secret** `MEDIA_SECRET` = a long random password
-   (e.g. 40 random letters/digits). Also add text variables `ORIGIN` (your github.io URL), `BACKEND_URL` (Apps Script URL), `ROOT_DOMAIN` = `majlisora.my`.
+   (e.g. 40 random letters/digits). Also add text variables `ORIGIN` (your github.io URL), `BACKEND_URL` (Apps Script URL), `ROOT_DOMAIN` = `majlisora.com`.
 5. Copy the worker address, e.g. `https://majlisora-edge.<your-name>.workers.dev`.
 6. Apps Script → Script properties: `MEDIA_BASE` = that address, `MEDIA_SECRET` = the same password → **Deploy → New version**.
 7. Test: open any wedding's album, upload a photo → it appears in R2 → approve it in the dashboard → it shows on the hall screen.
@@ -104,15 +104,15 @@ Security: Billplz notices are verified with the X Signature (HMAC-SHA256 over th
 page double-checks the bill with the Billplz API. Prices come from `Code.gs` (`PLANS_`, `DOMAIN_ADDON_PRICE`).
 ToyyibPay still works as a backup: set `TOYYIBPAY_SECRET` (+ `PAYMENT_GATEWAY = toyyibpay` to force it).
 
-### 6. Later: your own domain majlisora.my + subdomains + couples' domains (Cloudflare, free plan)
-1. Buy `majlisora.my` (e.g. Exabytes / Shinjiru; `.my` needs a Malaysian registrant) → add it to **Cloudflare** → change
+### 6. Later: your own domain majlisora.com + subdomains + couples' domains (Cloudflare, free plan)
+1. Buy `majlisora.com` (e.g. Exabytes / Shinjiru; `.my` needs a Malaysian registrant) → add it to **Cloudflare** → change
    the nameservers at your registrar to Cloudflare's.
 2. Cloudflare DNS: `AAAA @ 100::`, `AAAA www 100::`, `AAAA * 100::` — all **Proxied**.
 3. Edit `edge/wrangler.toml` (ORIGIN = your github.io URL, BACKEND_URL, ROOT_DOMAIN) →
    in the `edge` folder run `npx wrangler login` then `npx wrangler deploy`.
-4. `platform-config.js`: `PUBLIC_HOST: 'majlisora.my'`, `SUBDOMAIN_ROOT: 'majlisora.my'` → Commit.
-   Script properties: `SUBDOMAIN_ROOT = majlisora.my`, `CALLBACK_URL = https://majlisora.my/billplz-callback` → New version.
-5. Now `majlisora.my/naim-nayli` and `naim-nayli.majlisora.my` both work; github.io links keep working too.
+4. `platform-config.js`: `PUBLIC_HOST: 'majlisora.com'`, `SUBDOMAIN_ROOT: 'majlisora.com'` → Commit.
+   Script properties: `SUBDOMAIN_ROOT = majlisora.com`, `CALLBACK_URL = https://majlisora.com/billplz-callback` → New version.
+5. Now `majlisora.com/naim-nayli` and `naim-nayli.majlisora.com` both work; github.io links keep working too.
 
 **Connecting a couple's own domain** (shown in `owner.html → Domain sendiri`):
 register it (or the couple adds it to *your* Cloudflare account) → add the domain to Cloudflare → DNS `AAAA @ 100::` and

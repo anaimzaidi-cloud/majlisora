@@ -1,6 +1,10 @@
 // Shared helpers for the sales site: brand, icons, plans, API (real backend or built-in demo).
 window.Site = (function () {
   const P = window.PLATFORM;
+  // One address for people and Google: the old github.io copy forwards to majlisora.com
+  if (P.PUBLIC_HOST && /\.github\.io$/i.test(location.hostname)) {
+    location.replace('https://' + P.PUBLIC_HOST + location.pathname.replace(/^\/[^/]+/, '') + location.search + location.hash);
+  }
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8,7 +12,7 @@ window.Site = (function () {
   const DEMO = !P.BACKEND_URL || params.has('demo');
   const siteBase = () => new URL('./', location.href).href;
   const rm = (n) => `${P.CURRENCY}${n}`;
-  // Address shown in "your link" examples, e.g. majlisora.my or you.github.io/majlisora
+  // Address shown in "your link" examples, e.g. majlisora.com or you.github.io/majlisora
   const publicHost = () => P.PUBLIC_HOST || siteBase().replace(/^https?:\/\//, '').replace(/\/$/, '');
   // Link / domain benefits per plan (added to the plan's feature list)
   function domainFeatures(plan) {

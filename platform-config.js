@@ -8,15 +8,15 @@ window.PLATFORM = {
   // Google Apps Script web app URL (see README). Empty = demo mode (no real payments).
   BACKEND_URL: 'https://script.google.com/macros/s/AKfycbwVGHEqUcVbgxA3ydbqKJiLLpPgPZ5px5qq8clhuiOI8LDsTaStOKrHh_xHIGMhqQs/exec',
   SUPPORT_WHATSAPP: '60145284585',
-  SUPPORT_EMAIL: 'hello@majlisora.my',
+  SUPPORT_EMAIL: 'hello@majlisora.com',
   CURRENCY: 'RM',
   PAYMENT_PROVIDER: 'Billplz',            // shown to buyers; the backend decides the real gateway
 
   // Wedding links. PUBLIC_HOST empty = the address this site runs on (e.g. you.github.io/majlisora).
-  // SUBDOMAIN_ROOT: set to 'majlisora.my' only after the edge worker is live (see README → Domains).
+  // SUBDOMAIN_ROOT: set to 'majlisora.com' only after the edge worker is live (see README → Domains).
   // Keep SUBDOMAIN_ROOT and DOMAIN_ADDON_PRICE the same as Apps Script (SUBDOMAIN_ROOT property / DOMAIN_ADDON_PRICE).
-  PUBLIC_HOST: '',
-  SUBDOMAIN_ROOT: '',
+  PUBLIC_HOST: 'majlisora.com',
+  SUBDOMAIN_ROOT: 'majlisora.com',
   DOMAIN_ADDON_PRICE: 79,
 
   // One-time price per event (pilot prices, Dec 2026). `flags` switch features on inside the wedding app.

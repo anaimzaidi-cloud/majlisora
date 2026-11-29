@@ -1073,7 +1073,7 @@ function bpCreateBill_(orderId, plan, amount, name, email, phone, siteBase, lang
       collection_id: PropertiesService.getScriptProperties().getProperty('BILLPLZ_COLLECTION'),
       email: email, mobile: '6' + phone, name: name.slice(0, 255), amount: String(amount * 100),
       description: (brand_() + ' — ' + (lang === 'en' ? plan.name + ' wedding plan' : 'Pakej majlis ' + plan.name) + ' (' + orderId + ')').slice(0, 200),
-      // CALLBACK_URL (optional) = https://majlisora.my/billplz-callback once the edge worker runs
+      // CALLBACK_URL (optional) = https://majlisora.com/billplz-callback once the edge worker runs
       callback_url: PropertiesService.getScriptProperties().getProperty('CALLBACK_URL') || ScriptApp.getService().getUrl(),
       redirect_url: siteBase + 'thankyou.html?order_id=' + orderId,
       reference_1_label: 'Order', reference_1: orderId

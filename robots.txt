@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /owner.html
+Disallow: /setup.html
+Disallow: /thankyou.html
+Disallow: /pay-demo.html
+
+Sitemap: https://majlisora.com/sitemap.xml

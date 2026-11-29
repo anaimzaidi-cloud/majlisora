@@ -1,10 +1,10 @@
 // MAJLISORA edge worker (Cloudflare Workers, free plan is enough).
 //   0. /media/*  → photos & videos in Cloudflare R2 (works today on <name>.workers.dev — see "Media API" below)
-// When you own your main domain (e.g. majlisora.my) it also does:
-//   1. majlisora.my / www.majlisora.my       → your sales site (GitHub Pages)
-//   2. <link-name>.majlisora.my         → that couple's invitation (Majlis & Majlis Pro)
+// When you own your main domain (e.g. majlisora.com) it also does:
+//   1. majlisora.com / www.majlisora.com       → your sales site (GitHub Pages)
+//   2. <link-name>.majlisora.com         → that couple's invitation (Majlis & Majlis Pro)
 //      naimnayli.com (couple's domain)  → that couple's invitation (Majlis Pro / add-on)
-//   3. majlisora.my/billplz-callback       → forwards Billplz payment notices to Apps Script and answers 200 OK
+//   3. majlisora.com/billplz-callback       → forwards Billplz payment notices to Apps Script and answers 200 OK
 //
 // Settings (wrangler.toml [vars]):  ORIGIN, BACKEND_URL, ROOT_DOMAIN · R2 binding MEDIA · secret MEDIA_SECRET
 // Page map on wedding hosts:  /  /rsvp → app/index.html · /album → photos.html · /pass → guest.html

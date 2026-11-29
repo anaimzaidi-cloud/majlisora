@@ -13,13 +13,13 @@ binding = "MEDIA"
 bucket_name = "majlisora-media"
 
 [vars]
-ORIGIN = "https://YOUR-GITHUB-USER.github.io/majlisora"         # your GitHub Pages site (no trailing slash)
-BACKEND_URL = "https://script.google.com/macros/s/XXXX/exec"     # Apps Script web app URL
-ROOT_DOMAIN = "majlisora.my"
+ORIGIN = "https://anaimzaidi-cloud.github.io/majlisora"         # your GitHub Pages site (no trailing slash)
+BACKEND_URL = "https://script.google.com/macros/s/AKfycbwVGHEqUcVbgxA3ydbqKJiLLpPgPZ5px5qq8clhuiOI8LDsTaStOKrHh_xHIGMhqQs/exec"     # Apps Script web app URL
+ROOT_DOMAIN = "majlisora.com"
 
-# Later, when you own majlisora.my (README → Domains): uncomment the routes.
+# Later, when you own majlisora.com (README → Domains): uncomment the routes.
 # routes = [
-#   { pattern = "majlisora.my/*", zone_name = "majlisora.my" },
-#   { pattern = "www.majlisora.my/*", zone_name = "majlisora.my" },
-#   { pattern = "*.majlisora.my/*", zone_name = "majlisora.my" }
+#   { pattern = "majlisora.com/*", zone_name = "majlisora.com" },
+#   { pattern = "www.majlisora.com/*", zone_name = "majlisora.com" },
+#   { pattern = "*.majlisora.com/*", zone_name = "majlisora.com" }
 # ]
