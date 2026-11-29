@@ -6,10 +6,11 @@
   const TOKEN_LS = 'wedding_usher_token';
   const CAM_LS = 'wedding_cam_facing';
   const S = { tables: [], guests: [], events: [], since: '', seeded: false, online: true, open: null, lastCode: '', lastAt: 0 };
-  const ZONE = { vip: 'Zon VIP', family: 'Zon Keluarga', general: 'Zon Tetamu' };
-  const SIDE = { bride: 'Pihak Perempuan', groom: 'Pihak Lelaki', any: '' };
+  const ZONE = { vip: 'VIP', family: 'Family', general: 'Guests' };
+  const SIDE = { bride: 'Bride’s side', groom: 'Groom’s side', any: '' };
   const hhmm = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kuala_Lumpur' }) : '');
   const tableById = (id) => S.tables.find((t) => t.id === id);
+  const people = (n) => `${n} ${n === 1 ? 'guest' : 'guests'}`;
   if (API.DEMO) $('#demoTag').hidden = false;
 
   // ---------- Who am I? (paired usher iPad · admin logged in on this iPad · demo) ----------
@@ -20,7 +21,7 @@
   $('#pairForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const res = await API.call('usherPair', { code: $('#pairCode').value.trim(), name: $('#devName').value.trim(), deviceId: Common.deviceId() });
-    if (!res.ok) { $('#pairErr').textContent = res.error === 'CODE_EXPIRED' ? 'Kod telah tamat tempoh. Minta kod baharu.' : 'Kod tidak sah.'; $('#pairErr').hidden = false; return; }
+    if (!res.ok) { $('#pairErr').textContent = res.error === 'CODE_EXPIRED' ? 'This code has expired — please ask for a new one.' : 'That code is not valid.'; $('#pairErr').hidden = false; return; }
     localStorage.setItem(TOKEN_LS, res.token); localStorage.setItem('wedding_usher_name', res.name);
     $('#pair').hidden = true; sync();
   });
@@ -63,15 +64,15 @@
   function renderRecent() {
     const list = S.guests.filter((g) => g.checkedIn).sort((a, b) => String(b.checkInTime).localeCompare(String(a.checkInTime))).slice(0, 12);
     $('#recent').innerHTML = list.length ? list.map((g) => `<li class="${g.vip ? 'vip' : ''}">${g.vip ? '<span class="tag">VIP</span>' : ''}<b>${esc(g.name)}</b>
-      <span class="tb">${esc((tableById(g.table) || {}).label || '—')}</span><time>${hhmm(g.checkInTime)}</time></li>`).join('') : '<li class="empty">Belum ada ketibaan.</li>';
+      <span class="tb">${esc((tableById(g.table) || {}).label || '—')}</span><time>${hhmm(g.checkInTime)}</time></li>`).join('') : '<li class="empty">No arrivals yet.</li>';
   }
   function renderAlerts() {
     const list = S.events.slice(-10).reverse();
-    $('#alerts').innerHTML = list.length ? list.map((e) => `<li class="${esc(e.type)}"><b>${esc(e.text)}</b><time>${hhmm(e.timestamp)}</time></li>`).join('') : '<li class="empty">Tiada amaran.</li>';
+    $('#alerts').innerHTML = list.length ? list.map((e) => `<li class="${esc(e.type)}"><b>${esc(e.text)}</b><time>${hhmm(e.timestamp)}</time></li>`).join('') : '<li class="empty">No alerts.</li>';
   }
   function toast(text, type = '') {
     const el = document.createElement('div');
-    el.className = 'toast ' + type; el.textContent = text;
+    el.className = 'toast k-glass k-glass-strong ' + type; el.textContent = text;
     $('#toasts').appendChild(el);
     if (type === 'vip') chime(true);
     setTimeout(() => el.remove(), type === 'vip' ? 9000 : 5000);
@@ -101,7 +102,7 @@
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       video.srcObject = stream; video.classList.toggle('mirror', facing === 'user');
       await video.play();
-    } catch (e) { toast('Kamera tidak dapat dibuka — guna "Cari tetamu" atau pengimbas QR.', 'overflow'); }
+    } catch (e) { toast('The camera could not be opened — use “Find a guest” or a QR scanner.', 'overflow'); }
   }
   async function tick() {
     requestAnimationFrame(tick);
@@ -160,7 +161,7 @@
     if (text === S.lastCode && now - S.lastAt < 4000) return; // same pass still in front of the camera
     S.lastCode = text; S.lastAt = now;
     const p = parseCode(text);
-    if (p.error) return showError(p.error === 'other' ? 'Pas ini untuk majlis lain.' : 'Kod QR tidak dikenali.');
+    if (p.error) return showError(p.error === 'other' ? 'This pass belongs to another wedding.' : 'QR code not recognised.');
     seatGuest(p.id);
   }
 
@@ -177,13 +178,13 @@
     try {
       const res = await call('seatCheckin', { id, pax: n });
       if (!S.open || S.open.id !== id) return;
-      if (!res.ok) return showError(res.error === 'NOT_FOUND' ? 'Tetamu tidak dijumpai dalam senarai.' : 'Ralat — cuba lagi.');
+      if (!res.ok) return showError(res.error === 'NOT_FOUND' ? 'This guest is not on the list.' : 'Something went wrong — please try again.');
       upsert(res.guest);
       const changed = predicted && res.seat && res.seat.table !== predicted.table;
       Object.assign(S.open, { g: res.guest, seat: res.seat, state: changed ? 'changed' : 'ok', again: !res.first && !pax });
       if (!g && !pax) chime(res.guest.vip);
       renderCard(); renderStats(); renderRecent();
-      if (res.seat && res.seat.over) toast(`Meja ${res.seat.label} perlukan ${res.seat.extra} kerusi tambahan`, 'overflow');
+      if (res.seat && res.seat.over) toast(`Table ${res.seat.label} needs ${res.seat.extra} extra chair${res.seat.extra === 1 ? '' : 's'}`, 'overflow');
     } catch (e) {
       if (S.open && S.open.id === id) { S.open.state = 'offline'; renderCard(); }
       setOnline(false);
@@ -197,38 +198,38 @@
     clearTimeout(closeTimer);
     if (!o) { el.hidden = true; el.innerHTML = ''; return; }
     if (o.error) {
-      el.innerHTML = `<div class="seat err"><div><p class="t-lbl" style="color:var(--k-bad)">TIDAK BERJAYA</p><p class="g-name">${esc(o.error)}</p>
-        <p class="g-meta">Guna “Cari tetamu” atau daftar sebagai tetamu baharu.</p></div>
-        <div class="seat-foot"><span class="grow"></span><button class="btn-line" data-act="search">Cari tetamu</button><button class="btn-gold" data-act="close">Tutup</button></div></div>`;
+      el.innerHTML = `<div class="seat err k-glass k-glass-strong"><div><p class="t-lbl" style="color:var(--k-bad)">UNABLE TO CHECK IN</p><p class="g-name">${esc(o.error)}</p>
+        <p class="g-meta">Use “Find a guest”, or register them as a new guest.</p></div>
+        <div class="seat-foot"><span class="grow"></span><button class="k-btn" data-act="search">Find a guest</button><button class="k-gold" data-act="close">Close</button></div></div>`;
       el.hidden = false; closeTimer = setTimeout(close, 6000); return;
     }
     const g = o.g || { name: '…', side: '', vip: false }, s = o.seat;
     const t = s ? tableById(s.table) || s : null;
-    const status = { checking: '<span class="spin"></span> Menyemak…', ok: o.again ? `Sudah daftar masuk ${hhmm(g.checkInTime)}` : '✓ Disahkan',
-      changed: `Meja dikemas kini oleh sistem → ${esc(s && s.label)}`, offline: 'Tiada sambungan — ulang imbas' }[o.state];
+    const status = { checking: '<span class="spin"></span> Confirming…', ok: o.again ? `Already checked in at ${hhmm(g.checkInTime)}` : '✓ Confirmed',
+      changed: `Table updated by the system → ${esc(s && s.label)}`, offline: 'No connection — please scan again' }[o.state];
     const cls = { checking: '', ok: o.again ? 'warn' : 'ok', changed: 'warn', offline: 'bad' }[o.state];
     const occ = SeatEngine.occupancy(S.tables, S.guests);
     const cols = Math.min(10, Math.max(5, Math.ceil(Math.sqrt(S.tables.length * 1.6))));
-    el.innerHTML = `<div class="seat ${g.vip ? 'vip' : ''}">
-      ${g.vip ? '<span class="ribbon">TETAMU VIP</span>' : ''}
+    el.innerHTML = `<div class="seat k-glass k-glass-strong ${g.vip ? 'vip' : ''}">
+      ${g.vip ? '<span class="ribbon">VIP GUEST</span>' : ''}
       <div>
-        <p class="t-lbl">MEJA</p>
-        <p class="t-num">${t ? esc(t.label) : '<span class="spin" style="width:60px;height:60px;display:inline-block"></span>'}</p>
-        <p class="t-zone">${t ? esc([ZONE[t.zone], SIDE[t.side]].filter(Boolean).join(' · ')) : ''}${s && s.over ? ` · <b style="color:var(--k-warn)">+${s.extra} kerusi</b>` : ''}</p>
+        <p class="t-lbl">TABLE</p>
+        <p class="t-num k-goldtext">${t ? esc(t.label) : '<span class="spin" style="width:60px;height:60px;display:inline-block"></span>'}</p>
+        <p class="t-zone">${t ? esc([ZONE[t.zone], SIDE[t.side]].filter(Boolean).join(' · ')) : ''}${s && s.over ? ` · <b style="color:var(--k-warn)">+${s.extra} chair${s.extra === 1 ? '' : 's'}</b>` : ''}</p>
         <p class="g-name">${esc(g.name)}</p>
-        <p class="g-meta">${g.side === 'bride' ? 'Tetamu pihak perempuan' : g.side === 'groom' ? 'Tetamu pihak lelaki' : ''}${g.walkIn ? ' · Tetamu baharu' : ''}</p>
-        <div class="pax"><button data-act="pax" data-d="-1" aria-label="kurang">−</button><b>${o.pax} orang</b><button data-act="pax" data-d="1" aria-label="tambah">+</button></div><br>
+        <p class="g-meta">${g.side === 'bride' ? 'Guest of the bride' : g.side === 'groom' ? 'Guest of the groom' : ''}${g.walkIn ? ' · New guest' : ''}</p>
+        <div class="pax k-glass"><button data-act="pax" data-d="-1" aria-label="fewer">−</button><b>${people(o.pax)}</b><button data-act="pax" data-d="1" aria-label="more">+</button></div><br>
         <span class="status ${cls}">${status}</span>
       </div>
       <div class="map" style="--cols:${cols}">
         ${S.tables.map((x) => `<i class="${x.zone === 'vip' ? 'vipz ' : ''}${s && x.id === s.table ? 'me' : occ[x.id].used >= x.seats ? 'full' : ''}">${esc(x.label)}</i>`).join('')}
-        <span class="map-cap">PELAN DEWAN · MEJA DISERLAHKAN</span>
+        <span class="map-cap">FLOOR PLAN · TABLE HIGHLIGHTED</span>
       </div>
       <div class="seat-foot">
-        <span class="grow">${o.again ? 'Imbasan semula — meja kekal.' : 'Kembali ke imbasan secara automatik.'}</span>
-        <button class="linkish" data-act="undo">Batal daftar masuk</button>
+        <span class="grow">${o.again ? 'Scanned again — the table stays the same.' : 'Returns to scanning automatically.'}</span>
+        <button class="linkish" data-act="undo">Undo check-in</button>
         <svg class="ring" viewBox="0 0 42 42"><circle cx="21" cy="21" r="18" stroke="rgba(255,255,255,.12)"/><circle id="ringArc" cx="21" cy="21" r="18" stroke="#C9A96A" stroke-dasharray="113" stroke-dashoffset="0" transform="rotate(-90 21 21)"/></svg>
-        <button class="btn-gold" data-act="close">Seterusnya</button>
+        <button class="k-gold" data-act="close">Next guest</button>
       </div>
     </div>`;
     el.hidden = false;
@@ -259,7 +260,7 @@
       if (n !== o.pax) seatGuest(o.id, n);
     }
     if (act === 'undo' && o && o.id) {
-      if (!confirm(`Batal daftar masuk ${o.g ? o.g.name : ''}?`)) return;
+      if (!confirm(`Undo the check-in for ${o.g ? o.g.name : 'this guest'}?`)) return;
       const res = await call('checkin', { id: o.id, value: false });
       if (res.ok) { const g = S.guests.find((x) => x.id === o.id); if (g) Object.assign(g, { checkedIn: false, arrivedPax: 0, table: g.tablePinned ? g.table : '' }); renderStats(); renderRecent(); close(); }
     }
@@ -275,8 +276,8 @@
     const list = S.guests.filter((g) => !q || g.name.toLowerCase().includes(q) || (digits.length >= 3 && String(g.phone).replace(/\D/g, '').endsWith(digits)))
       .sort((a, b) => Number(a.checkedIn) - Number(b.checkedIn) || a.name.localeCompare(b.name)).slice(0, 40);
     $('#results').innerHTML = list.map((g) => `<button type="button" data-id="${esc(g.id)}">${g.vip ? '<span class="tag">VIP</span>' : ''}<b>${esc(g.name)}</b>
-      <small>${g.pax} orang · ${g.side === 'bride' ? 'P' : 'L'}</small>${g.checkedIn ? `<span class="in">✓ Meja ${esc((tableById(g.table) || {}).label || '')}</span>` : ''}</button>`).join('')
-      || '<p style="color:var(--k-mute)">Tiada padanan. Daftar sebagai tetamu baharu.</p>';
+      <small>${people(g.pax)} · ${g.side === 'bride' ? 'Bride' : 'Groom'}</small>${g.checkedIn ? `<span class="in">✓ Table ${esc((tableById(g.table) || {}).label || '')}</span>` : ''}</button>`).join('')
+      || '<p style="color:var(--k-mute)">No match. Register them as a new guest.</p>';
   }
   $('#q').addEventListener('input', renderResults);
   $('#results').addEventListener('click', (e) => {
@@ -287,7 +288,7 @@
   let wPax = 1;
   $('#walkForm').addEventListener('click', (e) => {
     const b = e.target.closest('[data-wpax]'); if (!b) return;
-    wPax = Math.min(C.maxPax || 10, Math.max(1, wPax + Number(b.dataset.wpax))); $('#wPax').textContent = wPax + ' orang';
+    wPax = Math.min(C.maxPax || 10, Math.max(1, wPax + Number(b.dataset.wpax))); $('#wPax').textContent = people(wPax);
   });
   $('#walkForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -299,12 +300,12 @@
     renderCard();
     try {
       const res = await call('seatWalkin', { name, phone: f.phone.value, side: f.side.value, pax: wPax, vip: cat === 'vip', relation: cat === 'family' ? 'family' : 'others' });
-      if (!res.ok) return showError(res.error === 'INVALID' ? 'Nama / telefon tidak sah.' : 'Ralat — cuba lagi.');
+      if (!res.ok) return showError(res.error === 'INVALID' ? 'Please check the name and phone number.' : 'Something went wrong — please try again.');
       upsert(res.guest);
       S.open = { id: res.guest.id, pax: res.guest.arrivedPax, g: res.guest, seat: res.seat, state: 'ok', again: false };
       chime(res.guest.vip); renderCard(); renderStats(); renderRecent();
-      e.target.reset(); wPax = 1; $('#wPax').textContent = '1 orang';
-    } catch (err) { showError('Tiada sambungan internet.'); }
+      e.target.reset(); wPax = 1; $('#wPax').textContent = people(1);
+    } catch (err) { showError('No internet connection.'); }
   });
 
   // ---------- Boot ----------

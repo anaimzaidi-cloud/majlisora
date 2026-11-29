@@ -156,8 +156,17 @@ checklist 7 days before · congratulations the day after.
   Assign a song to each moment (Ketibaan pengantin, Persandingan, Potong kek…). Connect the laptop to the speakers by cable/HDMI/Bluetooth.
 - **iPad:** scan the QR on the console (or open `app/remote.html` and type the 6-digit code). Big play/pause/next, volume,
   *Mod Ucapan* (lowers music for speeches/doa), *Fade keluar*, one-tap moments, search & queue any song. Several iPads can join.
+- **Usher App → Music tab:** any paired usher tablet can take over the music. It joins the laptop automatically
+  (the console shares its code with the backend: actions `setMusicCode` / `musicCode`).
+- **Spotify:** not supported — Spotify's Developer Terms forbid commercial streaming integrations, DJ-style crossfades and public
+  performance, and new apps are limited to 5 Premium test users. Couples use their own downloaded/purchased files.
 - **How it connects:** a real-time "live room" on the edge worker (`/live/<wedding>-<code>`, Cloudflare Durable Object). The laptop and
   iPad can be on different networks (venue Wi-Fi + phone hotspot). Requires deploying the worker with Wrangler (see *Deploy the edge worker*).
+
+## Prestige = English & premium
+- Plans with `english: true` (Majlis Prestige) are shown in English in every site language, and that wedding's staff screens
+  (Prestige Check-in, Usher App, Audio Console, Music Control) use English (`WEDDING.staffLang`). Guest pages keep the couple's language choice.
+- Staff screens share `app/stage.css` (glass panels, gold hairlines, layered shadows); the music block is `app/music-remote.js/.css`.
 
 ## Plan recommender
 On the landing page (*Bantu saya pilih pakej* / *Tidak pasti?* under pricing): 4 questions → the right plan with reasons and a checkout button.

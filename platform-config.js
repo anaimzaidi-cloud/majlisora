@@ -66,16 +66,19 @@ window.PLATFORM = {
     },
     {
       id: 'prestige', name: 'Majlis Prestige', price: 899, prestige: true,
-      blurb: { ms: 'Untuk majlis berprestij — imbas, terus ke meja', en: 'For distinguished weddings — scan, straight to the table' },
+      // Prestige is presented in English in every language (luxury tier) — Prestige weddings' staff screens are English too
+      english: true,
+      blurb: { ms: 'For distinguished weddings — scan, straight to the table', en: 'For distinguished weddings — scan, straight to the table' },
       flags: { invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: true, music: true },
       domains: { sub: true, custom: true, customAddon: false },
       features: [
-        { ms: 'Semua dalam Majlis Pro', en: 'Everything in Majlis Pro' },
-        { ms: 'Daftar masuk QR dengan iPad — sesaat setiap tetamu', en: 'QR check-in on iPad — a second per guest' },
-        { ms: 'Tempat duduk automatik: meja terus dipaparkan', en: 'Automatic seating: the table appears instantly' },
-        { ms: 'Meja VIP & keluarga, amaran ketibaan VIP', en: 'VIP & family tables, VIP arrival alerts' },
-        { ms: 'Pas tetamu dengan QR & nombor meja', en: 'Guest pass with QR & table number' },
-        { ms: 'Sesi setup & latihan bersama pasukan MAJLISORA', en: 'Setup & usher briefing with the MAJLISORA team' }
+        { ms: 'Everything in Majlis Pro', en: 'Everything in Majlis Pro' },
+        { ms: 'QR check-in on iPad — a second per guest', en: 'QR check-in on iPad — a second per guest' },
+        { ms: 'Automatic seating: the table appears instantly', en: 'Automatic seating: the table appears instantly' },
+        { ms: 'VIP & family tables, VIP arrival alerts', en: 'VIP & family tables, VIP arrival alerts' },
+        { ms: 'Guest pass with QR & table number', en: 'Guest pass with QR & table number' },
+        { ms: 'Wedding music controlled from any tablet', en: 'Wedding music controlled from any tablet' },
+        { ms: 'Private setup & usher briefing with the MAJLISORA team', en: 'Private setup & usher briefing with the MAJLISORA team' }
       ]
     }
   ],

@@ -9,70 +9,72 @@
   <link rel="icon" href="assets/tile.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20270103">
-  <link rel="stylesheet" href="glass.css?v=20270103">
-  <link rel="stylesheet" href="pages.css?v=20270103">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Bodoni+Moda:opsz,wght@6..96,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20270104">
+  <link rel="stylesheet" href="glass.css?v=20270104">
+  <link rel="stylesheet" href="pages.css?v=20270104">
+  <link rel="stylesheet" href="music-remote.css?v=20270104">
   <style>html.wp-loading body{opacity:0}</style>
-  <script src="../platform-config.js?v=20270103"></script>
-  <script src="themes.js?v=20270103"></script>
-  <script src="boot.js?v=20270103" data-scripts="seating.js,common.js,api.js,insights.js,kaunter.js"></script>
+  <script src="../platform-config.js?v=20270104"></script>
+  <script src="themes.js?v=20270104"></script>
+  <script src="boot.js?v=20270104" data-scripts="seating.js,common.js,api.js,insights.js,live.js,music-remote.js,kaunter.js"></script>
 </head>
 <body class="page kaunter" data-requires="usher">
   <div id="demoBanner" class="demo-banner" hidden>Demo</div>
   <main class="page-main">
     <header class="k-head">
-      <div><b class="script">{{couple}}</b><small id="usherName">Aplikasi Usher</small></div>
-      <div class="k-live"><b id="headDoor">0</b><span>orang masuk</span></div>
-      <div class="k-live"><b id="headLeft">0</b><span>baki cenderahati</span></div>
-      <div class="k-sync" id="syncDot" title="Status penghantaran">●</div>
+      <div><b class="script">{{couple}}</b><small id="usherName" data-i="appName">Aplikasi Usher</small></div>
+      <div class="k-live"><b id="headDoor">0</b><span data-i="headIn">orang masuk</span></div>
+      <div class="k-live"><b id="headLeft">0</b><span data-i="headLeft">baki cenderahati</span></div>
+      <div class="k-sync" id="syncDot" title="Status">●</div>
     </header>
 
     <!-- Pair this device (once). Codes are created on the dashboard: Settings → Usher devices -->
     <section class="card" id="login" hidden>
-      <h2 class="section-title">Daftar Peranti Petugas</h2>
-      <p class="muted small">Minta kod 6 digit daripada pengantin / pengurus majlis (Dashboard → Settings → Usher devices).</p>
+      <h2 class="section-title" data-i="pairT">Daftar Peranti Petugas</h2>
+      <p class="muted small" data-i="pairP">Minta kod 6 digit daripada pengantin / pengurus majlis (Dashboard → Settings → Usher devices).</p>
       <form id="loginForm">
-        <label class="field"><span>Nama peranti</span><input id="devName" maxlength="40" placeholder="cth: Usher Pintu 1" required></label>
-        <label class="field"><span>Kod 6 digit</span><input id="pairCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>
+        <label class="field"><span data-i="devName">Nama peranti</span><input id="devName" maxlength="40" data-ip="devNameP" placeholder="cth: Usher Pintu 1" required></label>
+        <label class="field"><span data-i="code6">Kod 6 digit</span><input id="pairCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>
         <p class="form-error" id="loginErr" hidden></p>
-        <button class="btn btn-primary btn-block btn-big" type="submit">Daftar Peranti</button>
+        <button class="btn btn-primary btn-block btn-big" type="submit" data-i="pairB">Daftar Peranti</button>
       </form>
     </section>
 
     <div id="app" hidden>
       <nav class="k-tabs k-tabs-5">
-        <button class="active" data-tab="gift">Cenderahati</button>
-        <button data-tab="status">Status <span class="k-badge" id="alertBadge" hidden></span></button>
-        <button data-tab="photos">Foto <span class="k-badge" id="photoBadge" hidden></span></button>
-        <button data-tab="search">Cari</button>
-        <button data-tab="new">+ Baru</button>
+        <button class="active" data-tab="gift" data-i="tabGift">Cenderahati</button>
+        <button data-tab="status"><span data-i="tabStatus">Status</span> <span class="k-badge" id="alertBadge" hidden></span></button>
+        <button data-tab="photos"><span data-i="tabPhotos">Foto</span> <span class="k-badge" id="photoBadge" hidden></span></button>
+        <button data-tab="music" data-feature="music" data-i="tabMusic">Muzik</button>
+        <button data-tab="search" data-i="tabSearch">Cari</button>
+        <button data-tab="new" data-i="tabNew">+ Baru</button>
       </nav>
 
       <!-- ===== GIFT PAD ===== -->
       <section class="card" data-panel="gift">
-        <p class="k-hint">Beri <b>1 cenderahati seorang</b>, kemudian tekan <b>bilangan orang</b> dalam kumpulan.</p>
+        <p class="k-hint" data-ih="giftHint">Beri <b>1 cenderahati seorang</b>, kemudian tekan <b>bilangan orang</b> dalam kumpulan.</p>
         <div class="gift-pad" id="giftPad">
           <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button>
           <button data-n="5">5</button><button data-n="6">6</button><button data-n="7">7</button><button data-n="8">8</button>
         </div>
         <div class="gift-more">
-          <span>Kumpulan besar:</span>
-          <button type="button" data-more="-1" aria-label="kurang">&minus;</button>
+          <span data-i="bigGroup">Kumpulan besar:</span>
+          <button type="button" data-more="-1" aria-label="-">&minus;</button>
           <input id="giftMore" type="number" value="10" min="9" max="50" readonly>
-          <button type="button" data-more="1" aria-label="tambah">+</button>
-          <button type="button" class="btn btn-primary" id="giftMoreBtn">Rekod</button>
+          <button type="button" data-more="1" aria-label="+">+</button>
+          <button type="button" class="btn btn-primary" id="giftMoreBtn" data-i="record">Rekod</button>
         </div>
 
         <div class="k-history">
           <div class="k-history-head">
-            <b>Rekod terkini (peranti ini)</b>
-            <span class="k-fix">Pembetulan:
+            <b data-i="recent">Rekod terkini (peranti ini)</b>
+            <span class="k-fix"><span data-i="fix">Pembetulan:</span>
               <button type="button" data-fix="-1">−1</button>
               <button type="button" data-fix="1">+1</button>
             </span>
           </div>
-          <ul id="history"><li class="muted">Belum ada rekod.</li></ul>
+          <ul id="history"><li class="muted" data-i="noRecords">Belum ada rekod.</li></ul>
         </div>
         <p class="small muted center" id="syncState"></p>
       </section>
@@ -81,7 +83,7 @@
       <section class="card" data-panel="status" hidden>
         <div class="k-alerts" id="alerts"></div>
         <div class="k-tiles" id="tiles"></div>
-        <h3 class="k-sub">Ikut slot</h3>
+        <h3 class="k-sub" data-i="bySlot">Ikut slot</h3>
         <div id="slotBars"></div>
         <p class="small muted center" id="statusUpdated"></p>
       </section>
@@ -89,34 +91,39 @@
       <!-- ===== PHOTOS (approve for the screen) ===== -->
       <section class="card" data-panel="photos" hidden>
         <div class="k-seg" id="photoFilter">
-          <button class="active" data-f="pending">Menunggu</button>
-          <button data-f="approved">Dipaparkan</button>
-          <button data-f="hidden">Disembunyi</button>
+          <button class="active" data-f="pending" data-i="fPending">Menunggu</button>
+          <button data-f="approved" data-i="fShown">Dipaparkan</button>
+          <button data-f="hidden" data-i="fHidden">Disembunyi</button>
         </div>
         <div class="k-photos" id="photoGrid"></div>
       </section>
 
+      <!-- ===== MUSIC (take over from the floor manager) ===== -->
+      <section data-panel="music" hidden>
+        <div id="music"></div>
+      </section>
+
       <!-- ===== SEARCH ===== -->
       <section class="card" data-panel="search" hidden>
-        <input id="q" class="k-search" type="search" placeholder="Nama atau no. telefon…" autocomplete="off">
+        <input id="q" class="k-search" type="search" data-ip="searchP" placeholder="Nama atau no. telefon…" autocomplete="off">
         <div id="results" class="k-results"></div>
       </section>
 
       <!-- ===== NEW GUEST (optional) ===== -->
       <section class="card" data-panel="new" hidden>
         <form id="walkForm" novalidate>
-          <p class="muted small">Pilihan — hanya jika tetamu mahu pautan album melalui WhatsApp. Cenderahati tetap direkod di tab Cenderahati.</p>
-          <label class="field"><span>Nama</span><input name="name" maxlength="100" required autocomplete="off"></label>
-          <label class="field"><span>No. Telefon</span>
+          <p class="muted small" data-i="newHint">Pilihan — hanya jika tetamu mahu pautan album melalui WhatsApp. Cenderahati tetap direkod di tab Cenderahati.</p>
+          <label class="field"><span data-i="name">Nama</span><input name="name" maxlength="100" required autocomplete="off"></label>
+          <label class="field"><span data-i="phone">No. Telefon</span>
             <span class="phone-field"><span class="cc">+60</span><input name="phone" type="tel" inputmode="numeric" maxlength="14" placeholder="12-345 6789"></span>
           </label>
-          <div class="field"><span>Tetamu pihak</span>
+          <div class="field"><span data-i="guestOf">Tetamu pihak</span>
             <div class="segmented">
-              <label><input type="radio" name="side" value="groom" checked><span>Lelaki</span></label>
-              <label><input type="radio" name="side" value="bride"><span>Perempuan</span></label>
+              <label><input type="radio" name="side" value="groom" checked><span data-i="groom">Lelaki</span></label>
+              <label><input type="radio" name="side" value="bride"><span data-i="bride">Perempuan</span></label>
             </div>
           </div>
-          <div class="field"><span>Bilangan</span>
+          <div class="field"><span data-i="count">Bilangan</span>
             <div class="stepper big-stepper">
               <button type="button" data-step="-1">&minus;</button>
               <input name="pax" type="number" value="1" readonly>
@@ -124,15 +131,15 @@
             </div>
           </div>
           <p class="form-error" id="walkErr" hidden></p>
-          <button class="btn btn-primary btn-block btn-big" type="submit">Daftar</button>
+          <button class="btn btn-primary btn-block btn-big" type="submit" data-i="register">Daftar</button>
         </form>
         <div id="walkDone" hidden></div>
       </section>
 
-      <p class="center small k-foot"><a href="#" id="logout">Nyahdaftar peranti</a></p>
+      <p class="center small k-foot"><a href="#" id="logout" data-i="logout">Nyahdaftar peranti</a></p>
     </div>
   </main>
   <div id="toast" class="k-toast" hidden></div>
-  <div class="lightbox" id="lightbox" hidden><button class="close" id="lbClose" aria-label="Tutup">&times;</button><div id="lbBody"></div></div>
+  <div class="lightbox" id="lightbox" hidden><button class="close" id="lbClose" aria-label="Close">&times;</button><div id="lbBody"></div></div>
 </body>
 </html>

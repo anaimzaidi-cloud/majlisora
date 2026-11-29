@@ -17,6 +17,33 @@
   const fmt = (s) => (isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
   const toast = (m) => { const el = $('#toast'); el.textContent = m; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), 2400); };
   if (API.DEMO) $('#demoTag').hidden = false;
+  // ---------- Language: English on Prestige weddings, Malay otherwise ----------
+  const LANG = C.staffLang === 'en' ? 'en' : 'ms';
+  const TX = {
+    ms: { tStart: 'Tekan “Mulakan Konsol” dahulu', tPick: 'Pilih folder muzik dahulu', tEmpty: 'Senarai seterusnya kosong', tFading: 'Muzik sedang diperlahankan…',
+      tNoMoment: 'Tiada lagu untuk detik ini — pilih di “Detik majlis”', tReady: (n) => `${n} lagu sedia`, tNext: (x) => 'Seterusnya: ' + x, reconnect: (n) => `Sambung semula folder “${n}”`,
+      remotes: (n) => `${n} peranti bersambung`, online: 'Dalam talian · menunggu iPad', offline: 'Tiada sambungan — mencuba semula…', tNewCode: 'Kod baharu — peranti lain akan bersambung semula',
+      ready: 'Sedia — tekan ▶', pickFirst: 'Pilih folder muzik untuk bermula', speech: 'MOD UCAPAN', playing: 'DIMAINKAN', paused: 'DIJEDA', songs: (n) => `${n} lagu`, empty: 'Kosong.',
+      choose: '— pilih lagu —', play: '▶ Main', next: 'Seterusnya', noMatch: 'Tiada padanan.', shuffled: 'Senarai dirawakkan' },
+    en: { tStart: 'Press “Start Console” first', tPick: 'Choose a music folder first', tEmpty: 'The queue is empty', tFading: 'Fading the music out…',
+      tNoMoment: 'No song for this moment — choose one under “Programme moments”', tReady: (n) => `${n} songs ready`, tNext: (x) => 'Up next: ' + x, reconnect: (n) => `Reconnect folder “${n}”`,
+      remotes: (n) => `${n} ${n === 1 ? 'device' : 'devices'} connected`, online: 'Online · waiting for a tablet', offline: 'No connection — retrying…', tNewCode: 'New code — other devices will reconnect',
+      ready: 'Ready — press ▶', pickFirst: 'Choose a music folder to begin', speech: 'SPEECH MODE', playing: 'PLAYING', paused: 'PAUSED', songs: (n) => `${n} songs`, empty: 'Empty.',
+      choose: '— choose a song —', play: '▶ Play', next: 'Up next', noMatch: 'No match.', shuffled: 'Queue shuffled',
+      brand: 'AUDIO CONSOLE', brandT: 'Audio Console', now: 'Now playing', volume: 'Volume', speechB: '🎤 Speech mode', fade: 'Fade out', shuffle: 'Shuffle',
+      codeFor: 'Code for tablets', codeHint: 'Scan the QR, or open Music Control and enter the code. Usher tablets connect by themselves.', newCode: 'New code',
+      moments: 'Programme moments', momentsHint: 'press ▶ on a tablet or here', upnext: 'Up next', library: 'Music library', pickDir: 'Choose music folder', pickFiles: 'Choose files',
+      search: 'Search songs…', libHint: 'Music plays straight from this laptop — nothing is uploaded. MP3, M4A, WAV, AAC.',
+      startP: 'Connect this laptop to the sound system (audio cable, HDMI or Bluetooth). Keep it plugged in and turn off sleep mode, then press the button below.',
+      startB: 'Start Console', lockT: 'Access required', lockP: 'Sign in to the wedding dashboard on this laptop, or pair it as an usher device (Dashboard → Settings → Usher devices).' }
+  };
+  const tr = (k, ...a) => { const v = TX[LANG][k] ?? TX.ms[k]; return typeof v === 'function' ? v(...a) : v; };
+  const label = (m) => (LANG === 'en' ? m.en : m.ms);
+  document.documentElement.lang = LANG;
+  if (LANG === 'en') {
+    document.querySelectorAll('[data-i]').forEach((el) => { const v = TX.en[el.dataset.i === 'speech' ? 'speechB' : el.dataset.i]; if (v) el.textContent = v; });
+    document.querySelectorAll('[data-ip]').forEach((el) => { el.placeholder = TX.en[el.dataset.ip]; });
+  }
 
   // ---------- Who may run the console (dashboard login or a paired usher device) ----------
   async function allowed() {
@@ -56,7 +83,7 @@
   async function playTrack(track, fade = S.xf, remember = true) {
     if (!track) return;
     const was = S.now, n = load(track), out = decks[active];
-    try { await decks[n].el.play(); } catch (e) { return toast('Tekan “Mulakan Konsol” dahulu'); }
+    try { await decks[n].el.play(); } catch (e) { return toast(tr('tStart')); }
     if (remember && out.track && was) S.history.push(was);
     rampTo(decks[n], 1, fade && out.track && !out.el.paused ? XF_MS : 60);
     if (out.track) rampTo(out, 0, fade && !out.el.paused ? XF_MS : 60);
@@ -65,13 +92,13 @@
   }
   function togglePlay() {
     const d = decks[active];
-    if (!d.track) return S.queue.length ? next() : toast('Pilih folder muzik dahulu');
+    if (!d.track) return S.queue.length ? next() : toast(tr('tPick'));
     if (d.el.paused) { d.el.play(); rampTo(d, 1, 400); S.playing = true; } else { rampTo(d, 0, 400); setTimeout(() => d.el.pause(), 420); S.playing = false; }
     render(); broadcast();
   }
   function next(auto) {
     const t = S.queue.shift();
-    if (!t) { if (!auto) toast('Senarai seterusnya kosong'); S.playing = !decks[active].el.paused; return render(); }
+    if (!t) { if (!auto) toast(tr('tEmpty')); S.playing = !decks[active].el.paused; return render(); }
     S.queue.push(t); // keep the playlist looping in the background
     playTrack(t);
   }
@@ -85,18 +112,18 @@
   function fadeOut() {
     const d = decks[active];
     rampTo(d, 0, 3000); setTimeout(() => { d.el.pause(); S.playing = false; render(); broadcast(); }, 3050);
-    toast('Muzik sedang diperlahankan…');
+    toast(tr('tFading'));
   }
   function playMoment(id) {
     const t = S.byId[S.moments[id]];
-    if (!t) return toast('Tiada lagu untuk detik ini — pilih di “Detik majlis”');
+    if (!t) return toast(tr('tNoMoment'));
     playTrack(t);
-    toast('▶ ' + (MOMENTS.find((m) => m.id === id) || {}).ms);
+    toast('▶ ' + label(MOMENTS.find((m) => m.id === id) || { ms: '', en: '' }));
   }
   function queueNext(id) {
     const t = S.byId[id]; if (!t) return;
     S.queue = S.queue.filter((x) => x.id !== id); S.queue.unshift(t);
-    render(); broadcast(); toast('Seterusnya: ' + t.title);
+    render(); broadcast(); toast(tr('tNext', t.title));
   }
 
   // ---------- Library (folder stays connected between sessions on Chrome/Edge) ----------
@@ -108,7 +135,7 @@
     S.byId = Object.fromEntries(S.tracks.map((t) => [t.id, t]));
     S.queue = S.tracks.slice();
     render(); sendLibrary(); broadcast();
-    toast(`${S.tracks.length} lagu sedia`);
+    toast(tr('tReady', S.tracks.length));
   }
   const idb = (fn) => new Promise((res, rej) => {
     const r = indexedDB.open('majlisora-audio', 1);
@@ -142,7 +169,7 @@
     const dir = await idb((st) => st.get('dir' + window.TENANT)).catch(() => null);
     if (!dir) return;
     if ((await dir.queryPermission({ mode: 'read' })) === 'granted') setTracks(await readDir(dir));
-    else { $('#reconnect').hidden = false; $('#reconnect').textContent = `Sambung semula folder “${dir.name}”`; }
+    else { $('#reconnect').hidden = false; $('#reconnect').textContent = tr('reconnect', dir.name); }
   })();
 
   // ---------- Live link ----------
@@ -155,13 +182,20 @@
     $('#qr').innerHTML = Common.qrSvg(Common.link('remote.html?code=' + code), 4);
     link = Live.connect(window.TENANT + '-' + code, 'console', onCommand, (st) => {
       $('#dot').classList.toggle('on', st.online);
-      $('#conn').textContent = st.online ? (st.remotes ? `${st.remotes} iPad disambung` : 'Dalam talian · menunggu iPad') : 'Tiada sambungan — mencuba semula…';
+      $('#conn').textContent = st.online ? (st.remotes ? tr('remotes', st.remotes) : tr('online')) : tr('offline');
       if (st.remotes && st.remotes !== connect.r) { sendLibrary(); broadcast(); }
       connect.r = st.remotes;
     });
     setTimeout(() => { sendLibrary(); broadcast(); }, 800);
+    shareCode();
   }
-  $('#newCode').onclick = () => { code = String(Math.floor(100000 + Math.random() * 900000)); localStorage.setItem('wedding_music_code', code); connect(); toast('Kod baharu — iPad lama perlu masukkan kod ini'); };
+  // Usher tablets & the floor manager's iPad read this to join without typing the code
+  function shareCode() {
+    const key = localStorage.getItem('wedding_admin_key');
+    const p = localStorage.getItem('wedding_usher_token') ? API.usher('setMusicCode', { code }) : API.admin(key || (API.DEMO ? 'demo' : ''), 'setMusicCode', { code });
+    p.catch(() => {});
+  }
+  $('#newCode').onclick = () => { code = String(Math.floor(100000 + Math.random() * 900000)); localStorage.setItem('wedding_music_code', code); connect(); toast(tr('tNewCode')); };
   function onCommand(m) {
     if (m.t !== 'cmd') return;
     switch (m.c) {
@@ -201,17 +235,17 @@
   }
   function render() {
     const d = decks[active], playing = S.playing && !d.el.paused;
-    $('#nowTitle').textContent = S.now ? S.now.title : S.tracks.length ? 'Sedia — tekan ▶' : 'Pilih folder muzik untuk bermula';
-    $('#nowState').textContent = playing ? (S.duck ? 'MOD UCAPAN' : 'DIMAINKAN') : S.now ? 'DIJEDA' : '—';
+    $('#nowTitle').textContent = S.now ? S.now.title : S.tracks.length ? tr('ready') : tr('pickFirst');
+    $('#nowState').textContent = playing ? (S.duck ? tr('speech') : tr('playing')) : S.now ? tr('paused') : '—';
     $('#play').textContent = playing ? '❚❚' : '▶';
-    $('#nowNext').textContent = S.queue[0] ? 'Seterusnya: ' + S.queue[0].title : '';
+    $('#nowNext').textContent = S.queue[0] ? tr('tNext', S.queue[0].title) : '';
     $('#duck').classList.toggle('on', S.duck); $('#xf').classList.toggle('on', S.xf);
     $('#volV').textContent = Math.round(S.vol * 100) + '%';
-    $('#libCount').textContent = S.tracks.length + ' lagu';
-    $('#qCount').textContent = S.queue.length ? S.queue.length + ' lagu' : '';
-    $('#queue').innerHTML = S.queue.slice(0, 40).map((t, i) => `<li><small>${i + 1}</small><b>${esc(t.title)}</b><button class="mini" data-play="${esc(t.id)}">▶</button></li>`).join('') || '<li class="k-empty">Kosong.</li>';
-    const opts = '<option value="">— pilih lagu —</option>' + S.tracks.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('');
-    $('#moments').innerHTML = MOMENTS.map((m) => `<div class="mom"><b>${esc(m.ms)}</b><button data-moment="${m.id}">▶ Main</button>
+    $('#libCount').textContent = tr('songs', S.tracks.length);
+    $('#qCount').textContent = S.queue.length ? tr('songs', S.queue.length) : '';
+    $('#queue').innerHTML = S.queue.slice(0, 40).map((t, i) => `<li><small>${i + 1}</small><b>${esc(t.title)}</b><button class="mini" data-play="${esc(t.id)}">▶</button></li>`).join('') || `<li class="k-empty">${tr('empty')}</li>`;
+    const opts = `<option value="">${tr('choose')}</option>` + S.tracks.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join('');
+    $('#moments').innerHTML = MOMENTS.map((m) => `<div class="mom"><b>${esc(label(m))}</b><button data-moment="${m.id}">${tr('play')}</button>
       <select data-mset="${m.id}">${opts.replace(`value="${esc(S.moments[m.id] || '~')}"`, `value="${esc(S.moments[m.id] || '~')}" selected`)}</select></div>`).join('');
     renderLibrary();
   }
@@ -220,7 +254,7 @@
     const list = S.tracks.filter((t) => !q || t.title.toLowerCase().includes(q)).slice(0, 300);
     if (!S.tracks.length) return;
     $('#library').innerHTML = list.map((t) => `<li class="${S.now && S.now.id === t.id ? 'now' : ''}"><b>${esc(t.title)}</b>
-      <button class="mini" data-next="${esc(t.id)}">Seterusnya</button><button class="mini" data-play="${esc(t.id)}">▶ Main</button></li>`).join('') || '<li class="k-empty">Tiada padanan.</li>';
+      <button class="mini" data-next="${esc(t.id)}">${tr('next')}</button><button class="mini" data-play="${esc(t.id)}">${tr('play')}</button></li>`).join('') || `<li class="k-empty">${tr('noMatch')}</li>`;
   }
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-play],[data-next],[data-moment]');
@@ -239,7 +273,7 @@
   $('#play').onclick = togglePlay; $('#next').onclick = () => next(); $('#prev').onclick = prev; $('#fade').onclick = fadeOut;
   $('#duck').onclick = () => { S.duck = !S.duck; render(); broadcast(); };
   $('#xf').onclick = () => { S.xf = !S.xf; render(); broadcast(); };
-  $('#shuffle').onclick = () => { for (let i = S.queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [S.queue[i], S.queue[j]] = [S.queue[j], S.queue[i]]; } render(); broadcast(); toast('Senarai dirawakkan'); };
+  $('#shuffle').onclick = () => { for (let i = S.queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [S.queue[i], S.queue[j]] = [S.queue[j], S.queue[i]]; } render(); broadcast(); toast(tr('shuffled')); };
   $('#vol').addEventListener('input', (e) => { S.vol = e.target.value / 100; render(); });
   $('#vol').addEventListener('change', broadcast);
   document.addEventListener('keydown', (e) => {

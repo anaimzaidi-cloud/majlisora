@@ -33,7 +33,7 @@ const GROUP_HEADERS = ['code', 'name', 'side', 'slot', 'note', 'created'];
 const CONFIG_HEADERS = ['key', 'value'];
 const USHER_HEADERS = ['token', 'name', 'deviceId', 'created', 'lastSeen', 'revoked'];
 const USHER_ACTIONS = ['usherWhoami', 'usherData', 'checkin', 'goodies', 'adminWalkin', 'giftLog', 'photosAdmin', 'setPhotoStatus',
-  'seating', 'seatCheckin', 'seatWalkin', 'alerts'];
+  'seating', 'seatCheckin', 'seatWalkin', 'alerts', 'setMusicCode', 'musicCode'];
 const CONTENT_MAX_CHARS = 45000; // story, programme, menu & floor plan edited from the dashboard (one Config cell)
 // Door gift tally: one gift per person handed out at the entrance = headcount through the door
 const GIFT_HEADERS = ['id', 'timestamp', 'count', 'device'];
@@ -67,7 +67,8 @@ const FEATURE_FOR_ACTION_ = {
   photoInit: 'album', photoChunk: 'album', photoDone: 'album', photosAdmin: 'album', setPhotoStatus: 'album', deletePhoto: 'album',
   usherPair: 'usher', usherData: 'usher', giftLog: 'usher', setGiftStock: 'usher', pairCode: 'usher', ushers: 'usher', revokeUsher: 'usher',
   sendReminders: 'pass', testReminder: 'pass', setContent: 'hub', rsvp: 'invite',
-  seating: 'seating', seatCheckin: 'seating', seatWalkin: 'seating', setSeating: 'seating', setGuestSeat: 'seating', alerts: 'seating'
+  seating: 'seating', seatCheckin: 'seating', seatWalkin: 'seating', setSeating: 'seating', setGuestSeat: 'seating', alerts: 'seating',
+  setMusicCode: 'music', musicCode: 'music'
 };
 
 function weddingAction_(b) {
@@ -116,6 +117,8 @@ function weddingAction_(b) {
       case 'seatCheckin': return seatCheckin_(b, usher);
       case 'seatWalkin': return seatWalkin_(b, usher);
       case 'alerts': return alerts_(b);
+      case 'setMusicCode': return setMusicCode_(b);
+      case 'musicCode': return { ok: true, code: getConfig_().music_code || '' };
       case 'setSeating': return setSeating_(b);
       case 'setGuestSeat': return setGuestSeat_(b);
     }
@@ -357,8 +360,9 @@ function seating_() {
 
 function seatResult_(res, usher) {
   const r = res.r, seat = res.seat, who = usher ? usher.name : 'Admin';
-  if (res.first && truthy_(r.vip)) logEvent_('vip', 'VIP tiba: ' + r.name + (seat ? ' · Meja ' + seat.label : '') + ' (' + (Number(r.arrivedPax) || 1) + ' orang)', r.id, seat && seat.label, who);
-  if (seat && seat.over) logEvent_('overflow', 'Meja ' + seat.label + ' perlukan ' + seat.extra + ' kerusi tambahan — ' + r.name, r.id, seat.label, who);
+  const n = Number(r.arrivedPax) || 1;
+  if (res.first && truthy_(r.vip)) logEvent_('vip', 'VIP arrived: ' + r.name + (seat ? ' · Table ' + seat.label : '') + ' (' + n + (n === 1 ? ' guest)' : ' guests)'), r.id, seat && seat.label, who);
+  if (seat && seat.over) logEvent_('overflow', 'Table ' + seat.label + ' needs ' + seat.extra + ' extra chair' + (seat.extra === 1 ? '' : 's') + ' — ' + r.name, r.id, seat.label, who);
   return { ok: true, first: res.first, guest: seatGuestView_(r), seat: seat };
 }
 
@@ -681,8 +685,17 @@ function usherData_(usher) {
     }),
     gifts: giftTotals_(),
     giftEvents: read_('Gifts', GIFT_HEADERS).map(function (g) { return { timestamp: g.timestamp, count: Number(g.count) || 0 }; }),
-    pendingPhotos: read_('Photos', PHOTO_HEADERS).filter(function (p) { return p.status === 'pending'; }).length
+    pendingPhotos: read_('Photos', PHOTO_HEADERS).filter(function (p) { return p.status === 'pending'; }).length,
+    musicCode: TENANT_.flags.music ? (getConfig_().music_code || '') : ''
   };
+}
+
+/** The laptop at the sound system shares its 6-digit room code so usher tablets can join without typing it. */
+function setMusicCode_(b) {
+  const code = String(b.code || '');
+  if (!/^\d{6}$/.test(code)) return { ok: false, error: 'INVALID' };
+  setConfig_('music_code', code);
+  return { ok: true };
 }
 
 // ---------------- Door gift tally ----------------

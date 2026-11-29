@@ -1,42 +1,75 @@
-/* Shared dark "stage" look for staff screens (Konsol Audio, Kawalan Muzik).
+/* MAJLISORA "stage" — premium dark look for staff screens (Prestige Check-in, Audio Console, Music Remote).
    Variables are prefixed --k- because the wedding theme overwrites --gold, --ink, --serif on <html>. */
-:root { --k-bg: #0B0B0B; --k-panel: #141210; --k-line: rgba(230,216,184,.14); --k-gold: #C9A96A; --k-gold2: #E6D8B8; --k-ink: #F7F3EC; --k-mute: rgba(247,243,236,.55);
-  --k-ok: #7FD1A8; --k-warn: #F2B35B; --k-bad: #F07A7A; --k-serif: 'Bodoni Moda', Georgia, serif; --k-sans: Jost, system-ui, sans-serif; }
+:root { --k-bg: #08080a; --k-panel: rgba(20,18,16,.72); --k-line: rgba(255,255,255,.08); --k-gold: #C9A96A; --k-gold2: #E6D8B8; --k-ink: #F7F3EC; --k-mute: rgba(247,243,236,.56);
+  --k-ok: #8FDDB6; --k-warn: #F2B35B; --k-bad: #F08A8A; --k-serif: 'Bodoni Moda', Georgia, serif; --k-sans: Jost, system-ui, sans-serif;
+  --k-shadow: 0 1px 0 rgba(255,255,255,.07) inset, 0 0 0 1px rgba(255,255,255,.06), 0 24px 60px -28px rgba(0,0,0,.95), 0 2px 8px rgba(0,0,0,.35); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-html, body { margin: 0; min-height: 100%; background: var(--k-bg); color: var(--k-ink); font-family: var(--k-sans); }
+html, body { margin: 0; min-height: 100%; color: var(--k-ink); font-family: var(--k-sans); font-weight: 400; -webkit-font-smoothing: antialiased; }
+html { background: var(--k-bg); }
+/* Ambient backdrop: warm gold glow, deep shadows and a faint grain */
+body { background:
+  radial-gradient(60% 50% at 12% 0%, rgba(201,169,106,.16), transparent 60%),
+  radial-gradient(50% 45% at 100% 100%, rgba(120,96,58,.14), transparent 60%),
+  radial-gradient(80% 60% at 50% 120%, rgba(0,0,0,.6), transparent 70%), var(--k-bg); background-attachment: fixed; }
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 html.wp-loading body { opacity: 0; }
 h1, h2, h3, p { color: inherit; margin: 0; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-.k-bar { display: flex; align-items: center; gap: 18px; padding: max(14px, env(safe-area-inset-top)) 24px 14px; border-bottom: 1px solid var(--k-line); background: linear-gradient(180deg, #151310, #0B0B0B); position: sticky; top: 0; z-index: 5; }
-.k-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.k-brand svg { width: 32px; flex: none; }
-.k-brand small { display: block; font: 600 .62rem var(--k-sans); letter-spacing: .32em; color: var(--k-gold); }
-.k-brand b { display: block; font: 500 1.2rem var(--k-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- glass ---------- */
+.k-glass, .k-card { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015)), var(--k-panel);
+  -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); border: 0; box-shadow: var(--k-shadow); }
+.k-glass-strong { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)), rgba(14,13,12,.9); }
+/* Fine gold edge that fades from the top-left corner */
+.k-glass::before, .k-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(230,216,184,.38), rgba(230,216,184,.04) 32%, rgba(255,255,255,0) 60%, rgba(201,169,106,.18));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.k-goldtext { background: linear-gradient(180deg, #FBF1DA 0%, #E6D3A6 42%, #B89252 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 6px 18px rgba(201,169,106,.25)); }
+
+/* ---------- header ---------- */
+.k-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 18px; padding: max(14px, env(safe-area-inset-top)) 24px 14px;
+  background: linear-gradient(180deg, rgba(14,13,12,.92), rgba(14,13,12,.72)); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 1px 0 rgba(230,216,184,.1), 0 18px 40px -24px #000; }
+.k-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.k-brand > svg { width: 32px; flex: none; }
+.k-mark { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 14px; background: linear-gradient(180deg, #1e1b17, #0d0c0b); box-shadow: var(--k-shadow); }
+.k-mark svg { width: 28px; }
+.k-brand small { display: block; font: 500 .6rem var(--k-sans); letter-spacing: .38em; color: var(--k-gold); }
+.k-brand b { display: block; font: 500 1.22rem var(--k-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .k-status { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: .8rem; color: var(--k-mute); }
-.k-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--k-bad); box-shadow: 0 0 10px var(--k-bad); flex: none; }
-.k-dot.on { background: var(--k-ok); box-shadow: 0 0 10px var(--k-ok); }
-.k-card { border: 1px solid var(--k-line); background: var(--k-panel); border-radius: 22px; padding: 18px 20px; }
-.k-h { font: 600 .66rem var(--k-sans); letter-spacing: .28em; color: var(--k-gold); text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
-.k-h span { margin-left: auto; letter-spacing: .04em; text-transform: none; color: var(--k-mute); font-weight: 500; }
-.k-btn { border: 1px solid var(--k-line); border-radius: 999px; padding: 11px 18px; background: rgba(255,255,255,.04); font-weight: 500; }
-.k-btn:hover { background: rgba(255,255,255,.08); }
-.k-btn.on { border-color: var(--k-gold); background: rgba(201,169,106,.16); color: var(--k-gold2); }
-.k-gold { border: 0; border-radius: 999px; padding: 13px 26px; background: linear-gradient(180deg, #E6D8B8, #C9A96A); color: #141210; font-weight: 600; box-shadow: 0 12px 30px -14px rgba(201,169,106,.8); }
-.k-inp { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--k-line); background: #0b0b0b; outline: none; }
-.k-inp:focus { border-color: var(--k-gold); }
+.k-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--k-bad); box-shadow: 0 0 0 4px rgba(240,138,138,.12), 0 0 14px var(--k-bad); flex: none; }
+.k-dot.on { background: var(--k-ok); box-shadow: 0 0 0 4px rgba(143,221,182,.12), 0 0 14px var(--k-ok); }
+.k-dot.off { background: var(--k-bad); box-shadow: 0 0 0 4px rgba(240,138,138,.12), 0 0 14px var(--k-bad); }
+
+/* ---------- blocks ---------- */
+.k-card { border-radius: 26px; padding: 20px 22px; }
+.k-h { font: 500 .62rem var(--k-sans); letter-spacing: .34em; color: var(--k-gold); text-transform: uppercase; margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+.k-h::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(201,169,106,.35), transparent); }
+.k-h span { order: 2; letter-spacing: .04em; text-transform: none; color: var(--k-mute); font-weight: 400; font-size: .74rem; }
+.k-btn, .k-chip { border: 0; border-radius: 999px; padding: 11px 18px; background: rgba(255,255,255,.05); font-weight: 400; box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 0 0 1px rgba(255,255,255,.07); transition: background .15s, box-shadow .15s; }
+.k-chip { padding: 9px 16px; font-size: .78rem; letter-spacing: .04em; background: rgba(10,10,10,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.k-btn:hover, .k-chip:hover { background: rgba(255,255,255,.09); }
+.k-btn.on { color: var(--k-gold2); background: linear-gradient(180deg, rgba(201,169,106,.26), rgba(201,169,106,.1)); box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 0 0 1px rgba(230,216,184,.45), 0 10px 30px -12px rgba(201,169,106,.6); }
+.k-gold { border: 0; border-radius: 999px; padding: 15px 30px; background: linear-gradient(180deg, #F4E7C8 0%, #D7BB82 50%, #B8955A 100%); color: #17130c; font-weight: 600; letter-spacing: .06em;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 6px rgba(120,86,30,.25), 0 18px 40px -16px rgba(201,169,106,.85), 0 2px 6px rgba(0,0,0,.4); transition: transform .15s, filter .15s; }
+.k-gold:hover { filter: brightness(1.05); } .k-gold:active { transform: translateY(1px) scale(.99); }
+.k-inp { width: 100%; padding: 15px 18px; border-radius: 16px; border: 0; background: rgba(0,0,0,.35); outline: none; box-shadow: inset 0 1px 3px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.07); transition: box-shadow .15s; }
+.k-inp:focus { box-shadow: inset 0 1px 3px rgba(0,0,0,.5), 0 0 0 1px rgba(230,216,184,.6), 0 0 0 5px rgba(201,169,106,.12); }
 .k-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.k-list li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.03); }
-.k-list li.now { background: linear-gradient(90deg, rgba(201,169,106,.22), rgba(201,169,106,.04)); }
-.k-list li b { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-list li { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 14px; background: rgba(255,255,255,.03); box-shadow: 0 0 0 1px rgba(255,255,255,.045); }
+.k-list li.now { background: linear-gradient(90deg, rgba(201,169,106,.22), rgba(201,169,106,.03)); box-shadow: 0 0 0 1px rgba(201,169,106,.35); }
+.k-list li b { flex: 1; min-width: 0; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-list li small { color: var(--k-mute); font-variant-numeric: tabular-nums; }
-.k-list .mini { border: 1px solid var(--k-line); background: none; border-radius: 999px; padding: 5px 10px; font-size: .78rem; color: var(--k-mute); }
-.k-list .mini:hover { color: var(--k-gold2); border-color: var(--k-gold); }
-.k-empty { color: var(--k-mute); font-size: .9rem; padding: 6px 2px; }
-.k-progress { position: relative; height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
-.k-progress i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--k-gold), var(--k-gold2)); border-radius: 999px; }
-.k-times { display: flex; justify-content: space-between; font-size: .78rem; color: var(--k-mute); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.k-list .mini { border: 0; background: rgba(255,255,255,.05); border-radius: 999px; padding: 6px 12px; font-size: .78rem; color: var(--k-mute); box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+.k-list .mini:hover { color: var(--k-gold2); box-shadow: 0 0 0 1px rgba(230,216,184,.5); }
+.k-empty { color: var(--k-mute); font-size: .9rem; padding: 6px 2px; font-weight: 300; }
+.k-progress { position: relative; height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,0,0,.6); }
+.k-progress i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #B8955A, #F4E7C8); border-radius: 999px; box-shadow: 0 0 12px rgba(230,216,184,.5); }
+.k-times { display: flex; justify-content: space-between; font-size: .76rem; color: var(--k-mute); margin-top: 7px; font-variant-numeric: tabular-nums; }
 .k-range { width: 100%; accent-color: var(--k-gold); }
-.k-toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px; background: #1a1712; border: 1px solid var(--k-line); z-index: 30; }
-.k-demo { position: fixed; bottom: 10px; right: 12px; font-size: .7rem; letter-spacing: .2em; color: var(--k-gold); opacity: .7; }
+.k-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 13px 22px; border-radius: 999px; z-index: 30;
+  background: rgba(20,18,16,.92); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: var(--k-shadow); }
+.k-demo { position: fixed; bottom: 10px; right: 12px; font-size: .66rem; letter-spacing: .3em; color: var(--k-gold); opacity: .7; z-index: 40; }

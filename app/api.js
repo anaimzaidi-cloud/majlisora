@@ -48,8 +48,9 @@
   const seatView = (r) => ({ id: r.id, name: r.name, phone: r.phone || '', pax: Number(r.pax) || 0, arrivedPax: Number(r.arrivedPax) || 0, side: r.side, relation: r.relation,
     attending: r.attending, vip: !!r.vip, table: r.table || '', tablePinned: !!r.tablePinned, checkedIn: !!r.checkedIn, checkInTime: r.checkInTime || '', walkIn: !!r.walkIn });
   const seatResult = (d, r, s, first, who) => {
-    if (first && r.vip) logEvent(d, 'vip', `VIP tiba: ${r.name}${s ? ' · Meja ' + s.label : ''} (${r.arrivedPax || 1} orang)`, r.id, s && s.label, who);
-    if (s && s.over) logEvent(d, 'overflow', `Meja ${s.label} perlukan ${s.extra} kerusi tambahan — ${r.name}`, r.id, s.label, who);
+    const n = r.arrivedPax || 1;
+    if (first && r.vip) logEvent(d, 'vip', `VIP arrived: ${r.name}${s ? ' · Table ' + s.label : ''} (${n} ${n === 1 ? 'guest' : 'guests'})`, r.id, s && s.label, who);
+    if (s && s.over) logEvent(d, 'overflow', `Table ${s.label} needs ${s.extra} extra chair${s.extra === 1 ? '' : 's'} — ${r.name}`, r.id, s.label, who);
     save(d);
     return { ok: true, first, guest: seatView(r), seat: s };
   };
@@ -205,7 +206,7 @@
     return { ok: true, slots: slotsInfo(d), group: g ? { code: g.code, name: g.name, side: g.side, slot: g.slot } : null, wishes };
   }
 
-  const USHER_ACTIONS = ['usherWhoami', 'usherData', 'checkin', 'goodies', 'adminWalkin', 'giftLog', 'photosAdmin', 'setPhotoStatus', 'seating', 'seatCheckin', 'seatWalkin', 'alerts'];
+  const USHER_ACTIONS = ['usherWhoami', 'usherData', 'checkin', 'goodies', 'adminWalkin', 'giftLog', 'photosAdmin', 'setPhotoStatus', 'seating', 'seatCheckin', 'seatWalkin', 'alerts', 'setMusicCode', 'musicCode'];
   const SEAT_ACTIONS = ['seating', 'seatCheckin', 'seatWalkin', 'alerts', 'setSeating', 'setGuestSeat'];
   const giftTotals = (d) => {
     const stock = d.config.gift_stock != null ? Number(d.config.gift_stock) : 1000;
@@ -219,6 +220,10 @@
     if (SEAT_ACTIONS.includes(b.action) && !seatingOn()) return { ok: false, error: 'NOT_IN_PLAN' };
     const who = usher ? usher.name : 'Admin';
     switch (b.action) {
+      case 'setMusicCode':
+        if (!/^\d{6}$/.test(String(b.code || ''))) return { ok: false, error: 'INVALID' };
+        d.config.music_code = String(b.code); save(d); return { ok: true };
+      case 'musicCode': return { ok: true, code: d.config.music_code || '' };
       case 'seating':
         return { ok: true, tables: tablesOf(d), guests: d.rsvps.filter((r) => r.attending === 'yes' || r.checkedIn || r.vip).map(seatView), events: (d.events || []).slice(-30), now: '' };
       case 'seatCheckin': {
@@ -270,7 +275,7 @@
       case 'usherWhoami': return { ok: true, name: usher ? usher.name : 'Admin' };
       case 'usherData':
         return { ok: true, rsvps: d.rsvps.map((r) => ({ ...r, goodies: !!r.goodies })), gifts: giftTotals(d),
-          giftEvents: (d.gifts || []).map(({ timestamp, count }) => ({ timestamp, count })), pendingPhotos: d.photos.filter((p) => p.status === 'pending').length };
+          giftEvents: (d.gifts || []).map(({ timestamp, count }) => ({ timestamp, count })), pendingPhotos: d.photos.filter((p) => p.status === 'pending').length, musicCode: d.config.music_code || '' };
       case 'setContent': d.config.content_json = JSON.stringify(b.content || null); save(d); return { ok: true };
       case 'giftLog': {
         d.gifts = d.gifts || [];

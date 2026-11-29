@@ -259,3 +259,6 @@ body.page { padding-bottom: 40px; }
   background: var(--jade); color: #fff; box-shadow: 0 14px 30px -16px var(--jade); }
 .pass-table span { font-size: .68rem; letter-spacing: .4em; opacity: .8; }
 .pass-table b { font-family: var(--display, serif); font-size: 2.6rem; line-height: 1.05; }
+
+/* Usher App tabs: hidden tabs (plan features) leave no gap */
+.k-tabs-5 { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }

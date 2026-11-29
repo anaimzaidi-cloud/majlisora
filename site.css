@@ -342,3 +342,28 @@ footer a { text-decoration: none; }
 .quiz-result li { display: flex; gap: 10px; font-size: .94rem; } .quiz-result li svg { width: 18px; height: 18px; flex: none; margin-top: 3px; color: var(--jade-2); }
 .quiz-result.prestige li svg { color: var(--gold-2); }
 .quiz-alt { margin: 16px 0 0; color: var(--muted); font-size: .92rem; text-align: center; }
+
+/* Majlis Prestige — premium finish: gold hairline frame, glass panels, layered shadows, slow sheen */
+.prestige-card { position: relative; overflow: hidden; isolation: isolate; border: 0;
+  background: radial-gradient(55% 90% at 0% 0%, rgba(201,169,106,.3), transparent 62%), radial-gradient(45% 70% at 100% 100%, rgba(201,169,106,.16), transparent 60%), linear-gradient(160deg, #1c1814, #070605 70%);
+  box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 60px 120px -50px rgba(20,14,6,.9), 0 30px 60px -30px rgba(0,0,0,.55), 0 2px 10px rgba(0,0,0,.2); }
+.prestige-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+  background: linear-gradient(135deg, rgba(244,231,200,.85), rgba(201,169,106,.15) 30%, rgba(201,169,106,.05) 60%, rgba(244,231,200,.55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.prestige-card::after { content: ''; position: absolute; top: -50%; bottom: -50%; width: 30%; left: -40%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(244,231,200,.07), transparent); transform: rotate(12deg); animation: pc-sheen 9s ease-in-out infinite; }
+@keyframes pc-sheen { 0%, 55% { left: -40%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .prestige-card::after { animation: none; } }
+.prestige-card h3 { font-size: 2.4rem; letter-spacing: .01em; }
+.pc-eyebrow { display: inline-flex; align-items: center; gap: 12px; }
+.pc-eyebrow::before { content: ''; width: 28px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-2)); }
+.prestige-card .price { background: linear-gradient(180deg, #FBF1DA 0%, #E6D3A6 45%, #B89252 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.prestige-card .price small { -webkit-text-fill-color: rgba(255,255,255,.6); }
+.pc-flow div { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); border: 0; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(255,255,255,.06), 0 18px 40px -22px rgba(0,0,0,.9); }
+.pc-flow .me { background: linear-gradient(90deg, rgba(201,169,106,.32), rgba(201,169,106,.06)); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(230,216,184,.5), 0 20px 44px -20px rgba(201,169,106,.6); }
+.pc-flow .me b { box-shadow: 0 0 0 5px rgba(201,169,106,.18), 0 0 24px rgba(230,216,184,.5); }
+.btn-gold { background: linear-gradient(180deg, #F4E7C8 0%, #D7BB82 50%, #B8955A 100%) !important; color: #17130c !important; border: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 6px rgba(120,86,30,.25), 0 18px 40px -16px rgba(201,169,106,.85) !important; }
+.feat-prestige { position: relative; box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 30px 60px -30px rgba(20,14,6,.85) !important; }
+.quiz-result.prestige { box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(230,216,184,.45), 0 30px 60px -30px rgba(20,14,6,.85); border: 0; }

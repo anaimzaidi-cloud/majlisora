@@ -8,6 +8,13 @@ main = "worker.js"
 compatibility_date = "2025-04-01"
 workers_dev = true
 
+# Top-level settings must come before any [section] below
+routes = [
+  { pattern = "majlisora.com/*", zone_name = "majlisora.com" },
+  { pattern = "www.majlisora.com/*", zone_name = "majlisora.com" },
+  { pattern = "*.majlisora.com/*", zone_name = "majlisora.com" }
+]
+
 [[r2_buckets]]
 binding = "MEDIA"
 bucket_name = "majlisora-media"
@@ -25,9 +32,3 @@ new_sqlite_classes = ["LiveRoom"]
 ORIGIN = "https://anaimzaidi-cloud.github.io/majlisora"
 BACKEND_URL = "https://script.google.com/macros/s/AKfycbwVGHEqUcVbgxA3ydbqKJiLLpPgPZ5px5qq8clhuiOI8LDsTaStOKrHh_xHIGMhqQs/exec"
 ROOT_DOMAIN = "majlisora.com"
-
-routes = [
-  { pattern = "majlisora.com/*", zone_name = "majlisora.com" },
-  { pattern = "www.majlisora.com/*", zone_name = "majlisora.com" },
-  { pattern = "*.majlisora.com/*", zone_name = "majlisora.com" }
-]

@@ -92,6 +92,8 @@
     c.plan = (P.LEGACY_PLANS || {})[c.plan] || c.plan || 'pro';
     const planDef = (P.PLANS || []).find((p) => p.id === c.plan);
     c.features = Object.assign({ invite: true, pass: true, album: true, hub: true, usher: true, live: true, seating: false, music: false }, planDef ? planDef.flags : {});
+    // Staff screens (Usher App, music, check-in) speak English on Prestige weddings, Malay otherwise
+    c.staffLang = planDef && planDef.english ? 'en' : 'ms';
     c.dateText = dateText(c.date);
     c.dateDots = dateDots(c.date);
     c.timeText = { ms: `${timeMs(c.startTime)} – ${timeMs(c.endTime)}`, en: `${timeEn(c.startTime)} – ${timeEn(c.endTime)}` };
