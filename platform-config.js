@@ -84,6 +84,16 @@ window.PLATFORM = {
   ],
   // Older plan ids (before the Dec 2026 pilot pricing) still open correctly
   LEGACY_PLANS: { asas: 'majlis', premium: 'majlis', platinum: 'pro' },
+  // Product film on the landing page: a vertical .mp4 in assets/video/ (9:16), or a YouTube video id. Empty = hidden.
+  // DEMO_VIDEO_POSTER: still image shown before it plays. DEMO_VIDEO_SOUND: true once the film has music/voiceover.
+  // Per language: { ms: '…', en: '…' } (a plain string works too).
+  DEMO_VIDEO: { ms: 'assets/video/majlisora-demo-ms.mp4', en: 'assets/video/majlisora-demo-en.mp4' },
+  DEMO_VIDEO_POSTER: { ms: 'assets/video/majlisora-demo-poster-ms.jpg', en: 'assets/video/majlisora-demo-poster-en.jpg' },
+  DEMO_VIDEO_SOUND: false,
+  // Emotional photo band under the hero (a photo you own or licensed, e.g. 'assets/hero-wedding.jpg'). Empty = hidden.
+  HERO_IMAGE: '',
+  // Google Analytics 4 measurement id (e.g. 'G-XXXXXXXXXX'). Empty = no analytics.
+  GA4_ID: '',
   // Launch offer: the first `slots` couples get `pct` % off the plan price. The backend enforces it and reports places left.
   PROMO: { id: 'perintis', slots: 20, pct: 40, name: { ms: 'Pasangan Perintis', en: 'Founding Couples' } },
   // Planner Studio (B2B) — sold by WhatsApp during the pilot

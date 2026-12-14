@@ -1474,7 +1474,7 @@ function orderStatus_(b) {
   }
   const o = findOrder_(function (x) { return x.orderId === order.orderId; });
   const done = ['paid', 'live'].indexOf(o.status) >= 0;
-  return { ok: true, status: o.status, plan: o.plan, email: o.email, setupToken: done ? o.setupToken : '' };
+  return { ok: true, status: o.status, plan: o.plan, email: o.email, setupToken: done ? o.setupToken : '', amount: Number(o.amount) || 0, promo: o.promo || '' };
 }
 
 function tpTransactions_(billCode) {

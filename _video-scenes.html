@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Scene composer for the MAJLISORA product film. Screenshot at 540×960, device scale 2 → 1080×1920.
+     ?s=<scene>&lang=ms|en   (not part of the website; files starting with _ are not uploaded) -->
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Cormorant+Garamond:ital,wght@1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 540px; height: 960px; overflow: hidden; }
+  body { position: relative; font-family: Jost, sans-serif; color: #1d1a17;
+    background: radial-gradient(70% 45% at 20% 8%, rgba(230,216,184,.8), transparent 70%), radial-gradient(60% 40% at 85% 96%, rgba(201,169,106,.35), transparent 70%), linear-gradient(170deg, #FBF7F0 0%, #F3E9D7 55%, #EADBC0 100%); }
+  body.dark { color: #F7F3EC; background: radial-gradient(70% 45% at 20% 8%, rgba(201,169,106,.32), transparent 70%), radial-gradient(60% 40% at 85% 96%, rgba(201,169,106,.18), transparent 70%), linear-gradient(170deg, #1c1814 0%, #0b0a09 70%); }
+  .bokeh i { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,244,214,.75), rgba(255,244,214,0) 70%); filter: blur(2px); }
+  .dark .bokeh i { background: radial-gradient(circle, rgba(230,200,140,.32), rgba(230,200,140,0) 70%); }
+  /* caption: step label on top, line underneath */
+  .cap { position: absolute; left: 0; right: 0; top: 62px; text-align: center; padding: 0 30px; }
+  .cap small { display: inline-flex; align-items: center; gap: 10px; font: 500 11px Jost; letter-spacing: .38em; color: #9a7a3e; }
+  .cap small::before, .cap small::after { content: ''; width: 22px; height: 1px; background: currentColor; opacity: .6; }
+  .dark .cap small { color: #E6D8B8; }
+  .cap b { display: block; margin-top: 12px; font: italic 500 30px/1.15 'Cormorant Garamond', serif; color: #2e251b; }
+  .dark .cap b { color: #F7F3EC; }
+  .device { position: absolute; left: 50%; transform: translateX(-50%); }
+  .phone { top: 205px; width: 300px; height: 640px; border-radius: 48px; padding: 12px; background: linear-gradient(145deg, #2b2b2e, #0f0f10);
+    box-shadow: 0 50px 90px -30px rgba(40,26,8,.55), 0 0 0 2px #3a3a3e; }
+  .phone::before { content: ''; position: absolute; top: 22px; left: 50%; transform: translateX(-50%); width: 84px; height: 22px; border-radius: 999px; background: #000; z-index: 3; }
+  .tablet { top: 195px; width: 430px; height: 620px; border-radius: 34px; padding: 15px; background: linear-gradient(145deg, #2b2b2e, #0f0f10); box-shadow: 0 50px 90px -30px rgba(40,26,8,.55), 0 0 0 2px #3a3a3e; }
+  .tv { top: 330px; width: 500px; height: 290px; border-radius: 14px; padding: 10px; background: #0c0c0d; box-shadow: 0 50px 90px -30px rgba(40,26,8,.6), 0 0 0 2px #2a2a2c; }
+  .tv::after { content: ''; position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%); width: 120px; height: 46px; background: linear-gradient(#1a1a1b, #0c0c0d); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+  .screen { position: relative; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+  .phone .screen { border-radius: 38px; } .tablet .screen { border-radius: 20px; } .tv .screen { border-radius: 6px; }
+  .screen iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+  /* title cards */
+  .title { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 0 44px; }
+  .title small { display: block; font: 500 12px Jost; letter-spacing: .5em; color: #C9A96A; margin-bottom: 22px; }
+  .title h1 { margin: 0; font: 500 44px/1.12 'Bodoni Moda', serif; white-space: pre-line; }
+  .title h1 em { font-style: italic; color: #C9A96A; }
+  .title p { margin: 22px 0 0; font: italic 500 24px 'Cormorant Garamond', serif; opacity: .85; }
+  .title .num { font: 500 120px 'Bodoni Moda', serif; line-height: 1; background: linear-gradient(180deg, #FBF1DA, #D9BE86 50%, #B89252); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 8px; }
+  .title .rule { width: 60px; height: 1px; margin: 26px auto 0; background: linear-gradient(90deg, transparent, #C9A96A, transparent); }
+  .mark { width: 104px; height: 104px; margin: 0 auto 26px; border-radius: 30px; display: grid; place-items: center; background: linear-gradient(180deg, #1e1b17, #0d0c0b); box-shadow: 0 0 0 1px rgba(230,216,184,.35), 0 30px 60px -20px rgba(0,0,0,.8); }
+  .mark svg { width: 62px; }
+  .brand { margin: 0; font: 600 32px Jost; letter-spacing: .34em; color: #F7F3EC; }
+  .tag { margin: 20px 0 8px; font: italic 500 30px 'Cormorant Garamond', serif; background: linear-gradient(180deg, #FBF1DA, #D9BE86 50%, #B89252); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .url { margin-top: 40px; font: 500 15px Jost; letter-spacing: .4em; color: #C9A96A; }
+  .promo { display: inline-block; margin-top: 18px; padding: 9px 18px; border-radius: 999px; font: 600 12px Jost; letter-spacing: .14em; color: #17130c; background: linear-gradient(180deg, #F4E7C8, #C9A96A); }
+</style></head>
+<body>
+<div class="bokeh" id="bokeh"></div>
+<div id="stage"></div>
+<script>
+const qs = new URLSearchParams(location.search), id = qs.get('s') || 'open', lang = qs.get('lang') === 'en' ? 'en' : 'ms';
+const T = (o) => o[lang];
+const MARK = '<svg viewBox="0 0 120 120" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#F7F3EC"><path d="M22 98V58a19 19 0 0 1 38 0v40M60 58a19 19 0 0 1 38 0v40" stroke-width="6.5"/><path d="M32 98V60a9 9 0 0 1 18 0v38M70 98V60a9 9 0 0 1 18 0v38" stroke-width="2.2" opacity=".55"/></g><path d="M60 12l3.2 8.3 8.3 3.2-8.3 3.2L60 35l-3.2-8.3-8.3-3.2 8.3-3.2z" fill="#E6D8B8"/></svg>';
+const TH = '&theme=champagne-vellum';
+const S = {
+  open:   { dark: true, title: () => `<div><small>MAJLISORA</small><h1>${T({ ms: 'Satu majlis.\nRatusan tetamu.\nBeribu <em>detik indah</em>.', en: 'One wedding.\nHundreds of guests.\nThousands of <em>moments</em>.' })}</h1><p>${T({ ms: 'Biar semuanya tersusun indah.', en: 'Let it all fall beautifully into place.' })}</p></div>` },
+  ch1:    { title: () => `<div><div class="num">I</div><small>${T({ ms: 'SEBELUM MAJLIS', en: 'BEFORE THE DAY' })}</small><h1>${T({ ms: 'Rancang\ntanpa pening', en: 'Plan\neffortlessly' })}</h1><div class="rule"></div></div>` },
+  invite: { cap: ['01', { ms: 'JEMPUTAN', en: 'INVITATION' }, { ms: 'Jemputan digital, siap dalam 10 minit', en: 'A digital invitation, ready in 10 minutes' }], dev: 'phone', src: 'app/index.html?w=demo' + TH, w: 390, h: 844 },
+  rsvp:   { cap: ['02', { ms: 'RSVP', en: 'RSVP' }, { ms: 'RSVP ikut slot masa — dewan tak sesak', en: 'RSVP by time slot — no crowded hall' }], dev: 'phone', src: 'app/index.html?w=demo' + TH, w: 390, h: 844, open: true, scrollTo: '#rsvp' },
+  dash:   { cap: ['03', { ms: 'DASHBOARD', en: 'DASHBOARD' }, { ms: 'Setiap RSVP, dipantau secara langsung', en: 'Every RSVP, tracked live' }], dev: 'tablet', src: 'app/dashboard.html?w=demo' + TH, w: 820, h: 1180, prep: 'admin', tab: 'overview' },
+  pass:   { cap: ['04', { ms: 'PAS TETAMU', en: 'GUEST PASS' }, { ms: 'Pas & peringatan terus ke WhatsApp', en: 'Pass & reminders straight to WhatsApp' }], dev: 'phone', src: 'app/guest.html?w=demo&id=r105' + TH, w: 390, h: 844, scrollY: 420 },
+  seating:{ cap: ['05', { ms: 'PELAN MEJA', en: 'TABLE PLAN' }, { ms: 'Meja VIP & keluarga, siap lebih awal', en: 'VIP & family tables, ready in advance' }], dev: 'tablet', src: 'app/dashboard.html?w=demo' + TH, w: 820, h: 1180, prep: 'admin', tab: 'seating' },
+  ch2:    { dark: true, title: () => `<div><div class="num">II</div><small>${T({ ms: 'HARI MAJLIS', en: 'ON THE DAY' })}</small><h1>${T({ ms: 'Majlis berjalan\nlancar', en: 'A day that runs\nsmoothly' })}</h1><div class="rule"></div></div>` },
+  scan:   { cap: ['06', { ms: 'DAFTAR MASUK', en: 'CHECK-IN' }, { ms: 'Usher imbas pas tetamu…', en: 'The usher scans the guest pass…' }], dev: 'tablet', src: 'app/concierge.html?w=demo', w: 760, h: 1086, dark: true, startOnly: true },
+  seat:   { cap: ['06', { ms: 'DAFTAR MASUK', en: 'CHECK-IN' }, { ms: '…dan meja terus dipaparkan', en: '…and their table appears' }], dev: 'tablet', src: 'app/concierge.html?w=demo', w: 760, h: 1086, dark: true, scan: 'r111' },
+  usher:  { cap: ['07', { ms: 'APLIKASI USHER', en: 'USHER APP' }, { ms: 'Tetamu & cenderahati dikira — walau tanpa internet', en: 'Guests & door gifts counted — even offline' }], dev: 'phone', src: 'app/kaunter.html?w=demo' + TH, w: 390, h: 844, prep: 'day' },
+  live:   { cap: ['08', { ms: 'DASHBOARD LIVE', en: 'LIVE DASHBOARD' }, { ms: 'Pengurus majlis nampak semuanya', en: 'Your floor manager sees everything' }], dev: 'tablet', src: 'app/dashboard.html?w=demo' + TH, w: 820, h: 1180, prep: 'day', tab: 'live' },
+  album:  { cap: ['09', { ms: 'ALBUM TETAMU', en: 'GUEST ALBUM' }, { ms: 'Tetamu kongsi gambar dari meja', en: 'Guests share photos from their table' }], dev: 'phone', src: 'app/photos.html?w=demo&t=7' + TH, w: 390, h: 844 },
+  screen: { cap: ['10', { ms: 'SKRIN DEWAN', en: 'HALL SCREEN' }, { ms: 'Ucapan & kenangan di skrin dewan', en: 'Wishes & memories on the hall screen' }], dev: 'tv', src: 'app/slideshow.html?w=demo' + TH, w: 1280, h: 720, dark: true, prep: 'wishes' },
+  music:  { cap: ['11', { ms: 'MUZIK', en: 'MUSIC' }, { ms: 'Muzik majlis dikawal dari iPad', en: 'The music, controlled from an iPad' }], dev: 'tablet', src: 'app/remote.html?w=demo', w: 760, h: 1086, dark: true, prep: 'music' },
+  ch3:    { title: () => `<div><div class="num">III</div><small>${T({ ms: 'SELEPAS MAJLIS', en: 'AFTER THE DAY' })}</small><h1>${T({ ms: 'Simpan setiap\nkenangan', en: 'Keep every\nmemory' })}</h1><div class="rule"></div></div>` },
+  report: { cap: ['12', { ms: 'LAPORAN', en: 'REPORT' }, { ms: 'Siapa hadir, bila & di meja mana', en: 'Who came, when, and at which table' }], dev: 'tablet', src: 'app/dashboard.html?w=demo' + TH, w: 820, h: 1180, prep: 'day', tab: 'seating', scrollTo: '#seatGuests' },
+  close:  { dark: true, title: () => `<div><small>MAJLISORA</small><h1>${T({ ms: 'Satu sistem.\nSeluruh <em>majlis</em>.', en: 'One system.\nYour whole <em>wedding</em>.' })}</h1><p>${T({ ms: 'Tersusun indah, dari jemputan hingga kenangan.', en: 'Beautifully organised, from invitation to memories.' })}</p></div>` },
+  end:    { dark: true, title: () => `<div><div class="mark">${MARK}</div><p class="brand">MAJLISORA</p><div class="tag">${T({ ms: 'Majlis anda, tersusun indah.', en: 'Your majlis, beautifully in order.' })}</div>
+            <span class="promo">${T({ ms: 'PASANGAN PERINTIS · 40% DISKAUN', en: 'FOUNDING COUPLES · 40% OFF' })}</span><div class="url">MAJLISORA.COM</div></div>` }
+};
+const sc = S[id];
+if (sc.dark) document.body.classList.add('dark');
+const bk = document.getElementById('bokeh');
+[[60, 120, 70], [470, 90, 50], [430, 860, 90], [40, 820, 60], [500, 420, 34], [20, 470, 28]].forEach(([x, y, r]) => { const i = document.createElement('i'); Object.assign(i.style, { left: x - r + 'px', top: y - r + 'px', width: r * 2 + 'px', height: r * 2 + 'px' }); bk.appendChild(i); });
+const stage = document.getElementById('stage');
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const frame = (src, hidden) => new Promise((res) => { const f = document.createElement('iframe'); f.src = src; if (hidden) f.style.cssText = 'position:absolute;left:-3000px;width:900px;height:900px'; f.onload = () => res(f); document.body.appendChild(f); });
+
+// Fill the demo wedding with a realistic wedding-day state (all local demo data, nothing leaves this PC)
+async function prep(kind) {
+  if (!kind) return;
+  localStorage.setItem('wedding_admin_key@demo', 'demo');
+  localStorage.setItem('wedding_lang', lang);
+  if (kind === 'wishes') {
+    const f = await frame('app/dashboard.html?w=demo', true); await wait(1500);
+    const A = f.contentWindow.API, slot = (f.contentWindow.WEDDING.slots[0] || {}).id;
+    const wishes = lang === 'en'
+      ? [['Aunty Rohani', 'May your love grow stronger with every passing year. So proud of you both!'], ['Hakim & Nurul', 'Barakallah! Thank you for letting us share this beautiful day.']]
+      : [['Mak Long Rohani', 'Semoga berkekalan hingga ke Jannah. Bangga dengan kamu berdua!'], ['Hakim & Nurul', 'Barakallahu lakuma. Terima kasih kerana berkongsi hari bahagia ini.']];
+    for (const [i, [name, message]] of wishes.entries()) await A.rsvp({ name, phone: '01999' + (10000 + i), attending: 'yes', pax: 2, side: 'bride', relation: 'family', slot, message });
+    return;
+  }
+  if (kind === 'admin' || kind === 'day' || kind === 'music') {
+    const f = await frame('app/dashboard.html?w=demo', true); await wait(1500);
+    const A = f.contentWindow.API;
+    if (kind === 'day') {
+      for (const g of ['r100', 'r101', 'r102', 'r103', 'r104', 'r105', 'r107', 'r108', 'r110', 'r111', 'r112', 'r113']) await A.admin('demo', 'seatCheckin', { id: g });
+      await A.admin('demo', 'giftLog', { events: Array.from({ length: 9 }, (_, i) => ({ id: 'g' + i, ts: new Date(Date.now() - (9 - i) * 240000).toISOString(), count: [4, 2, 6, 3, 5, 2, 4, 3, 5][i] })) });
+      const pc = await A.admin('demo', 'pairCode'); const pr = await A.call('usherPair', { code: pc.code, name: lang === 'en' ? 'Main Door' : 'Pintu Utama', deviceId: 'video' });
+      localStorage.setItem('wedding_usher_token@demo', pr.token); localStorage.setItem('wedding_usher_name@demo', lang === 'en' ? 'Main Door' : 'Pintu Utama');
+    }
+    if (kind === 'music') {
+      localStorage.setItem('wedding_music_code@demo', '615243'); localStorage.setItem('wedding_music_remote_code@demo', '615243');
+      const c = await frame('app/audio.html?w=demo', true); await wait(1500);
+      const W = c.contentWindow, M = W.HTMLMediaElement.prototype;
+      M.play = function () { this._on = true; return Promise.resolve(); }; M.pause = function () { this._on = false; };
+      Object.defineProperty(M, 'paused', { get() { return !this._on; } }); Object.defineProperty(M, 'duration', { get() { return 214; } });
+      Object.defineProperty(M, 'currentTime', { get() { return 63; }, set() {} });
+      const names = ['Instrumental Ketibaan Pengantin', 'Piano Persandingan', 'Gamelan Lembut', 'Seruling Senja', 'Biola Kasih', 'Rebana Meriah', 'Akustik Petang'];
+      W.__console.setTracks(names.map((n) => new File(['x'], n + '.mp3', { type: 'audio/mpeg' })));
+      await wait(300);
+      const S2 = W.__console.S, idOf = (n) => S2.tracks.find((t) => t.title === n).id;
+      Object.assign(S2.moments, { groom: idOf('Instrumental Ketibaan Pengantin'), sanding: idOf('Piano Persandingan'), cake: idOf('Biola Kasih'), arrive: idOf('Gamelan Lembut') });
+      W.__console.onCommand({ t: 'cmd', c: 'playTrack', id: idOf('Instrumental Ketibaan Pengantin') });
+      await wait(500);
+    }
+  }
+}
+
+(async () => {
+  if (sc.title) { stage.innerHTML = `<div class="title">${sc.title()}</div>`; window.__ready = true; return; }
+  await prep(sc.prep);
+  stage.innerHTML = `<div class="cap"><small>${sc.cap[0]} · ${T(sc.cap[1])}</small><b>${T(sc.cap[2])}</b></div>
+    <div class="device ${sc.dev}"><div class="screen" id="box"></div></div>`;
+  const box = document.getElementById('box');
+  const sep = sc.src.includes('?') ? '&' : '?';
+  const f = document.createElement('iframe'); f.src = sc.src + sep + 'lang=' + lang; f.style.width = sc.w + 'px'; f.style.height = sc.h + 'px';
+  box.appendChild(f);
+  const s = box.clientWidth / sc.w; f.style.transform = `scale(${s})`; f.style.height = (box.clientHeight / s) + 'px';
+  f.onload = () => setTimeout(async () => {
+    const d = f.contentDocument, w = f.contentWindow;
+    const st = d.createElement('style');
+    st.textContent = 'html{scroll-behavior:auto!important}.reveal,.rv{opacity:1!important;transform:none!important;transition:none!important}.demo-banner,.k-demo,#demoTag,#demoHint,.ora-fab{display:none!important}';
+    d.head.appendChild(st);
+    if (sc.open) { const c = d.getElementById('cover'); if (c) c.style.display = 'none'; d.body.classList.remove('locked'); await wait(600); }
+    if (sc.tab) { const b = d.querySelector(`[data-tab="${sc.tab}"]`); if (b) b.click(); await wait(1500); }
+    if (sc.scrollTo) { const el = d.querySelector(sc.scrollTo); if (el) el.scrollIntoView(); }
+    if (sc.scrollY) w.scrollTo(0, sc.scrollY);
+    if (sc.prep === 'wishes') {
+      // show the first guest wish (the slideshow rotates every 8 s; this freezes the wish slide for the frame)
+      const pub = await w.API.publicData('');
+      const wi = (pub.wishes || [])[0];
+      const stg = d.getElementById('stage');
+      if (wi && stg) stg.innerHTML = `<div class="slide show"><div class="wish"><p>“${wi.message}”</p><b>— ${wi.name}</b></div></div>`;
+      await wait(400);
+    }
+    if (sc.startOnly || sc.scan) { const sb = d.getElementById('start'); if (sb) sb.hidden = true; }
+    if (sc.scan) {
+      const text = location.origin + '/app/guest.html?w=demo&id=' + sc.scan;
+      for (const ch of text) d.body.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true }));
+      d.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await wait(1800);
+      const tz = d.getElementById('toasts'); if (tz) tz.style.display = 'none';
+      const seat = d.querySelector('.seat'); if (seat) { seat.style.gridTemplateColumns = '1fr'; seat.style.gap = '14px'; seat.style.padding = '30px 26px 22px'; }
+      const map = d.querySelector('.map'); if (map) map.style.display = 'none';
+    }
+    window.__ready = true;
+  }, 2500);
+})();
+</script>
+</body></html>

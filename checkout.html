@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=20270107">
+  <link rel="stylesheet" href="site.css?v=20270110">
   <style>
     .co { display: grid; grid-template-columns: 1.35fr .9fr; gap: 26px; align-items: start; }
     .co h1 { font-size: 2.1rem; margin: 6px 0 4px; }
@@ -94,9 +94,10 @@
     </form>
   </div>
 
-  <script src="platform-config.js?v=20270107"></script>
-  <script src="app/themes.js?v=20270107"></script>
-  <script src="site.js?v=20270107"></script>
+  <script src="platform-config.js?v=20270110"></script>
+  <script src="analytics.js?v=20270110"></script>
+  <script src="app/themes.js?v=20270110"></script>
+  <script src="site.js?v=20270110"></script>
   <script>
     (function () {
       const { P, $, esc, ico, rm, params, DEMO, L } = Site;
@@ -145,7 +146,10 @@
         $('#payBtn').textContent = L({ ms: `Bayar ${rm(total)} — Teruskan`, en: `Pay ${rm(total)} — Continue` });
       }
       if (params.get('domain') === '1') F.domainAddon.checked = true;
-      form.addEventListener('change', (e) => { if (e.target.name === 'plan' || e.target.name === 'domainAddon') summary(); });
+      form.addEventListener('change', (e) => {
+        if (e.target.name === 'plan' || e.target.name === 'domainAddon') summary();
+        if (e.target.name === 'plan' && window.track) track('select_package', { plan: e.target.value, from: 'checkout' });
+      });
       document.addEventListener('langchange', () => { renderPlans(); renderThemes(); summary(); });
       renderPlans(); renderThemes(); summary();
       document.addEventListener('promochange', () => { renderPlans(); summary(); });
@@ -160,6 +164,8 @@
         if (phone.length < 10) return show({ ms: 'Sila isi nombor telefon yang sah.', en: 'Please enter a valid phone number.' });
         if (!F.terms.checked) return show({ ms: 'Sila tandakan persetujuan terma.', en: 'Please accept the terms.' });
         show('');
+        const cp = Site.planOf(F.plan.value);
+        if (window.track) track('begin_checkout', { plan: cp.id, value: Site.promoPrice(cp.price), currency: 'MYR', promo: Site.promo ? Site.promo.id : '' });
         const btn = $('#payBtn'); btn.disabled = true; btn.textContent = L({ ms: 'Menyediakan pembayaran…', en: 'Preparing payment…' });
         try {
           const res = await Site.call('createOrder', {
@@ -177,6 +183,6 @@
       });
     })();
   </script>
-  <script src="assistant.js?v=20270107" data-kb="assistant-kb.js?v=20270107" defer></script>
+  <script src="assistant.js?v=20270110" data-kb="assistant-kb.js?v=20270110" defer></script>
 </body>
 </html>

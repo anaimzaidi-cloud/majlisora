@@ -175,7 +175,7 @@ window.ORA_KB = [
 
   { id: 'storage', q: { ms: 'Berapa lama gambar & data disimpan?', en: 'How long are photos & data kept?' },
     k: 'simpan keep berapa_lama how_long disimpan stored storage tempoh period aktif active muat_turun download selepas_majlis after 90',
-    a: { ms: 'Pakej aktif sehingga <b>90 hari selepas tarikh majlis</b>. Dalam tempoh itu, eksport senarai tetamu (CSV) dan simpan gambar & video pilihan anda dari tab Photos di dashboard.', en: 'Your plan stays active until <b>90 days after the wedding date</b>. Within that time, export the guest list (CSV) and save the photos & videos you want from the Photos tab in your dashboard.' },
+    a: { ms: 'Pakej aktif sehingga <b>90 hari selepas tarikh majlis</b>, kemudian data dipadam dalam 30 hari. Sebelum itu, eksport senarai tetamu (CSV) dan simpan gambar & video pilihan anda dari tab Photos di dashboard. Anda juga boleh minta pemadaman lebih awal.', en: 'Your plan stays active until <b>90 days after the wedding date</b>; data is then deleted within 30 days. Before that, export the guest list (CSV) and save the photos & videos you want from the Photos tab in your dashboard. You can also ask for earlier deletion.' },
     rel: ['privacy', 'album'] },
 
   { id: 'privacy', q: { ms: 'Adakah data tetamu selamat?', en: 'Is guest data safe?' },

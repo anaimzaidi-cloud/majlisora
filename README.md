@@ -173,6 +173,11 @@ checklist 7 days before · congratulations the day after.
 - Enforced by the backend (`PROMO_` in Code.gs, keep `PROMO` in platform-config.js in sync). `?action=plans` returns `promo.left`; the site shows places left.
   Orders store `promo` and `listPrice`. Switch off any time: script property `PROMO_OFF = 1`.
 
+## Website measurement (GA4)
+- Set `GA4_ID` in platform-config.js (e.g. G-XXXXXXXXXX). `analytics.js` then sends: view_pricing, view_demo, select_package, begin_checkout,
+  purchase (value in MYR, once per order), whatsapp_enquiry, ora_open. No names, phones, emails or guest data are sent.
+- Product video: set `DEMO_VIDEO` (YouTube id) and it appears in the "Cuba sendiri" section.
+
 ## Help assistant — Ora
 - `assistant.js` (chat widget + matching) and `assistant-kb.js` (answers). On index, checkout, thankyou, setup, terms and the couple's dashboard.
 - Curated answers only (no AI guessing): BM & English, casual spellings, small typos; buttons to the right section, the plan quiz, checkout or WhatsApp.

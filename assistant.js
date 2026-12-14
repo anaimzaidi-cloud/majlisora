@@ -220,6 +220,7 @@
     save();
   }
   function go(to) {
+    if (to === 'wa' && window.track) window.track('whatsapp_enquiry', { source: 'ora' });
     if (to === 'wa') return window.open(`https://wa.me/${P.SUPPORT_WHATSAPP || ''}?text=${encodeURIComponent(t('waText', lastQ || ''))}`, '_blank', 'noopener');
     if (to.startsWith('ask:')) { const e = KB.find((x) => x.id === to.slice(4)); if (e) { add(esc(e.q[lang]), 'me'); answer(e); } return; }
     if (to === 'quiz') {
@@ -240,6 +241,7 @@
     const saved = (() => { try { return JSON.parse(sessionStorage.getItem(STORE) || 'null'); } catch (e) { return null; } })();
     if (saved && saved.html) { body().innerHTML = saved.html; lang = saved.lang || lang; chrome(); } else greet();
     panel.hidden = false; fab.hidden = true; scroll();
+    if (window.track) window.track('ora_open', {}, true);
     setTimeout(() => panel.querySelector('input').focus(), 50);
   }
   function close() { panel.hidden = true; fab.hidden = false; }
