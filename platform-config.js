@@ -95,7 +95,7 @@ window.PLATFORM = {
   // Google Analytics 4 measurement id (e.g. 'G-XXXXXXXXXX'). Empty = no analytics.
   GA4_ID: '',
   // Meta Pixel id (Facebook / Instagram ads → Events Manager), e.g. '1234567890123456'. Empty = off.
-  META_PIXEL_ID: '',
+  META_PIXEL_ID: '1636114801034359',
   // TikTok Pixel id (TikTok Ads Manager → Assets → Events), e.g. 'C1ABCD2EFGH3IJ4KLMNO'. Empty = off.
   TIKTOK_PIXEL_ID: '',
   // Launch offer: the first `slots` couples get `pct` % off the plan price. The backend enforces it and reports places left.
