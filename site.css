@@ -553,3 +553,52 @@ input, select, textarea { font-size: 16px; } /* < 16px makes iPhones zoom in whe
 .nav-signin:hover { color: var(--jade); }
 @media (max-width: 860px) { .nav-signin { margin-left: auto; } .nav [data-langtoggle] { margin-left: 0 !important; } }
 @media (max-width: 600px) { .nav-signin > span { display: none; } .nav-signin { width: 36px; height: 36px; justify-content: center; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); background: #fff; } .nav .lang-select { max-width: 128px; } }
+
+/* ---------- plan badges ---------- */
+.pl { display: inline-block; padding: 3px 9px; border-radius: 999px; font: 600 .66rem var(--sans); letter-spacing: .06em; white-space: nowrap; }
+.pl-all { background: #eef4ef; color: #2e6b47; }
+.pl-majlis { background: #eef1f6; color: #34506e; }
+.pl-pro { background: #fbf1dc; color: #7a5410; border: 1px solid rgba(184,155,94,.45); }
+.pl-prestige { background: linear-gradient(180deg, #2a2520, #0b0a09); color: #E6D8B8; }
+.demo-card .pl { grid-column: 2; justify-self: start; margin-bottom: 4px; }
+.jr figcaption .pl { margin-bottom: 6px; }
+/* ---------- what's in each plan: chart ---------- */
+.pchart-wrap { overflow-x: auto; border-radius: 24px; background: #fff; border: 1px solid var(--line); box-shadow: 0 30px 60px -44px rgba(40,26,8,.55); }
+.pchart { width: 100%; border-collapse: collapse; min-width: 560px; }
+.pchart th, .pchart td { padding: 11px 10px; border-bottom: 1px solid rgba(234,223,202,.7); text-align: center; vertical-align: middle; }
+.pchart tbody th { text-align: left; font-weight: 500; font-size: .93rem; }
+.pchart .rl { display: flex; align-items: center; gap: 10px; }
+.pchart .rl > i { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #f6f1e7; color: var(--jade-2); }
+.pchart .rl > i svg { width: 16px; height: 16px; }
+.pchart thead th { padding: 18px 8px 14px; vertical-align: bottom; }
+.pchart thead th b { display: block; font: 600 1.05rem var(--display); }
+.pchart thead th span[data-price] { display: block; font-size: .85rem; margin: 2px 0 8px; color: var(--muted); }
+.pchart thead th span[data-price] s { opacity: .55; margin-right: 4px; }
+.pchart thead th a { display: inline-block; padding: 5px 12px; border-radius: 999px; font: 600 .74rem var(--sans); text-decoration: none; border: 1px solid var(--line); color: var(--jade-2); }
+.pchart .pc-prestige { background: linear-gradient(180deg, rgba(20,16,10,.035), rgba(20,16,10,.06)); }
+.pchart thead .pc-prestige { background: linear-gradient(180deg, #1f1b18, #0b0a09); color: #F7F3EC; border-radius: 0 24px 0 0; }
+.pchart thead .pc-prestige span[data-price] { color: #E6D8B8; }
+.pchart thead .pc-prestige a { background: linear-gradient(180deg, #F4E7C8, #C9A96A); color: #17130c; border: 0; }
+.pchart tr.grp th { padding: 16px 12px 8px; text-align: left; font: 600 .7rem var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); background: #fcfaf5; display: table-cell; }
+.pchart .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #F4E7C8, #B8955A 75%); box-shadow: 0 2px 6px -2px rgba(120,86,30,.6); vertical-align: middle; }
+.pchart .no { font-style: normal; color: #cbbfa8; }
+.pchart .add { font-weight: 600; font-size: .74rem; color: var(--gold-2); white-space: nowrap; }
+.pchart .try { margin-left: 6px; font-size: .74rem; color: var(--gold-2); text-decoration: none; white-space: nowrap; }
+.pchart-note { margin: 14px 0 0; text-align: center; font-size: .88rem; color: var(--muted); }
+.pchart-note .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #F4E7C8, #B8955A 75%); vertical-align: -1px; }
+.to-chart { text-align: center; margin: 18px 0 6px; font-size: .9rem; }
+@media (max-width: 600px) {
+  .pchart { min-width: 0; }
+  .pchart th, .pchart td { padding: 9px 4px; }
+  .pchart tbody th { font-size: .8rem; padding-left: 10px; }
+  .pchart .rl { gap: 7px; }
+  .pchart .rl > i { width: 24px; height: 24px; border-radius: 7px; }
+  .pchart thead th { padding: 12px 2px 10px; }
+  .pchart thead th b { font-size: .78rem; font-family: var(--sans); }
+  .pchart thead th span[data-price] { font-size: .66rem; }
+  .pchart thead th span[data-price] s { display: block; margin: 0; }
+  .pchart thead th a { padding: 4px 8px; font-size: .64rem; }
+  .pchart .dot { width: 12px; height: 12px; }
+  .pchart .try { display: none; }
+  .pchart .add { font-size: .62rem; }
+}

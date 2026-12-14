@@ -26,7 +26,7 @@ live instantly → guests RSVP at e.g. `…/majlisora/aiman-sofea`.
 |---|---|---|---|
 | **Kenangan** | RM129 | Guest album (photos & videos, table QR), hall-screen slideshow, approval, QR cards. Main link opens the **album**. | `<site>/aiman-sofea` |
 | **Majlis** | RM249 | + invitation (30 themes), RSVP time slots, WhatsApp pass & reminders, hub (menu, plan, programme, story) | + `aiman-sofea.majlisora.com` (once `SUBDOMAIN_ROOT` is set) · own domain = RM79 add-on |
-| **Majlis Pro** | RM449 | + Usher App, live dashboard & recommended actions, setup help | + own domain included (1 year) |
+| **Majlis Pro** | RM449 | + Usher App, live dashboard & recommended actions, music from iPad | + own domain included (1 year) |
 | **Majlis Prestige** | RM899 | + **Prestige Check-in**: iPad scans the guest's QR pass → arrived + table decided instantly (VIP/family pins, zones, parties kept together), VIP arrival alerts, table on the guest's pass, Seating tab for the planner | same as Pro |
 | Planner Studio | RM199 / month | Sold by WhatsApp during the pilot (5 active events) | |
 

@@ -61,7 +61,7 @@ window.PLATFORM = {
         { ms: 'Kiraan tetamu & cenderahati secara langsung', en: 'Live guest & door-gift count' },
         { ms: 'Dashboard Live + cadangan tindakan', en: 'Live dashboard + recommended actions' },
         { ms: 'Kawalan muzik majlis dari iPad (tanpa wayar)', en: 'Wedding music controlled from an iPad (wireless)' },
-        { ms: 'Bantuan setup oleh pasukan MAJLISORA', en: 'Setup help from the MAJLISORA team' }
+        { ms: 'Sambung telefon usher dengan kod 6 digit — siap dalam seminit', en: 'Connect ushers’ phones with a 6-digit code — ready in a minute' }
       ]
     },
     {
@@ -78,7 +78,7 @@ window.PLATFORM = {
         { ms: 'VIP & family tables, VIP arrival alerts', en: 'VIP & family tables, VIP arrival alerts' },
         { ms: 'Guest pass with QR & table number', en: 'Guest pass with QR & table number' },
         { ms: 'Wedding music controlled from any tablet', en: 'Wedding music controlled from any tablet' },
-        { ms: 'Private setup & usher briefing with the MAJLISORA team', en: 'Private setup & usher briefing with the MAJLISORA team' }
+        { ms: 'Arrival report: who came, when & at which table', en: 'Arrival report: who came, when & at which table' }
       ]
     }
   ],
