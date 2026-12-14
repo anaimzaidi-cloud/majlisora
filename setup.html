@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=20270112">
+  <link rel="stylesheet" href="site.css?v=20270114">
   <style>
     .wz { display: grid; grid-template-columns: 1.2fr .8fr; gap: 28px; align-items: start; }
     .progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 22px; }
@@ -46,6 +46,17 @@
     .lk b { display: block; font-size: .92rem; }
     .lk small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .lk button, .lk a.btn { padding: 8px 14px; font-size: .8rem; }
+    .lock-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: #fff8ea; border: 1px solid rgba(184,155,94,.4); font-size: .86rem; }
+    input.locked { background: #f4efe6 !important; color: #6b645c; cursor: not-allowed; }
+    .signin-note { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; background: #fff8ea; border: 1px solid rgba(184,155,94,.4); font-size: .9rem; text-align: center; }
+    /* long links must never widen the card: let rows shrink, and on phones put Copy / Open on their own line */
+    .done-links { grid-template-columns: minmax(0, 1fr); }
+    #done, #done .card, .done-links > * { min-width: 0; max-width: 100%; }
+    @media (max-width: 600px) {
+      .lk { flex-wrap: wrap; row-gap: 10px; }
+      .lk > div { flex: 1 1 calc(100% - 50px); }
+      .lk button, .lk a.btn { flex: 1 1 0; justify-content: center; padding: 10px 12px; font-size: .88rem; }
+    }
     .slug-in { display: flex; align-items: stretch; margin: 0 !important; font-size: 1rem !important; font-weight: 400 !important; color: inherit !important; }
     .slug-in b { display: grid; place-items: center; padding: 0 12px; border: 1.5px solid var(--line); border-right: 0; border-radius: 12px 0 0 12px; background: var(--cream); color: var(--muted); font-weight: 500; white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
     .slug-in input { border-radius: 0 12px 12px 0 !important; font-weight: 600; }
@@ -86,6 +97,7 @@
         <div data-step="0">
           <h1><span lang="ms">Siapa pengantin?</span><span lang="en">Who’s getting married?</span></h1>
           <p class="muted"><span lang="ms">Nama ringkas dipaparkan besar pada kad jemputan.</span><span lang="en">The short name is shown large on the invitation.</span></p>
+          <p class="lock-note" id="nameLock" hidden>🔒 <span lang="ms">Nama pengantin dikunci selepas tetamu mula RSVP (atau selepas 14 hari) — satu pakej untuk satu majlis. Perlu betulkan ejaan? WhatsApp kami.</span><span lang="en">The couple’s names are locked once guests start replying (or after 14 days) — one plan covers one wedding. Need a spelling fix? WhatsApp us.</span></p>
           <h3><span lang="ms">Pengantin lelaki</span><span lang="en">Groom</span></h3>
           <div class="row2"><label class="field"><span><span lang="ms">Nama penuh</span><span lang="en">Full name</span></span><input name="groomFull" maxlength="100" placeholder="Muhammad Aiman Bin Rashid"></label>
             <label class="field"><span><span lang="ms">Nama ringkas</span><span lang="en">Short name</span></span><input name="groomShort" maxlength="30" placeholder="Aiman"></label></div>
@@ -178,12 +190,12 @@
     <div class="card" id="done" hidden style="max-width:720px;margin:0 auto"></div>
   </div>
 
-  <script src="platform-config.js?v=20270112"></script>
-  <script src="analytics.js?v=20270112"></script>
-  <script src="app/themes.js?v=20270112"></script>
-  <script src="app/boot.js?v=20270112"></script>
-  <script src="translate.js?v=20270112"></script>
-  <script src="site.js?v=20270112"></script>
+  <script src="platform-config.js?v=20270114"></script>
+  <script src="analytics.js?v=20270114"></script>
+  <script src="app/themes.js?v=20270114"></script>
+  <script src="app/boot.js?v=20270114"></script>
+  <script src="translate.js?v=20270114"></script>
+  <script src="site.js?v=20270114"></script>
   <script>
     (function () {
       const { P, $, $$, esc, ico, params, L } = Site;
@@ -301,8 +313,11 @@
           const res = await Site.call('saveSetup', { token, data: data(), appBase: new URL('app/', location.href).href, lang: Site.lang,
             slug: fixedSlug ? '' : Site.slugify(F.slug.value), domain: rights.custom ? F.domain.value.trim() : '', domainMode: F.domainMode.value });
           if (!res.ok) {
-            const msg = { INVALID: { ms: 'Sila semak semula maklumat anda.', en: 'Please check your details.' }, SLUG_TAKEN: { ms: 'Nama pautan sudah digunakan — pilih yang lain.', en: 'That link name is taken — choose another.' }, INVALID_DOMAIN: { ms: 'Domain tidak sah.', en: 'Invalid domain.' } }[res.error];
-            btn.disabled = false; go(res.error === 'SLUG_TAKEN' || res.error === 'INVALID_DOMAIN' ? 4 : step); err(msg || { ms: 'Maaf, ralat berlaku. Cuba lagi.', en: 'Sorry, something went wrong. Please try again.' }); return;
+            const msg = { INVALID: { ms: 'Sila semak semula maklumat anda.', en: 'Please check your details.' }, SLUG_TAKEN: { ms: 'Nama pautan sudah digunakan — pilih yang lain.', en: 'That link name is taken — choose another.' }, INVALID_DOMAIN: { ms: 'Domain tidak sah.', en: 'Invalid domain.' },
+              NAMES_LOCKED: { ms: 'Nama pengantin sudah dikunci. WhatsApp kami jika perlu pembetulan ejaan.', en: 'The couple’s names are locked. WhatsApp us if you need a spelling fix.' },
+              DATE_LIMIT: { ms: `Tarikh baharu mesti antara ${res.minDate || ''} dan ${res.maxDate || ''} (penangguhan sehingga 12 bulan).`, en: `The new date must be between ${res.minDate || ''} and ${res.maxDate || ''} (postponements up to 12 months).` },
+              WEDDING_PASSED: { ms: 'Tarikh majlis sudah berlalu — maklumat tidak boleh diubah lagi.', en: 'The wedding date has passed — details can no longer be changed.' } }[res.error];
+            btn.disabled = false; go(res.error === 'SLUG_TAKEN' || res.error === 'INVALID_DOMAIN' ? 4 : res.error === 'NAMES_LOCKED' ? 0 : res.error === 'DATE_LIMIT' ? 1 : step); err(msg || { ms: 'Maaf, ralat berlaku. Cuba lagi.', en: 'Sorry, something went wrong. Please try again.' }); return;
           }
           showDone(res);
         } catch (e) { err({ ms: 'Tiada sambungan internet. Cuba lagi.', en: 'No internet connection. Please try again.' }); btn.disabled = false; go(step); }
@@ -383,7 +398,8 @@
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
             <a class="btn btn-primary" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">${ico('chat')}${L({ ms: 'Kongsi Jemputan di WhatsApp', en: 'Share Invitation on WhatsApp' })}</a>
             <button class="btn btn-ghost" id="editAgain">${L({ ms: 'Edit maklumat', en: 'Edit details' })}</button>
-          </div>`;
+          </div>
+          <p class="signin-note">${L({ ms: '💡 Tak perlu cari emel lagi — log masuk bila-bila masa di <a href="account.html"><b>majlisora.com/account</b></a> dengan emel pembelian anda.', en: '💡 No need to dig through emails — sign in anytime at <a href="account.html"><b>majlisora.com/account</b></a> with your purchase email.' })}</p>`;
         $('#done').hidden = false;
         $('#editAgain').onclick = () => { lastDone = null; $('#done').hidden = true; $('#wizard').hidden = false; go(0); };
         $$('[data-copy]').forEach((b) => b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✓'; });
@@ -401,6 +417,16 @@
         $('#planTag').innerHTML = `${ico('shield')}${esc(Site.planOf(plan).name)} · ${esc(res.order.email)}`;
         renderStatic(); // build the slot-length options before pre-filling
         if (res.config) fill(res.config);
+        // One plan = one wedding: names lock after the first RSVP / 14 days, the date can move up to 12 months, nothing changes after the wedding
+        const lk = res.locks;
+        if (lk) {
+          if (lk.names) { ['groomFull', 'groomShort', 'brideFull', 'brideShort'].forEach((n) => { F[n].readOnly = true; F[n].classList.add('locked'); }); $('#nameLock').hidden = false; }
+          if (lk.minDate) F.date.min = lk.minDate;
+          if (lk.maxDate) F.date.max = lk.maxDate;
+          if (lk.passed) { $('#wizard').innerHTML = `<div class="card center" style="padding:40px 24px"><h1>${L({ ms: 'Majlis ini sudah berlangsung', en: 'This wedding has taken place' })}</h1>
+            <p class="muted">${L({ ms: 'Maklumat majlis tidak boleh diubah selepas tarikh majlis. Dashboard, senarai tetamu & gambar anda masih boleh dibuka.', en: 'Wedding details can’t be changed after the wedding date. Your dashboard, guest list & photos are still available.' })}</p>
+            <a class="btn btn-primary" href="account.html">${L({ ms: 'Ke Majlis Saya', en: 'Go to My Weddings' })}</a></div>`; $('#wizard').hidden = false; return; }
+        }
         else {
           const [a, b] = String(res.order.coupleNames || '').split('&').map((s) => s.trim());
           if (a) F.groomShort.value = a; if (b) F.brideShort.value = b;
@@ -413,6 +439,6 @@
       })();
     })();
   </script>
-  <script src="assistant.js?v=20270112" data-kb="assistant-kb.js?v=20270112" defer></script>
+  <script src="assistant.js?v=20270114" data-kb="assistant-kb.js?v=20270114" defer></script>
 </body>
 </html>

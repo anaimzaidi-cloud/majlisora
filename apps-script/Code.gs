@@ -52,8 +52,9 @@ function sendScheduledReminders_() {
 
 // ---------------- HTTP (wedding) ----------------
 function weddingGet_(p) {
-  if (!p.action || p.action === 'public') return publicData_(p.g);
   if (p.action === 'tenantConfig') return { ok: true, config: publicTenantConfig_() };
+  if (tenantExpired_()) return { ok: false, error: 'EXPIRED' };
+  if (!p.action || p.action === 'public') return publicData_(p.g);
   if (p.action === 'photos') return TENANT_.flags.album ? publicPhotos_() : { ok: true, photos: [] };
   if (p.action === 'content') return getContent_();
   return { ok: false, error: 'UNKNOWN_ACTION' };
@@ -74,6 +75,8 @@ const FEATURE_FOR_ACTION_ = {
 function weddingAction_(b) {
     const need = FEATURE_FOR_ACTION_[b.action];
     if (need && !TENANT_.flags[need]) return { ok: false, error: 'NOT_IN_PLAN' };
+    // After the active period only the couple (admin key) can still get in — to download their guest list & photos
+    if (tenantExpired_() && !(b.key && b.key === TPROPS_().getProperty('ADMIN_KEY'))) return { ok: false, error: 'EXPIRED' };
     switch (b.action) {
       case 'rsvp': return rsvp_(b.data || {});
       case 'lookup': return lookup_(b);
@@ -1145,7 +1148,7 @@ const DOMAIN_ADDON_PRICE = 79; // own domain for Majlis (Majlis Pro: included)
 // Keep in sync with PROMO in platform-config.js. Switch off any time with script property PROMO_OFF = 1.
 const PROMO_ = { id: 'perintis', slots: 20, pct: 40 };
 // Link names that would clash with site pages / folders
-const RESERVED_SLUGS_ = ['app', 'assets', 'api', 'admin', 'www', 'setup', 'checkout', 'owner', 'terms', 'thankyou', 'pay-demo', 'index', 'majlisora', 'mail', 'edge', 'demo', 'help', 'support'];
+const RESERVED_SLUGS_ = ['app', 'assets', 'api', 'admin', 'www', 'setup', 'checkout', 'owner', 'terms', 'thankyou', 'pay-demo', 'index', 'majlisora', 'mail', 'edge', 'demo', 'help', 'support', 'account', 'signin', 'login'];
 // Keep in sync with app/themes.js (30 themes: simple · premium · timeless)
 const THEME_IDS_ = ['gading-minimal', 'monokrom', 'linen-putih', 'oat-karamel', 'taman-sage', 'biru-kabus', 'blush-rose', 'lilac-lembut', 'kenanga-mentega', 'pasir-pantai',
   'peranakan-kaca', 'malam-purnama', 'beludu-hitam', 'marmar-emas', 'champagne-vellum', 'zamrud-islamik', 'lampu-kristal', 'delima-mahkota', 'biru-diraja', 'lavender-senja',
@@ -1240,6 +1243,9 @@ function platformPost_(b) {
     case 'saveSetup': return saveSetup_(b);
     case 'checkSlug': return checkSlug_(b.slug, b.token);
     case 'askLog': return askLog_(b);
+    case 'signInStart': return signInStart_(b);
+    case 'signInVerify': return signInVerify_(b);
+    case 'myWeddings': return myWeddings_(b);
   }
   if (!b.ownerKey || b.ownerKey !== PropertiesService.getScriptProperties().getProperty('OWNER_KEY')) return { ok: false, error: 'UNAUTHORIZED' };
   switch (b.action) {
@@ -1297,7 +1303,40 @@ function bindTenant_(slug) {
 function publicTenantConfig_() {
   const c = JSON.parse(JSON.stringify(TENANT_.config));
   c.plan = TENANT_.plan;
+  if (tenantExpired_()) c.expired = true;
+  delete c.firstDate;
   return c;
+}
+
+// ---------------- One plan = one wedding ----------------
+const ACTIVE_DAYS_AFTER_ = 90;     // guest pages close this many days after the wedding (Terms §1)
+const NAME_LOCK_DAYS_ = 14;        // couple names can be corrected freely for 14 days or until the first RSVP
+const DATE_MOVE_DAYS_ = 365;       // a postponement may move the date up to 12 months from the original
+const dayMs_ = 86400000;
+const isoDay_ = function (iso) { const p = String(iso || '').split('-').map(Number); return p.length === 3 ? Date.UTC(p[0], p[1] - 1, p[2]) : NaN; };
+const todayUtc_ = function () { const d = new Date(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd') + 'T00:00:00Z'); return d.getTime(); };
+function tenantExpired_() {
+  const d = isoDay_((TENANT_.config || {}).date);
+  return !isNaN(d) && todayUtc_() > d + ACTIVE_DAYS_AFTER_ * dayMs_;
+}
+/** What the couple may still change in the setup wizard. */
+function setupLocks_(tRow, cfg, rsvpCount) {
+  const first = cfg.firstDate || cfg.date, firstMs = isoDay_(first), today = todayUtc_();
+  const created = new Date(tRow.created).getTime();
+  return {
+    passed: !isNaN(isoDay_(cfg.date)) && today > isoDay_(cfg.date),
+    names: rsvpCount > 0 || (!isNaN(created) && Date.now() - created > NAME_LOCK_DAYS_ * dayMs_),
+    firstDate: first,
+    minDate: Utilities.formatDate(new Date(Math.max(today, firstMs - DATE_MOVE_DAYS_ * dayMs_)), 'UTC', 'yyyy-MM-dd'),
+    maxDate: Utilities.formatDate(new Date(firstMs + DATE_MOVE_DAYS_ * dayMs_), 'UTC', 'yyyy-MM-dd')
+  };
+}
+function tenantRow_(slug) { return withSS_(platformSS_(), function () { return read_('Tenants', TENANT_HEADERS).find(function (r) { return String(r.slug) === slug; }); }); }
+function lockInfo_(slug) {
+  const row = tenantRow_(slug);
+  if (!row) return null;
+  bindTenant_(slug);
+  return setupLocks_(row, parseJson_(row.config) || {}, read_('RSVP', RSVP_HEADERS).length);
 }
 
 // ---------------- Orders & ToyyibPay ----------------
@@ -1330,6 +1369,76 @@ function createOrder_(b) {
     });
   });
   return { ok: true, orderId: orderId, paymentUrl: bill.paymentUrl, amount: amount, promo: promo ? PROMO_.id : '' };
+}
+
+// ---------------- Sign in with email (6-digit code → 60-day signed session) ----------------
+const SIGNIN_CODE_MIN_ = 10, SIGNIN_TRIES_ = 5, SESSION_DAYS_ = 60;
+function sessionSecret_() {
+  const props = PropertiesService.getScriptProperties();
+  let s = props.getProperty('SESSION_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('SESSION_SECRET', s); }
+  return s;
+}
+const hmac_ = function (msg) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(msg, sessionSecret_())).replace(/=+$/, ''); };
+const cleanEmail_ = function (e) { e = clean_(e, 120).toLowerCase(); return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) ? e : ''; };
+const buyerOrders_ = function (email) {
+  return withSS_(platformSS_(), function () { return read_('Orders', ORDER_HEADERS); })
+    .filter(function (o) { return String(o.email).toLowerCase() === email && ['paid', 'live'].indexOf(o.status) >= 0; });
+};
+/** Always answers ok (never reveals whether an email has bought). Sends a code only to real buyers. */
+function signInStart_(b) {
+  const email = cleanEmail_(b.email);
+  if (!email) return { ok: false, error: 'INVALID' };
+  const cache = CacheService.getScriptCache(), rk = 'sir:' + email, n = Number(cache.get(rk) || 0);
+  if (n >= 5) return { ok: true };                      // max 5 codes per 15 minutes per email
+  cache.put(rk, String(n + 1), 900);
+  const orders = buyerOrders_(email);
+  if (!orders.length) return { ok: true };
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  cache.put('sic:' + email, JSON.stringify({ h: hmac_('code|' + email + '|' + code), n: 0 }), SIGNIN_CODE_MIN_ * 60);
+  const o = orders[orders.length - 1];
+  sendEmail_(email, T_(o, 'Kod log masuk MAJLISORA: ', 'Your MAJLISORA sign-in code: ') + code, emailShell_(T_(o, 'Kod log masuk anda', 'Your sign-in code'),
+    '<p style="font:600 34px Arial,sans-serif;letter-spacing:.3em;margin:8px 0 16px;color:#141210">' + code + '</p>' +
+    '<p>' + T_(o, 'Masukkan kod ini di halaman log masuk. Sah selama ' + SIGNIN_CODE_MIN_ + ' minit.', 'Enter this code on the sign-in page. It is valid for ' + SIGNIN_CODE_MIN_ + ' minutes.') + '</p>' +
+    '<p style="font-size:13px;color:#6b645c">' + T_(o, 'Bukan anda? Abaikan emel ini — tiada siapa boleh log masuk tanpa kod ini.', 'Not you? Ignore this email — nobody can sign in without this code.') + '</p>', o), null, '');
+  return { ok: true };
+}
+function signInVerify_(b) {
+  const email = cleanEmail_(b.email), code = String(b.code || '').replace(/\D/g, '');
+  if (!email || code.length !== 6) return { ok: false, error: 'INVALID' };
+  const cache = CacheService.getScriptCache(), key = 'sic:' + email, rec = parseJson_(cache.get(key));
+  if (!rec || rec.n >= SIGNIN_TRIES_) return { ok: false, error: 'CODE_EXPIRED' };
+  if (rec.h !== hmac_('code|' + email + '|' + code)) { rec.n++; cache.put(key, JSON.stringify(rec), SIGNIN_CODE_MIN_ * 60); return { ok: false, error: 'BAD_CODE' }; }
+  cache.remove(key);
+  const exp = Date.now() + SESSION_DAYS_ * dayMs_;
+  const body = Utilities.base64EncodeWebSafe(email + '|' + exp).replace(/=+$/, '');
+  return { ok: true, email: email, token: body + '.' + hmac_('session|' + body), expires: new Date(exp).toISOString() };
+}
+function sessionEmail_(token) {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2 || hmac_('session|' + parts[0]) !== parts[1]) return '';
+  const raw = Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0] + '==='.slice((parts[0].length + 3) % 4))).getDataAsString().split('|');
+  return Number(raw[1]) > Date.now() ? raw[0] : '';
+}
+/** Everything the buyer owns: one card per paid order (set up or not). */
+function myWeddings_(b) {
+  const email = sessionEmail_(b.token);
+  if (!email) return { ok: false, error: 'SIGNED_OUT' };
+  const weddings = buyerOrders_(email).reverse().map(function (o) {
+    const out = { orderId: o.orderId, plan: o.plan, planName: planDef_(o.plan).name, paidAt: o.paidAt, setupUrl: setupUrl_(o), slug: String(o.slug || ''),
+      couple: o.coupleNames, date: o.weddingDate };
+    if (!o.slug) return out;
+    const t = findTenant_(String(o.slug));
+    if (!t) return out;
+    bindTenant_(t.slug);
+    const c = t.config || {};
+    out.couple = (c.host === 'bride' ? [c.bride.short, c.groom.short] : [c.groom.short, c.bride.short]).join(' & ');
+    out.date = c.date; out.expired = tenantExpired_(); out.status = t.status;
+    out.adminKey = TPROPS_().getProperty('ADMIN_KEY');
+    out.links = weddingLinks_(String(o.siteBase || '') + 'app/', t.slug, o.plan, t, o.siteBase);
+    return out;
+  });
+  return { ok: true, email: email, weddings: weddings };
 }
 
 // ---------------- Help assistant (Ora): questions it couldn't answer → "Questions" sheet ----------------
@@ -1509,7 +1618,7 @@ function setupLoad_(b) {
   if (!o) return { ok: false, error: 'NOT_FOUND' };
   const t = o.slug ? findTenant_(String(o.slug)) : null;
   return {
-    ok: true, plan: o.plan, slug: o.slug || '', config: t ? t.config : null,
+    ok: true, plan: o.plan, slug: o.slug || '', config: t ? t.config : null, locks: t ? lockInfo_(String(o.slug)) : null,
     domains: domainRights_(o), subRoot: subRoot_(),
     domain: t ? { name: t.domain || '', status: t.domainStatus || '', mode: t.domainMode || '' } : null,
     order: { name: o.name, email: o.email, coupleNames: o.coupleNames, weddingDate: o.weddingDate, theme: o.theme }
@@ -1595,16 +1704,22 @@ function saveSetup_(b) {
       setConfig_('site_url', appBase);
     });
     withSS_(platformSS_(), function () {
+      cfg.firstDate = cfg.date;
       writeObj_('Tenants', TENANT_HEADERS, { slug: slug, orderId: o.orderId, plan: o.plan, created: now_(), sheetId: ss.getId(), folderId: folder.getId(), email: o.email, eventDate: cfg.date, status: 'live', config: JSON.stringify(cfg),
         domain: '', domainStatus: '', domainMode: '' });
     });
     updateOrder_(o, { slug: slug, status: 'live' });
     created = true;
   } else {
-    withSS_(platformSS_(), function () {
-      const t = read_('Tenants', TENANT_HEADERS).find(function (r) { return String(r.slug) === slug; });
-      setFields_('Tenants', TENANT_HEADERS, t._row, { config: JSON.stringify(cfg), eventDate: cfg.date });
-    });
+    const row = tenantRow_(slug), prev = parseJson_(row.config) || {};
+    const locks = lockInfo_(slug);
+    if (locks.passed) return { ok: false, error: 'WEDDING_PASSED' };
+    const same = function (a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); };
+    const namesChanged = ['groom', 'bride'].some(function (k) { return !same((prev[k] || {}).full, cfg[k].full) || !same((prev[k] || {}).short, cfg[k].short); });
+    if (locks.names && namesChanged) return { ok: false, error: 'NAMES_LOCKED' };
+    if (cfg.date !== prev.date && (cfg.date < locks.minDate || cfg.date > locks.maxDate)) return { ok: false, error: 'DATE_LIMIT', minDate: locks.minDate, maxDate: locks.maxDate };
+    cfg.firstDate = locks.firstDate;
+    withSS_(platformSS_(), function () { setFields_('Tenants', TENANT_HEADERS, row._row, { config: JSON.stringify(cfg), eventDate: cfg.date }); });
   }
   CacheService.getScriptCache().remove('t:' + slug);
   bindTenant_(slug);
@@ -1750,7 +1865,7 @@ function emailPaid_(o) {
     '<p>' + T_(o, 'No. pesanan', 'Order no.') + ': <b>' + o.orderId + '</b><br>' + T_(o, 'Rujukan bayaran', 'Payment reference') + ': ' + (o.refno || '-') + '</p>' +
     '<p>' + T_(o, 'Langkah seterusnya — isi maklumat majlis (lebih kurang 10 minit). Jemputan anda siap serta-merta:', 'Next — fill in your wedding details (about 10 minutes). Your invitation goes live instantly:') + '</p>' +
     btn_(setupUrl_(o), T_(o, 'Mula Setup Majlis', 'Start Wedding Setup')) +
-    '<p style="font-size:13px;color:#6b645c">' + T_(o, 'Simpan emel ini — pautan setup boleh digunakan semula untuk kemas kini.', 'Keep this email — you can reuse the setup link to make changes.') + '</p>', o);
+    '<p style="font-size:13px;color:#6b645c">' + T_(o, 'Tak perlu simpan emel ini — log masuk bila-bila masa di ', 'No need to keep this email — sign in anytime at ') + '<a href="' + String(o.siteBase || '') + 'account.html">' + String(o.siteBase || '').replace(/^https?:\/\//, '') + 'account</a> ' + T_(o, 'dengan emel ini.', 'with this email.') + '</p>', o);
 }
 
 function emailLive_(o, links, adminKey) {
@@ -1767,7 +1882,8 @@ function emailLive_(o, links, adminKey) {
     '<p>' + T_(o, 'Kunci dashboard anda', 'Your dashboard key') + ': <b style="font-size:18px;letter-spacing:.1em">' + adminKey + '</b> (' + T_(o, 'rahsiakan', 'keep it private') + ')</p>' +
     '<p>' + T_(o, '<b>3 langkah mudah:</b><br>1. Buka dashboard → Links → kongsi jemputan melalui WhatsApp.<br>2. Pantau RSVP & slot masa.<br>3. Hari majlis: QR meja untuk album, Aplikasi Usher untuk urus majlis di lokasi.',
       '<b>3 easy steps:</b><br>1. Open the dashboard → Links → share the invitation on WhatsApp.<br>2. Track RSVPs & time slots.<br>3. On the day: table QR for the album, Usher App to manage the majlis onsite.') + '</p>' +
-    btn_(links.invite, T_(o, 'Lihat Jemputan', 'View Invitation')), o);
+    btn_(links.invite, T_(o, 'Lihat Jemputan', 'View Invitation')) +
+    '<p style="font-size:13px;color:#6b645c">' + T_(o, 'Log masuk bila-bila masa di ', 'Sign in anytime at ') + '<a href="' + String(o.siteBase || '') + 'account.html">' + String(o.siteBase || '').replace(/^https?:\/\//, '') + 'account</a> ' + T_(o, 'dengan emel ini — semua pautan & dashboard di satu tempat.', 'with this email — all links & your dashboard in one place.') + '</p>', o);
 }
 
 function emailOwnerSale_(o) {

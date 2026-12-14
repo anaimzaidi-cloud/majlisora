@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-title-ms="Majlis Saya · MAJLISORA" data-title-en="My Weddings · MAJLISORA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>My Weddings · MAJLISORA</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/majlisora-mark.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Bodoni+Moda:opsz,wght@6..96,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=20270114">
+  <style>
+    .acc { max-width: 620px; margin: 0 auto; }
+    .acc .card { padding: 30px 28px; }
+    .acc h1 { font-weight: 500; margin: 0 0 6px; font-size: clamp(1.8rem, 6vw, 2.4rem); }
+    .acc .lead { color: var(--muted); margin: 0 0 20px; }
+    .code-in { letter-spacing: .5em; font: 600 1.6rem var(--sans) !important; text-align: center; }
+    .acc .row-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .acc .link-btn { background: none; border: 0; color: var(--jade); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+    .acc .note { font-size: .86rem; color: var(--muted); margin-top: 14px; }
+    .acc .demo-code { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #fff8ea; border: 1px dashed rgba(184,155,94,.6); font-size: .88rem; }
+    .who { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 16px; flex-wrap: wrap; }
+    .who small { color: var(--muted); }
+    .wcard { padding: 22px; border-radius: 22px; background: #fff; border: 1px solid var(--line); box-shadow: 0 20px 40px -32px rgba(40,26,8,.5); margin-bottom: 14px; }
+    .wcard-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+    .wcard h2 { margin: 0; font: 500 1.6rem var(--display); }
+    .wcard .meta { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+    .badge { flex: none; padding: 5px 10px; border-radius: 999px; font: 600 .7rem var(--sans); letter-spacing: .1em; text-transform: uppercase; background: #f3ecdf; color: #6b5323; }
+    .badge.live { background: #e7f3ea; color: #2e7d4f; } .badge.todo { background: #fff2d6; color: #8a5a00; } .badge.ended { background: #eee; color: #777; }
+    .wcard .main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .wcard .main .btn { width: 100%; justify-content: center; }
+    .wcard details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .wcard summary { cursor: pointer; font-weight: 600; font-size: .92rem; color: var(--jade); }
+    .wl { display: grid; gap: 8px; margin-top: 10px; }
+    .wl a, .wl button.kc { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--cream); border: 1px solid var(--line);
+      text-decoration: none; color: inherit; font: 500 .9rem var(--sans); cursor: pointer; text-align: left; min-width: 0; }
+    .wl a span:last-child, .wl button span:last-child { color: var(--muted); font-size: .8rem; flex: none; }
+    .empty { text-align: center; padding: 30px 10px; }
+    @media (max-width: 480px) { .acc .card { padding: 24px 18px; } .wcard .main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body class="page">
+  <div class="page-wrap acc">
+    <div class="mini-nav"><a class="logo" href="index.html"><span class="mark"></span><span class="wordmark">MAJLISORA</span></a><span data-langtoggle></span></div>
+
+    <!-- 1 · email -->
+    <form class="card" id="stepEmail" novalidate>
+      <h1><span lang="ms">Majlis Saya</span><span lang="en">My Weddings</span></h1>
+      <p class="lead"><span lang="ms">Log masuk dengan emel yang anda guna semasa membeli. Kami akan hantar kod 6 digit — tiada kata laluan.</span><span lang="en">Sign in with the email you used to buy. We’ll send you a 6-digit code — no password needed.</span></p>
+      <label class="field"><span><span lang="ms">Emel pembelian</span><span lang="en">Purchase email</span></span><input name="email" type="email" inputmode="email" autocomplete="email" required maxlength="120"></label>
+      <button class="btn btn-primary btn-block" type="submit"><span lang="ms">Hantar kod</span><span lang="en">Send code</span></button>
+      <p class="err" id="errEmail" hidden></p>
+      <p class="note"><span lang="ms">Belum membeli? <a href="index.html#harga">Lihat pakej →</a></span><span lang="en">Haven’t bought yet? <a href="index.html#harga">See plans →</a></span></p>
+    </form>
+
+    <!-- 2 · code -->
+    <form class="card" id="stepCode" novalidate hidden>
+      <h1><span lang="ms">Semak emel anda</span><span lang="en">Check your email</span></h1>
+      <p class="lead"><span lang="ms">Jika <b data-email></b> pernah membeli, kod 6 digit telah dihantar. Semak juga folder Spam / Promotions.</span><span lang="en">If <b data-email></b> has a purchase, a 6-digit code is on its way. Check Spam / Promotions too.</span></p>
+      <label class="field"><span><span lang="ms">Kod 6 digit</span><span lang="en">6-digit code</span></span><input name="code" class="code-in" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" required></label>
+      <button class="btn btn-primary btn-block" type="submit"><span lang="ms">Log masuk</span><span lang="en">Sign in</span></button>
+      <p class="err" id="errCode" hidden></p>
+      <div class="demo-code" id="demoCode" hidden></div>
+      <p class="note"><button type="button" class="link-btn" id="resend"><span lang="ms">Hantar semula kod</span><span lang="en">Resend code</span></button> ·
+        <button type="button" class="link-btn" id="changeEmail"><span lang="ms">Tukar emel</span><span lang="en">Use another email</span></button> ·
+        <a data-wa href="#" target="_blank" rel="noopener"><span lang="ms">Tiada kod? WhatsApp kami</span><span lang="en">No code? WhatsApp us</span></a></p>
+    </form>
+
+    <!-- 3 · my weddings -->
+    <div id="stepList" hidden>
+      <div class="who"><div><h1 style="margin:0"><span lang="ms">Majlis Saya</span><span lang="en">My Weddings</span></h1><small data-email></small></div>
+        <button class="btn btn-ghost" id="signOut"><span lang="ms">Log keluar</span><span lang="en">Sign out</span></button></div>
+      <div id="list"></div>
+    </div>
+    <p class="center muted small" id="loading" hidden>…</p>
+  </div>
+
+  <script src="platform-config.js?v=20270114"></script>
+  <script src="analytics.js?v=20270114"></script>
+  <script src="app/themes.js?v=20270114"></script>
+  <script src="translate.js?v=20270114"></script>
+  <script src="site.js?v=20270114"></script>
+  <script>
+    (function () {
+      const { $, $$, esc, L, DEMO } = Site;
+      const SESSION = 'majlisora_session', LAST = 'majlisora_last_email';
+      const show = (id) => ['stepEmail', 'stepCode', 'stepList'].forEach((s) => { $('#' + s).hidden = s !== id; });
+      const err = (id, m) => { $(id).textContent = m ? L(m) : ''; $(id).hidden = !m; };
+      let email = localStorage.getItem(LAST) || '';
+      const setEmail = (e) => { email = e; localStorage.setItem(LAST, e); $$('[data-email]').forEach((el) => { el.textContent = e; }); };
+      $('#stepEmail').elements.email.value = email;
+
+      async function sendCode() {
+        const r = await Site.call('signInStart', { email });
+        if (!r.ok) return err('#errEmail', { ms: 'Sila masukkan emel yang sah.', en: 'Please enter a valid email.' });
+        show('stepCode'); err('#errCode', '');
+        $('#stepCode').elements.code.value = ''; setTimeout(() => $('#stepCode').elements.code.focus(), 50);
+        if (DEMO && r.demoCode) { $('#demoCode').hidden = false; $('#demoCode').innerHTML = L({ ms: `Mod demo: kod anda <b>${r.demoCode}</b>`, en: `Demo mode: your code is <b>${r.demoCode}</b>` }); }
+        if (window.track) track('sign_in_start');
+      }
+      $('#stepEmail').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const v = e.target.elements.email.value.trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return err('#errEmail', { ms: 'Sila masukkan emel yang sah.', en: 'Please enter a valid email.' });
+        err('#errEmail', ''); setEmail(v);
+        const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+        try { await sendCode(); } finally { b.disabled = false; }
+      });
+      $('#resend').onclick = async () => { await sendCode(); err('#errCode', { ms: 'Kod baharu telah dihantar.', en: 'A new code has been sent.' }); };
+      $('#changeEmail').onclick = () => show('stepEmail');
+      $('#stepCode').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = e.target.elements.code.value.replace(/\D/g, '');
+        if (code.length !== 6) return err('#errCode', { ms: 'Masukkan 6 digit.', en: 'Enter all 6 digits.' });
+        const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+        try {
+          const r = await Site.call('signInVerify', { email, code });
+          if (!r.ok) return err('#errCode', r.error === 'BAD_CODE' ? { ms: 'Kod salah. Cuba lagi.', en: 'Wrong code. Please try again.' } : { ms: 'Kod tamat tempoh. Tekan “Hantar semula kod”.', en: 'The code has expired. Tap “Resend code”.' });
+          localStorage.setItem(SESSION, JSON.stringify({ token: r.token, email: r.email, expires: r.expires }));
+          if (window.track) track('sign_in');
+          await loadList();
+        } finally { b.disabled = false; }
+      });
+      // auto-submit when 6 digits are pasted / typed
+      $('#stepCode').elements.code.addEventListener('input', (e) => { if (e.target.value.replace(/\D/g, '').length === 6) $('#stepCode').requestSubmit(); });
+      $('#signOut').onclick = () => { localStorage.removeItem(SESSION); show('stepEmail'); };
+
+      const fmtDate = (iso) => { if (!iso) return ''; const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? iso : d.toLocaleDateString(Site.lang === 'en' ? 'en-GB' : 'ms-MY', { day: 'numeric', month: 'long', year: 'numeric' }); };
+      let last = null;
+      function render(res) {
+        last = res;
+        setEmail(res.email);
+        const ws = res.weddings || [];
+        if (!ws.length) {
+          $('#list').innerHTML = `<div class="card empty"><p>${L({ ms: 'Tiada pembelian ditemui untuk emel ini.', en: 'No purchases found for this email.' })}</p><a class="btn btn-primary" href="index.html#harga">${L({ ms: 'Lihat pakej', en: 'See plans' })}</a></div>`;
+          return;
+        }
+        $('#list').innerHTML = ws.map((w, i) => {
+          const ready = !!w.links;
+          const badge = !ready ? `<span class="badge todo">${L({ ms: 'Belum setup', en: 'Setup not finished' })}</span>` : w.expired ? `<span class="badge ended">${L({ ms: 'Tamat', en: 'Ended' })}</span>` : `<span class="badge live">Live</span>`;
+          const dash = ready ? `${w.links.dashboard}${DEMO && !/demo/.test(w.links.dashboard) ? '&demo' : ''}#k=${encodeURIComponent(w.adminKey || '')}` : '';
+          const share = ready ? `https://wa.me/?text=${encodeURIComponent(L({ ms: `Assalamualaikum & salam sejahtera. Dengan penuh kesyukuran, kami menjemput anda ke majlis ${w.couple}. Mohon sahkan kehadiran di sini: ${w.links.invite}`, en: `Assalamualaikum & warm greetings. We warmly invite you to the wedding of ${w.couple}. Please RSVP here: ${w.links.invite}` }))}` : '';
+          const row = (label, url) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener"><span>${esc(L(label))}</span><span>↗</span></a>` : '';
+          return `<article class="wcard">
+            <div class="wcard-top"><div><h2>${esc(w.couple || L({ ms: 'Majlis baharu', en: 'New wedding' }))}</h2>
+              <div class="meta">${esc(fmtDate(w.date))}${w.date ? ' · ' : ''}${esc(w.planName)}</div></div>${badge}</div>
+            ${ready ? `<div class="main">
+                <a class="btn btn-primary" href="${esc(dash)}" target="_blank" rel="noopener">${L({ ms: 'Buka Dashboard', en: 'Open Dashboard' })}</a>
+                <a class="btn btn-ghost" href="${esc(w.links.invite)}" target="_blank" rel="noopener">${L({ ms: 'Lihat Jemputan', en: 'View Invitation' })}</a>
+                <a class="btn btn-ghost" href="${esc(share)}" target="_blank" rel="noopener">${L({ ms: 'Kongsi di WhatsApp', en: 'Share on WhatsApp' })}</a>
+                <a class="btn btn-ghost" href="${esc(w.setupUrl)}">${L({ ms: 'Edit maklumat', en: 'Edit details' })}</a></div>
+              <details><summary>${L({ ms: 'Semua pautan', en: 'All links' })}</summary><div class="wl">
+                ${row({ ms: 'Album & QR meja', en: 'Album & table QR' }, w.links.album)}${row({ ms: 'Cetak kad QR meja', en: 'Print table QR cards' }, w.links.print)}
+                ${row({ ms: 'Skrin dewan', en: 'Hall screen' }, w.links.screen)}${row({ ms: 'Aplikasi Usher', en: 'Usher App' }, w.links.usher)}
+                ${row({ ms: 'Daftar masuk iPad', en: 'iPad check-in' }, w.links.concierge)}${row({ ms: 'Konsol Audio (muzik)', en: 'Audio Console (music)' }, w.links.audio)}
+                ${w.adminKey ? `<button type="button" class="kc" data-key="${esc(w.adminKey)}"><span>${L({ ms: 'Salin kunci dashboard', en: 'Copy dashboard key' })}</span><span>••••</span></button>` : ''}
+              </div></details>`
+            : `<p class="meta" style="margin-top:12px">${L({ ms: 'Pembayaran diterima. Isi maklumat majlis (±10 minit) dan jemputan anda terus live.', en: 'Payment received. Fill in your wedding details (about 10 minutes) and your invitation goes live.' })}</p>
+              <div class="row-btns"><a class="btn btn-primary" href="${esc(w.setupUrl)}">${L({ ms: 'Teruskan setup →', en: 'Finish setup →' })}</a></div>`}
+          </article>`;
+        }).join('');
+      }
+      $('#list').addEventListener('click', async (e) => {
+        const k = e.target.closest('[data-key]');
+        if (!k) return;
+        try { await navigator.clipboard.writeText(k.dataset.key); k.querySelector('span').textContent = L({ ms: 'Disalin ✓', en: 'Copied ✓' }); } catch (x) { prompt('Key', k.dataset.key); }
+      });
+      document.addEventListener('langchange', () => { if (last) render(last); });
+
+      async function loadList() {
+        const s = JSON.parse(localStorage.getItem(SESSION) || 'null');
+        if (!s || !s.token) return show('stepEmail');
+        $('#loading').hidden = false;
+        try {
+          const r = await Site.call('myWeddings', { token: s.token });
+          if (!r.ok) { localStorage.removeItem(SESSION); return show('stepEmail'); }
+          render(r); show('stepList');
+        } finally { $('#loading').hidden = true; }
+      }
+      loadList();
+    })();
+  </script>
+  <script src="assistant.js?v=20270114" data-kb="assistant-kb.js?v=20270114" defer></script>
+</body>
+</html>

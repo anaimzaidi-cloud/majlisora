@@ -175,6 +175,13 @@
     document.querySelectorAll('[data-wdate]').forEach((el) => { el.textContent = C.dateText.en; });
     // Plan gating: elements marked data-feature="album" etc. are hidden when the plan doesn't include it
     Object.entries(C.features).forEach(([k, on]) => document.documentElement.classList.toggle('no-' + k, !on));
+    // 90 days after the wedding the guest pages close; the couple's dashboard stays open so they can download everything
+    if (C.expired && !/dashboard\.html$/.test(location.pathname)) {
+      document.body.innerHTML = `<main class="page-main"><section class="card" style="margin-top:80px;text-align:center">
+        <h2 class="section-title">${C.coupleText}</h2><p>Majlis ini telah berlangsung. Terima kasih atas doa dan kehadiran anda.</p>
+        <p class="small muted">This wedding has taken place. Thank you for your wishes and for being there.</p></section></main>`;
+      return false;
+    }
     const need = document.body.dataset.requires;
     // Kenangan (memories-only) weddings: the main link opens the album instead of an invitation
     if (need === 'invite' && !C.features.invite && C.features.album) { location.replace(window.tLink('photos.html')); return false; }

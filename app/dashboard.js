@@ -14,6 +14,9 @@
   const isWalkIn = (r) => r.walkIn === true || r.walkIn === 'TRUE' || r.walkIn === 'true';
   const fmtTime = (iso) => iso ? new Date(iso).toLocaleString('en-MY', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 
+  // From MAJLISORA → My weddings: dashboard.html?w=…#k=<key> signs in directly (the #hash never leaves the browser)
+  const hk = new URLSearchParams(location.hash.slice(1)).get('k');
+  if (hk) { localStorage.setItem(KEY_LS, hk); history.replaceState(null, '', location.pathname + location.search); }
   let key = localStorage.getItem(KEY_LS) || '';
   let data = { rsvps: [], groups: [], capacity: {}, defaultCapacity: C.defaultCapacity };
   let busy = false;

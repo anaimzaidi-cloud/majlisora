@@ -112,7 +112,7 @@ window.Site = (function () {
     document.dispatchEvent(new CustomEvent('promochange'));
     return promo;
   };
-  const RESERVED = ['app', 'assets', 'api', 'admin', 'www', 'setup', 'checkout', 'owner', 'terms', 'thankyou', 'pay-demo', 'index', 'majlisora', 'mail', 'edge', 'demo', 'help', 'support'];
+  const RESERVED = ['app', 'assets', 'api', 'admin', 'www', 'setup', 'checkout', 'owner', 'terms', 'thankyou', 'pay-demo', 'index', 'majlisora', 'mail', 'edge', 'demo', 'help', 'support', 'account', 'signin', 'login'];
   const slugify = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
   const cleanDomain = (x) => { const d = String(x || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, ''); return /^(?=.{4,63}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(d) ? d : ''; };
   const rightsOf = (o) => { const d = planOf(o.plan).domains || {}; return { path: true, sub: !!(d.sub && P.SUBDOMAIN_ROOT), custom: !!(d.custom || (d.customAddon && o.domainAddon)), customAddon: !!(d.customAddon && !o.domainAddon) }; };
@@ -157,7 +157,8 @@ window.Site = (function () {
     setupLoad(b) {
       const o = Object.values(load(LS.orders)).find((x) => x.setupToken && x.setupToken === b.token);
       if (!o) return { ok: false, error: 'NOT_FOUND' };
-      return { ok: true, plan: o.plan, slug: o.slug, config: o.slug ? load(LS.tenants)[o.slug] : null, domains: rightsOf(o), subRoot: P.SUBDOMAIN_ROOT,
+      const cfg0 = o.slug ? load(LS.tenants)[o.slug] : null;
+      return { ok: true, plan: o.plan, slug: o.slug, config: cfg0, locks: cfg0 ? demoLocks(cfg0) : null, domains: rightsOf(o), subRoot: P.SUBDOMAIN_ROOT,
         domain: o.slug ? { name: o.domain || '', status: o.domainStatus || '', mode: o.domainMode || '' } : null,
         order: { name: o.name, email: o.email, coupleNames: o.coupleNames, weddingDate: o.weddingDate, theme: o.theme } };
     },
@@ -171,6 +172,13 @@ window.Site = (function () {
       if (b.domain && rights.custom && !want) return { ok: false, error: 'INVALID_DOMAIN' };
       const created = !o.slug;
       let slug = o.slug;
+      const prev = slug ? load(LS.tenants)[slug] : null;
+      if (prev) {
+        const lk = demoLocks(prev);
+        if (lk.passed) return { ok: false, error: 'WEDDING_PASSED' };
+        if (d.date !== prev.date && (d.date < lk.minDate || d.date > lk.maxDate)) return { ok: false, error: 'DATE_LIMIT', minDate: lk.minDate, maxDate: lk.maxDate };
+        d.firstDate = lk.firstDate;
+      } else d.firstDate = d.date;
       if (!slug) {
         if (b.slug) { const c = demo.checkSlug({ slug: b.slug, token: b.token }); if (!c.available) return { ok: false, error: 'SLUG_TAKEN', reason: c.reason }; slug = c.slug; }
         else slug = slugify(d.groom.short + '-' + d.bride.short).slice(0, 26) + '-' + rid(4);
@@ -186,6 +194,32 @@ window.Site = (function () {
       const links = linksFor(b.appBase, slug, o);
       if (created) mail(o.email, LL(o.lang, `Majlis anda sudah siap! — ${d.groom.short} & ${d.bride.short}`, `Your wedding is live! — ${d.groom.short} & ${d.bride.short}`), `${links.invite}\n${links.dashboard} (key: demo)`);
       return { ok: true, slug, adminKey: 'demo', links, created, domain: { name: o.domain || '', status: o.domainStatus || '' } };
+    },
+    signInStart(b) {
+      const email = String(b.email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: 'INVALID' };
+      const has = Object.values(load(LS.orders)).some((o) => o.email === email && ['paid', 'live'].includes(o.status));
+      if (has) mail(email, 'MAJLISORA sign-in code: 123456', 'Enter 123456 on the sign-in page.');
+      return { ok: true, demoCode: has ? '123456' : '' };
+    },
+    signInVerify(b) {
+      if (String(b.code) !== '123456') return { ok: false, error: 'BAD_CODE' };
+      const email = String(b.email || '').trim().toLowerCase();
+      return { ok: true, email, token: 'demo.' + btoa(email), expires: new Date(Date.now() + 60 * 864e5).toISOString() };
+    },
+    myWeddings(b) {
+      const email = String(b.token || '').startsWith('demo.') ? atob(String(b.token).slice(5)) : '';
+      if (!email) return { ok: false, error: 'SIGNED_OUT' };
+      const tenants = load(LS.tenants);
+      const appBase = new URL('app/', location.href).href;
+      const weddings = Object.values(load(LS.orders)).filter((o) => o.email === email && ['paid', 'live'].includes(o.status)).reverse().map((o) => {
+        const c = o.slug ? tenants[o.slug] : null;
+        const out = { orderId: o.orderId, plan: o.plan, planName: planOf(o.plan).name, paidAt: o.paidAt, setupUrl: `${o.siteBase}setup.html?token=${o.setupToken}&demo`, slug: o.slug || '', couple: o.coupleNames, date: o.weddingDate };
+        if (!c) return out;
+        return { ...out, couple: `${c.groom.short} & ${c.bride.short}`, date: c.date, adminKey: 'demo', links: linksFor(appBase, o.slug, o), status: 'live',
+          expired: Date.now() > new Date(c.date + 'T00:00:00').getTime() + 90 * 864e5 };
+      });
+      return { ok: true, email, weddings };
     },
     ownerData(b) {
       if (b.ownerKey !== 'demo') return { ok: false, error: 'UNAUTHORIZED' };
@@ -210,6 +244,13 @@ window.Site = (function () {
       return { ok: true, domain: o.domain, status };
     }
   };
+  // One plan = one wedding (mirrors setupLocks_ in Code.gs; demo has no RSVP count, so names stay editable)
+  function demoLocks(cfg) {
+    const day = 864e5, first = cfg.firstDate || cfg.date, f = new Date(first + 'T00:00:00Z').getTime();
+    const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z').getTime();
+    const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+    return { passed: today > new Date(cfg.date + 'T00:00:00Z').getTime(), names: false, firstDate: first, minDate: iso(Math.max(today, f - 365 * day)), maxDate: iso(f + 365 * day) };
+  }
   function linksFor(appBase, slug, o) {
     const pl = planOf(o.plan), f = pl.flags, q = `?w=${encodeURIComponent(slug)}${DEMO ? '&demo' : ''}`;
     const short = appBase.replace(/app\/$/, '') + slug;

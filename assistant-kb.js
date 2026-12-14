@@ -70,8 +70,8 @@ window.ORA_KB = [
 
   { id: 'edit', q: { ms: 'Boleh ubah maklumat selepas setup?', en: 'Can I change details after setup?' },
     k: 'ubah tukar edit change kemas_kini update salah wrong tarikh date tempat venue nama name selepas after betulkan correct',
-    a: { ms: 'Boleh. Buka semula <b>pautan setup</b> dari emel anda untuk tukar nama, tarikh, tempat, slot masa atau tema. Aturcara, menu, pelan dewan & kisah cinta pula diubah dari <b>Dashboard → Content</b>. Perubahan terus dilihat tetamu.',
-      en: 'Yes. Reopen the <b>setup link</b> from your email to change names, date, venue, time slots or theme. The programme, menu, floor plan & love story are edited in <b>Dashboard → Content</b>. Guests see changes immediately.' },
+    a: { ms: 'Boleh. <b>Log masuk</b> di majlisora.com/account → <b>Edit maklumat</b> untuk tukar tarikh, tempat, slot masa atau tema. (Nama pengantin dikunci selepas tetamu mula RSVP; tarikh boleh dianjak sehingga 12 bulan — satu pakej untuk satu majlis.) Aturcara, menu, pelan dewan & kisah cinta pula diubah dari <b>Dashboard → Content</b>. Perubahan terus dilihat tetamu.',
+      en: 'Yes. <b>Sign in</b> at majlisora.com/account → <b>Edit details</b> to change the date, venue, time slots or theme. (The couple’s names lock once guests start replying; the date can move up to 12 months — one plan covers one wedding.) The programme, menu, floor plan & love story are edited in <b>Dashboard → Content</b>. Guests see changes immediately.' },
     rel: ['themes', 'postpone', 'dashboard'] },
 
   { id: 'themes', q: { ms: 'Ada berapa tema?', en: 'How many themes are there?' },
@@ -206,6 +206,12 @@ window.ORA_KB = [
     k: 'bahasa language inggeris english melayu malay bm dwibahasa bilingual',
     a: { ms: 'Ya. Jemputan & halaman tetamu ada <b>Bahasa Melayu dan Inggeris</b> — tetamu boleh tukar sendiri. Skrin petugas Majlis Prestige dalam Bahasa Inggeris.', en: 'Yes. The invitation & guest pages are in <b>Malay and English</b> — guests can switch themselves. Majlis Prestige staff screens are in English.' },
     rel: ['themes', 'noapp'] },
+
+  { id: 'signin', q: { ms: 'Bagaimana buka semula majlis saya?', en: 'How do I get back to my wedding?' },
+    k: 'log_masuk login sign_in signin akaun account majlis_saya my_wedding buka_semula get_back hilang_pautan lost_link pautan_setup edit_semula kata_laluan password kod code',
+    a: { ms: 'Mudah — tak perlu cari emel. Pergi ke <b>majlisora.com/account</b>, masukkan emel pembelian anda dan kod 6 digit yang kami hantar. Semua majlis anda dipaparkan: buka dashboard (tanpa kunci), lihat jemputan, kongsi di WhatsApp atau edit maklumat.',
+      en: 'Easy — no need to find the email. Go to <b>majlisora.com/account</b>, enter your purchase email and the 6-digit code we send. All your weddings are listed: open the dashboard (no key needed), view the invitation, share on WhatsApp or edit details.' },
+    go: [{ ms: 'Log masuk', en: 'Sign in', to: 'account.html' }], rel: ['dashboard', 'edit', 'noemail'] },
 
   { id: 'dashboard', q: { ms: 'Bagaimana masuk dashboard?', en: 'How do I open my dashboard?' },
     k: 'dashboard papan_pemuka admin log_masuk login masuk kunci key kata_laluan password urus manage',

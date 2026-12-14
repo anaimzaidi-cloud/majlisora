@@ -544,3 +544,12 @@ input, select, textarea { font-size: 16px; } /* < 16px makes iPhones zoom in whe
 .save-incl { list-style: none; margin: 10px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(184,155,94,.25); display: grid; gap: 4px; font-size: .84rem; opacity: .85; }
 .save-incl b { display: inline-block; min-width: 64px; color: var(--gold-2); }
 .pb-perks { display: block; margin-top: 4px; font-size: .82rem; color: #7a5d26; }
+
+/* keep the top menu on one line */
+.nav-links a { white-space: nowrap; }
+@media (max-width: 1320px) { .nav-links { gap: 16px; } .nav-links a[href="#sistem"], .nav-links a[href="#cara"] { display: none; } }
+/* Sign in (nav) */
+.nav-signin { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 500; white-space: nowrap; }
+.nav-signin:hover { color: var(--jade); }
+@media (max-width: 860px) { .nav-signin { margin-left: auto; } .nav [data-langtoggle] { margin-left: 0 !important; } }
+@media (max-width: 600px) { .nav-signin > span { display: none; } .nav-signin { width: 36px; height: 36px; justify-content: center; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); background: #fff; } .nav .lang-select { max-width: 128px; } }
