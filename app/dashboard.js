@@ -80,7 +80,7 @@
 
   // ---------- Render ----------
   function render() {
-    renderOverview(); renderGuests(); renderGroups(); renderReminders(); renderLive();
+    renderOverview(); renderGuests(); renderGroups(); renderReminders(); renderLive(); renderGuide();
     if (document.activeElement !== $('#giftStock')) $('#giftStock').value = (data.gifts || {}).stock ?? '';
   }
 
@@ -340,7 +340,7 @@
     if (!C.features.seating || !key) return;
     const res = await API.admin(key, 'seating', {});
     if (!res.ok) return;
-    seating = res;
+    seating = res; window.__seatTables = (res.tables || []).length; renderGuide();
     if (!editTables || $('#planDirty').hidden) editTables = res.tables.map((t) => ({ ...t }));
     if (!alertsSeeded) { (res.events || []).forEach((e) => seenAlerts.add(e.id)); alertSince = res.events.length ? res.events[res.events.length - 1].timestamp : ''; alertsSeeded = true; }
     renderSeating();
@@ -440,6 +440,56 @@
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 9000);
   }
+
+
+  // ---------- Getting started guide (interactive checklist; ticks itself off as the couple goes) ----------
+  const GUIDE_LS = 'wedding_guide_done', GUIDE_HIDE = 'wedding_guide_hidden';
+  const guideDone = () => JSON.parse(localStorage.getItem(GUIDE_LS) || '{}');
+  const markGuide = (id) => { const d = guideDone(); if (!d[id]) { d[id] = Date.now(); localStorage.setItem(GUIDE_LS, JSON.stringify(d)); renderGuide(); } };
+  function guideSteps() {
+    const f = C.features, rs = data.rsvps || [], link = (p) => window.tLink(p);
+    const wa = `https://wa.me/?text=${encodeURIComponent(`Assalamualaikum & hello! You're invited to the wedding of ${C.groom.short} & ${C.bride.short}. Please RSVP here: ${INVITE_URL}`)}`;
+    return [
+      f.invite && { id: 'preview', t: 'Preview your invitation', d: 'Open it the way your guests will see it.', a: 'Open invitation', href: INVITE_URL },
+      f.invite && { id: 'share', t: 'Share it on WhatsApp', d: 'Send the link to family groups and friends.', a: 'Share on WhatsApp', href: wa, auto: rs.length > 0 },
+      f.invite && { id: 'groups', t: 'Create links for family groups (optional)', d: 'Each group gets its own link, so you know who came from where.', a: 'Open Groups', tab: 'groups', auto: (data.groups || []).length > 0 },
+      f.invite && { id: 'rsvp', t: 'Watch the RSVPs arrive', d: 'Numbers per arrival slot help you plan catering.', a: 'See RSVPs', tab: 'overview', auto: rs.length > 0 },
+      f.hub && { id: 'content', t: 'Add the programme, menu & love story', d: 'Guests see them from the table QR on the day.', a: 'Edit content', tab: 'content' },
+      f.seating && { id: 'seating', t: 'Set your table plan & VIPs', d: 'Generate the tables, pin VIPs and family — everyone else is seated at the scan.', a: 'Open Seating', tab: 'seating', auto: !!(window.__seatTables) },
+      f.album && { id: 'qr', t: 'Print the table QR cards', d: 'One card per table — guests scan to share photos & wishes.', a: 'Print QR cards', href: link('print.html') },
+      f.usher && { id: 'ushers', t: 'Connect your ushers’ phones', d: 'Create a 6-digit code in Settings — ushers type it once.', a: 'Open Settings', tab: 'settings' },
+      f.music && { id: 'music', t: 'Prepare the music', d: 'Open the Audio Console on the laptop at the sound system and choose your songs.', a: 'Open Audio Console', href: link('audio.html') },
+      f.album && { id: 'screen', t: 'On the day: open the hall screen', d: 'On a laptop or smart TV connected to the projector.', a: 'Open hall screen', href: link('slideshow.html') }
+    ].filter(Boolean);
+  }
+  function renderGuide() {
+    const box = $('#guide'); if (!box) return;
+    if (localStorage.getItem(GUIDE_HIDE)) { box.hidden = true; return; }
+    const done = guideDone(), steps = guideSteps();
+    const isDone = (s) => !!(done[s.id] || s.auto);
+    const n = steps.filter(isDone).length, next = steps.find((s) => !isDone(s));
+    box.hidden = false;
+    box.innerHTML = `<div class="guide-head">
+        <div><b>${n === steps.length ? 'You’re all set 🎉' : 'Getting started'}</b><small>${n} of ${steps.length} done${next ? ' · next: ' + esc(next.t) : ''}</small></div>
+        <div class="guide-bar"><i style="width:${(n / steps.length) * 100}%"></i></div>
+        <button class="btn sm" data-guide="toggle">${box.classList.contains('open') ? 'Hide steps' : 'Show steps'}</button>
+        <button class="guide-x" data-guide="hide" title="Hide this guide">×</button></div>
+      <ol class="guide-list">${steps.map((s) => `<li class="${isDone(s) ? 'done' : ''} ${next && next.id === s.id ? 'next' : ''}">
+        <span class="guide-ck">${isDone(s) ? '✓' : ''}</span><div><b>${esc(s.t)}</b><small>${esc(s.d)}</small></div>
+        ${s.href ? `<a class="btn sm ${next && next.id === s.id ? 'primary' : ''}" data-step="${s.id}" href="${esc(s.href)}" target="_blank" rel="noopener">${esc(s.a)}</a>`
+                 : `<button class="btn sm ${next && next.id === s.id ? 'primary' : ''}" data-step="${s.id}" data-go="${s.tab}">${esc(s.a)}</button>`}</li>`).join('')}</ol>`;
+  }
+  $('#guide').addEventListener('click', (e) => {
+    const g = e.target.closest('[data-guide]');
+    if (g && g.dataset.guide === 'toggle') { $('#guide').classList.toggle('open'); return renderGuide(); }
+    if (g && g.dataset.guide === 'hide') { if (confirm('Hide the getting-started guide? You can bring it back from Settings.')) { localStorage.setItem(GUIDE_HIDE, '1'); renderGuide(); } return; }
+    const s = e.target.closest('[data-step]');
+    if (!s) return;
+    markGuide(s.dataset.step);
+    if (s.dataset.go) { const t = document.querySelector(`#tabs [data-tab="${s.dataset.go}"]`); if (t) t.click(); }
+  });
+  // First visit: open the steps
+  if (!localStorage.getItem(GUIDE_LS)) $('#guide').classList.add('open');
 
   // ---------- Settings: gift stock ----------
   $('#saveGiftStock').onclick = async () => {

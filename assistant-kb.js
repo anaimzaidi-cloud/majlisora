@@ -81,14 +81,14 @@ window.ORA_KB = [
 
   { id: 'link', q: { ms: 'Pautan jemputan macam mana?', en: 'What does my wedding link look like?' },
     k: 'pautan link url alamat address subdomain nama_pautan short pendek kongsi share',
-    a: { ms: 'Anda pilih nama pautan sendiri semasa setup, contohnya <b>majlisora.com/naim-nayli</b>. Pakej Majlis ke atas juga dapat subdomain <b>naim-nayli.majlisora.com</b>. Kongsi pautan itu di WhatsApp — tetamu terus buka, tiada aplikasi.',
-      en: 'You choose your own link name during setup, e.g. <b>majlisora.com/naim-nayli</b>. Majlis and above also get the subdomain <b>naim-nayli.majlisora.com</b>. Share it on WhatsApp — guests open it directly, no app.' },
+    a: { ms: 'Anda pilih nama pautan sendiri semasa setup, contohnya <b>majlisora.com/aiman-sofea</b>. Pakej Majlis ke atas juga dapat subdomain <b>aiman-sofea.majlisora.com</b>. Kongsi pautan itu di WhatsApp — tetamu terus buka, tiada aplikasi.',
+      en: 'You choose your own link name during setup, e.g. <b>majlisora.com/aiman-sofea</b>. Majlis and above also get the subdomain <b>aiman-sofea.majlisora.com</b>. Share it on WhatsApp — guests open it directly, no app.' },
     rel: ['domain', 'noapp'] },
 
   { id: 'domain', q: { ms: 'Boleh guna domain sendiri?', en: 'Can I use my own domain?' },
     k: 'domain sendiri own custom .com dotcom laman_web website nama_domain',
-    a: { ms: 'Boleh, contohnya <b>naimnayli.com</b>. <b>Termasuk</b> dalam Majlis Pro & Prestige (1 tahun), atau tambahan {addon} untuk pakej Majlis. Kami daftar & sambungkan untuk anda, atau guna domain yang anda sudah ada.',
-      en: 'Yes, e.g. <b>naimnayli.com</b>. It\'s <b>included</b> in Majlis Pro & Prestige (1 year), or a {addon} add-on for the Majlis plan. We register & connect it for you, or use a domain you already own.' },
+    a: { ms: 'Boleh, contohnya <b>aimansofea.com</b>. <b>Termasuk</b> dalam Majlis Pro & Prestige (tahun pertama), atau tambahan {addon} untuk pakej Majlis.<br>1) Pilih semasa bayar · 2) Taip domain semasa setup — kami daftar untuk anda, atau sambungkan domain anda sendiri · 3) Live dalam 1–2 hari bekerja; kami emel anda. Pautan biasa berfungsi sementara itu.',
+      en: 'Yes, e.g. <b>aimansofea.com</b>. It\'s <b>included</b> in Majlis Pro & Prestige (first year), or a {addon} add-on for the Majlis plan.<br>1) Choose it at checkout · 2) Type the domain during setup — we register it for you, or connect one you already own · 3) Live within 1–2 working days; we email you. Your normal link works in the meantime.' },
     rel: ['link', 'plans'] },
 
   { id: 'rsvp', q: { ms: 'Bagaimana RSVP ikut slot berfungsi?', en: 'How does RSVP by time slot work?' },

@@ -213,3 +213,21 @@ table.guests td.msg { max-width: 260px; color: var(--muted); white-space: pre-wr
   background: linear-gradient(90deg, #1b1712, #2b2418); color: #fff; border: 1px solid #C9A96A; box-shadow: 0 20px 50px -20px rgba(0,0,0,.6); display: grid; gap: 2px; animation: vb .3s ease; }
 .vip-banner b { color: #E6D8B8; letter-spacing: .24em; font-size: 11px; } .vip-banner.overflow { border-color: #F2B35B; } .vip-banner.overflow b { color: #F2B35B; }
 @keyframes vb { from { opacity: 0; transform: translate(-50%, -10px); } }
+
+/* ---------- Getting started guide ---------- */
+.guide { margin: 0 0 18px; padding: 16px 18px; border-radius: 16px; background: linear-gradient(180deg, #fffaf0, #fff); border: 1px solid color-mix(in srgb, var(--gold) 45%, #fff); box-shadow: 0 14px 30px -24px rgba(60,40,10,.4); }
+.guide-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.guide-head > div:first-child { flex: 1; min-width: 200px; }
+.guide-head b { display: block; font-size: 1.05rem; } .guide-head small { color: var(--muted); }
+.guide-bar { flex: 1; min-width: 120px; height: 8px; border-radius: 999px; background: #efe6d4; overflow: hidden; }
+.guide-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--jade), var(--gold)); border-radius: 999px; transition: width .4s; }
+.guide-x { border: 0; background: none; font-size: 20px; color: var(--muted); cursor: pointer; }
+.guide-list { list-style: none; margin: 14px 0 0; padding: 0; display: none; gap: 8px; }
+.guide.open .guide-list { display: grid; }
+.guide-list li { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+.guide-list li.done { opacity: .6; } .guide-list li.done b { text-decoration: line-through; }
+.guide-list li.next { border-color: var(--jade); box-shadow: 0 0 0 3px color-mix(in srgb, var(--jade) 12%, transparent); }
+.guide-ck { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line); color: #fff; font-weight: 700; font-size: 13px; }
+.done .guide-ck { background: var(--jade); border-color: var(--jade); }
+.guide-list b { display: block; font-size: .95rem; } .guide-list small { color: var(--muted); }
+@media (max-width: 600px) { .guide-list li { grid-template-columns: 26px 1fr; } .guide-list li .btn { grid-column: 2; justify-self: start; } }

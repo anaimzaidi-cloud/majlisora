@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Bodoni+Moda:opsz,wght@6..96,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=20270110">
+  <link rel="stylesheet" href="site.css?v=20270111">
   <style>
     body { background: #f5f2ec; }
     .top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -96,9 +96,10 @@
     </div>
   </div>
 
-  <script src="platform-config.js?v=20270110"></script>
-  <script src="app/themes.js?v=20270110"></script>
-  <script src="site.js?v=20270110"></script>
+  <script src="platform-config.js?v=20270111"></script>
+  <script src="app/themes.js?v=20270111"></script>
+  <script src="translate.js?v=20270111"></script>
+  <script src="site.js?v=20270111"></script>
   <script>
     (function () {
       const { P, $, esc, rm, DEMO } = Site;
@@ -162,7 +163,7 @@
         $('#domCount').textContent = pending ? `· ${pending} menunggu` : '';
         $('#domains').innerHTML = '<tr><th>Majlis</th><th>Domain</th><th>Status</th><th>Tindakan</th></tr>' + (doms.map((t) => `
           <tr><td><b>${esc(t.slug)}</b><small>${esc(planName(t.plan))} · ${esc(t.email || '')}</small><small><a href="${siteBase}${encodeURIComponent(t.slug)}" target="_blank" rel="noopener">${esc(siteBase.replace(/^https?:\/\//, ''))}${esc(t.slug)}</a></small></td>
-          <td><input class="dom-in" data-dom-in="${esc(t.slug)}" value="${esc(t.domain || '')}" placeholder="naimnayli.com"><small>${t.domainMode === 'own' ? 'Domain milik pasangan' : t.domain ? 'Perlu didaftarkan' : ''}</small></td>
+          <td><input class="dom-in" data-dom-in="${esc(t.slug)}" value="${esc(t.domain || '')}" placeholder="aimansofea.com"><small>${t.domainMode === 'own' ? 'Domain milik pasangan' : t.domain ? 'Perlu didaftarkan' : ''}</small></td>
           <td><span class="st ${t.domainStatus === 'active' ? 'live' : t.domainStatus === 'requested' ? 'pending' : 'disabled'}">${t.domainStatus === 'active' ? 'aktif' : t.domainStatus === 'requested' ? 'diminta' : 'belum'}</span></td>
           <td class="act">${t.domainStatus === 'active'
             ? `<a class="btn btn-ghost" href="https://${esc(t.domain)}/" target="_blank" rel="noopener">Buka</a><button class="btn btn-ghost" data-dom="${esc(t.slug)}" data-dst="requested">Nyahaktif</button>`

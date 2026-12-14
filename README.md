@@ -2,7 +2,7 @@
 
 Bilingual (BM / EN) site that sells the wedding system to couples: landing page → checkout (**Billplz**: FPX / card /
 e-wallet) → automatic confirmation email → 5-step setup (incl. **their own link name**) → the couple's wedding site is
-live instantly → guests RSVP at e.g. `…/majlisora/naim-nayli`.
+live instantly → guests RSVP at e.g. `…/majlisora/aiman-sofea`.
 
 ## What's inside
 | File | Purpose |
@@ -24,8 +24,8 @@ live instantly → guests RSVP at e.g. `…/majlisora/naim-nayli`.
 ## Plans (pilot prices, Dec 2026)
 | Plan | Price | What's inside | Link options |
 |---|---|---|---|
-| **Kenangan** | RM129 | Guest album (photos & videos, table QR), hall-screen slideshow, approval, QR cards. Main link opens the **album**. | `<site>/naim-nayli` |
-| **Majlis** | RM249 | + invitation (30 themes), RSVP time slots, WhatsApp pass & reminders, hub (menu, plan, programme, story) | + `naim-nayli.majlisora.com` (once `SUBDOMAIN_ROOT` is set) · own domain = RM79 add-on |
+| **Kenangan** | RM129 | Guest album (photos & videos, table QR), hall-screen slideshow, approval, QR cards. Main link opens the **album**. | `<site>/aiman-sofea` |
+| **Majlis** | RM249 | + invitation (30 themes), RSVP time slots, WhatsApp pass & reminders, hub (menu, plan, programme, story) | + `aiman-sofea.majlisora.com` (once `SUBDOMAIN_ROOT` is set) · own domain = RM79 add-on |
 | **Majlis Pro** | RM449 | + Usher App, live dashboard & recommended actions, setup help | + own domain included (1 year) |
 | **Majlis Prestige** | RM899 | + **Prestige Check-in**: iPad scans the guest's QR pass → arrived + table decided instantly (VIP/family pins, zones, parties kept together), VIP arrival alerts, table on the guest's pass, Seating tab for the planner | same as Pro |
 | Planner Studio | RM199 / month | Sold by WhatsApp during the pilot (5 active events) | |
@@ -113,7 +113,7 @@ ToyyibPay still works as a backup: set `TOYYIBPAY_SECRET` (+ `PAYMENT_GATEWAY = 
    in the `edge` folder run `npx wrangler login` then `npx wrangler deploy`.
 4. `platform-config.js`: `PUBLIC_HOST: 'majlisora.com'`, `SUBDOMAIN_ROOT: 'majlisora.com'` → Commit.
    Script properties: `SUBDOMAIN_ROOT = majlisora.com`, `CALLBACK_URL = https://majlisora.com/billplz-callback` → New version.
-5. Now `majlisora.com/naim-nayli` and `naim-nayli.majlisora.com` both work; github.io links keep working too.
+5. Now `majlisora.com/aiman-sofea` and `aiman-sofea.majlisora.com` both work; github.io links keep working too.
 
 **Connecting a couple's own domain** (shown in `owner.html → Domain sendiri`):
 register it (or the couple adds it to *your* Cloudflare account) → add the domain to Cloudflare → DNS `AAAA @ 100::` and
@@ -172,6 +172,17 @@ checklist 7 days before · congratulations the day after.
 - First **20 paid** orders get **40% off** the plan price (domain add-on not discounted): Kenangan RM77 · Majlis RM149 · Majlis Pro RM269 · Prestige RM539.
 - Enforced by the backend (`PROMO_` in Code.gs, keep `PROMO` in platform-config.js in sync). `?action=plans` returns `promo.left`; the site shows places left.
   Orders store `promo` and `listPrice`. Switch off any time: script property `PROMO_OFF = 1`.
+
+## Languages
+- English and Bahasa Melayu are written by hand. The picker (site nav, invitation, album, guest pass) also offers 13 auto-translated
+  languages (中文, தமிழ், Indonesia, العربية, ไทย, Tiếng Việt, 日本語, 한국어, हिन्दी, Français, Deutsch, Español) via Google's page
+  translator — loaded only when a visitor picks one (`translate.js`).
+- Default for first-time visitors = device/browser language: Malay → BM, everything else → English; a visitor whose device is in one of
+  the auto languages is offered it once.
+
+## Couple onboarding
+- Dashboard → **Getting started**: step-by-step checklist (preview, share on WhatsApp, groups, RSVPs, content, table plan, QR cards,
+  ushers, music, hall screen) that ticks itself off; filtered by plan. Can be hidden and brought back in Settings.
 
 ## Website measurement (GA4)
 - Set `GA4_ID` in platform-config.js (e.g. G-XXXXXXXXXX). `analytics.js` then sends: view_pricing, view_demo, select_package, begin_checkout,

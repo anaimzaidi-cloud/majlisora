@@ -19,7 +19,7 @@ window.Site = (function () {
     const d = plan.domains || {}, host = publicHost(), root = P.SUBDOMAIN_ROOT;
     const out = [{ ms: `Pautan pilihan anda: ${host}/nama-anda`, en: `Your own link: ${host}/your-names` }];
     if (d.sub && root) out.push({ ms: `Subdomain: nama-anda.${root}`, en: `Subdomain: your-names.${root}` });
-    if (d.custom) out.push({ ms: 'Domain sendiri termasuk 1 tahun (cth. naimnayli.com)', en: 'Own domain included for 1 year (e.g. naimnayli.com)' });
+    if (d.custom) out.push({ ms: 'Domain sendiri termasuk 1 tahun (cth. aimansofea.com)', en: 'Own domain included for 1 year (e.g. aimansofea.com)' });
     else if (d.customAddon) out.push({ ms: `Domain sendiri — tambahan ${rm(P.DOMAIN_ADDON_PRICE)}`, en: `Own domain — ${rm(P.DOMAIN_ADDON_PRICE)} add-on` });
     return out;
   }
@@ -28,7 +28,9 @@ window.Site = (function () {
   // ---------- Language (BM / EN) ----------
   // Static text: <span lang="ms">…</span><span lang="en">…</span>. Placeholders: data-ph-ms / data-ph-en.
   // Page title: <html data-title-ms="…" data-title-en="…">. JS text: Site.L({ ms, en }).
-  let lang = (params.get('lang') || localStorage.getItem('majlisora_lang') || 'ms') === 'en' ? 'en' : 'ms';
+  // Default: the visitor's choice → their device language (Malay → BM, anything else → English). Auto-translation runs on top of English.
+  const MJ = window.MJLang;
+  let lang = (MJ && MJ.auto()) ? 'en' : (params.get('lang') || localStorage.getItem('majlisora_lang') || (MJ ? MJ.detect() : 'en')) === 'ms' ? 'ms' : 'en';
   const L = (o) => (o && typeof o === 'object' ? o[lang] || o.ms || o.en || '' : o ?? '');
   function setLang(l) {
     lang = l === 'en' ? 'en' : 'ms';
@@ -38,6 +40,7 @@ window.Site = (function () {
     $$('[data-ph-' + lang + ']').forEach((el) => { el.placeholder = el.getAttribute('data-ph-' + lang); });
     const tt = h.getAttribute('data-title-' + lang); if (tt) document.title = tt.replace('{{brand}}', P.BRAND);
     $$('.lang-toggle button').forEach((b) => b.classList.toggle('on', b.dataset.lang === lang));
+    $$('[data-langtoggle] select').forEach((s) => { if (!(MJ && MJ.auto())) s.value = lang; });
     document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
   }
   document.documentElement.classList.add('l-' + lang);
@@ -80,6 +83,7 @@ window.Site = (function () {
     $$('.mark:empty', root).forEach((el) => { el.innerHTML = MARK; });
     $$('[data-wa]', root).forEach((el) => { el.href = `https://wa.me/${P.SUPPORT_WHATSAPP}?text=${encodeURIComponent(el.dataset.wa || (lang === 'en' ? `Hi, I'm interested in ${P.BRAND}` : `Hai, saya berminat dengan ${P.BRAND}`))}`; });
     $$('[data-langtoggle]:empty', root).forEach((el) => {
+      if (MJ) { el.appendChild(MJ.picker(lang, (l) => setLang(l))); return; } // English, BM + auto-translated languages
       el.className = 'lang-toggle';
       el.innerHTML = '<button type="button" data-lang="ms">BM</button><button type="button" data-lang="en">EN</button>';
       el.addEventListener('click', (e) => { const b = e.target.closest('[data-lang]'); if (b) setLang(b.dataset.lang); });
@@ -124,7 +128,7 @@ window.Site = (function () {
         coupleNames: b.coupleNames || '', weddingDate: b.weddingDate || '', theme: b.theme || 'peranakan-kaca', status: 'pending', billCode, setupToken: '', slug: '', siteBase: b.siteBase,
         lang: b.lang === 'en' ? 'en' : 'ms', gateway: 'billplz', domainAddon: addon };
       save(LS.orders, orders);
-      return { ok: true, orderId, paymentUrl: `pay-demo.html?order=${orderId}&bill=${billCode}` };
+      return { ok: true, orderId, paymentUrl: `pay-demo.html?order=${orderId}&bill=${billCode}&demo` };
     },
     demoPay(b) {
       const orders = load(LS.orders), o = orders[b.orderId];
@@ -207,7 +211,7 @@ window.Site = (function () {
     }
   };
   function linksFor(appBase, slug, o) {
-    const pl = planOf(o.plan), f = pl.flags, q = `?w=${encodeURIComponent(slug)}`;
+    const pl = planOf(o.plan), f = pl.flags, q = `?w=${encodeURIComponent(slug)}${DEMO ? '&demo' : ''}`;
     const short = appBase.replace(/app\/$/, '') + slug;
     const sub = P.SUBDOMAIN_ROOT && (pl.domains || {}).sub ? `https://${slug}.${P.SUBDOMAIN_ROOT}/` : '';
     const custom = o.domain && o.domainStatus === 'active' ? `https://${o.domain}/` : '';

@@ -74,7 +74,7 @@
   const params = new URLSearchParams(location.search);
   const MY_KEY = 'wedding_my_rsvp';
   const state = {
-    lang: localStorage.getItem('wedding_lang') || (params.get('lang') === 'en' ? 'en' : 'ms'),
+    lang: window.MJLang && MJLang.auto() ? 'en' : params.get('lang') === 'en' || params.get('lang') === 'ms' ? params.get('lang') : localStorage.getItem('wedding_lang') || (window.MJLang ? MJLang.detect() : 'en'),
     slots: {}, group: null, wishes: [],
     mine: JSON.parse(localStorage.getItem(MY_KEY) || 'null'),
     hostParam: ['groom', 'bride'].includes(params.get('host')) ? params.get('host') : ''
@@ -257,6 +257,7 @@
     localStorage.setItem('wedding_lang', state.lang);
     applyLang();
   }));
+  if (window.MJLang) $$('.lang-switch').forEach((box) => { box.innerHTML = ''; box.appendChild(MJLang.picker(state.lang, (l) => { state.lang = l; localStorage.setItem('wedding_lang', l); applyLang(); })); });
 
   // ---------- Cover ----------
   if (params.get('to')) $('#toName').textContent = params.get('to').slice(0, 80);

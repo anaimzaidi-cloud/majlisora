@@ -3,7 +3,7 @@
 // When you own your main domain (e.g. majlisora.com) it also does:
 //   1. majlisora.com / www.majlisora.com       → your sales site (GitHub Pages)
 //   2. <link-name>.majlisora.com         → that couple's invitation (Majlis & Majlis Pro)
-//      naimnayli.com (couple's domain)  → that couple's invitation (Majlis Pro / add-on)
+//      aimansofea.com (couple's domain)  → that couple's invitation (Majlis Pro / add-on)
 //   3. majlisora.com/billplz-callback       → forwards Billplz payment notices to Apps Script and answers 200 OK
 //
 //   4. /live/<room>  → real-time link for wedding music control (iPad → laptop at the sound system)

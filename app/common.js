@@ -52,7 +52,8 @@
 
   // ---------- Language ----------
   // ?lang= (used by MAJLISORA previews) wins over the guest's saved choice
-  let lang = params.get('lang') === 'en' || params.get('lang') === 'ms' ? params.get('lang') : localStorage.getItem('wedding_lang') || 'ms';
+  const MJ = window.MJLang;
+  let lang = MJ && MJ.auto() ? 'en' : params.get('lang') === 'en' || params.get('lang') === 'ms' ? params.get('lang') : localStorage.getItem('wedding_lang') || (MJ ? MJ.detect() : 'en');
   let dict = { ms: {}, en: {} };
   const listeners = [];
   const t = (k, vars = {}) => String(dict[lang][k] ?? dict.ms[k] ?? k).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
@@ -71,6 +72,8 @@
     $$('.lang-switch button').forEach((b) => b.addEventListener('click', () => {
       lang = b.dataset.lang; localStorage.setItem('wedding_lang', lang); applyLang();
     }));
+    // English, BM + auto-translated languages for international guests
+    if (MJ) $$('.lang-switch').forEach((box) => { box.innerHTML = ''; box.appendChild(MJ.picker(lang, (l) => { lang = l; localStorage.setItem('wedding_lang', l); applyLang(); })); });
     applyLang(true);
   }
 
