@@ -538,3 +538,9 @@ input, select, textarea { font-size: 16px; } /* < 16px makes iPhones zoom in whe
 .dn { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #f6f1e7; color: var(--jade-2); font-weight: 700; }
 .dom-steps li > span > b { display: block; font-size: .95rem; } .dom-steps li small { display: block; font-size: .85rem; opacity: .75; margin-top: 2px; }
 @media (max-width: 800px) { .dom-steps ol { grid-template-columns: 1fr; } }
+
+/* prices readable without JavaScript; replaced by the live plan cards */
+.plans-static { grid-column: 1 / -1; margin: 0; padding: 20px 24px; list-style: none; border-radius: 20px; background: #fff; border: 1px solid var(--line); display: grid; gap: 8px; }
+.save-incl { list-style: none; margin: 10px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(184,155,94,.25); display: grid; gap: 4px; font-size: .84rem; opacity: .85; }
+.save-incl b { display: inline-block; min-width: 64px; color: var(--gold-2); }
+.pb-perks { display: block; margin-top: 4px; font-size: .82rem; color: #7a5d26; }

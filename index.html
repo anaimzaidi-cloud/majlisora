@@ -40,7 +40,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=20270111">
+  <link rel="stylesheet" href="site.css?v=20270112">
 </head>
 <body>
   <nav class="nav">
@@ -243,6 +243,11 @@
           <span class="save-k"><span lang="ms">Dengan MAJLISORA</span><span lang="en">With MAJLISORA</span></span>
           <div class="save-price"><small>RM</small><span data-save-lo>249</span> <i>–</i> <span data-save-hi>899</span></div>
           <p class="save-promo" data-save-promo hidden></p>
+          <ul class="save-incl">
+            <li><b>Majlis</b> <span lang="ms">jemputan, RSVP, pas WhatsApp, album & skrin dewan</span><span lang="en">invitation, RSVP, WhatsApp pass, album & hall screen</span></li>
+            <li><b>Pro</b> <span lang="ms">+ Aplikasi Usher, Dashboard Live & muzik</span><span lang="en">+ Usher App, Live Dashboard & music</span></li>
+            <li><b>Prestige</b> <span lang="ms">+ daftar masuk QR & meja automatik</span><span lang="en">+ QR check-in & automatic seating</span></li>
+          </ul>
           <p><span lang="ms">Sekali bayar untuk seluruh majlis. Semua bahagian bersambung, satu dashboard, satu pautan untuk tetamu.</span><span lang="en">One payment for the whole wedding. Every part connected, one dashboard, one link for guests.</span></p>
           <a class="btn btn-gold btn-block" href="#harga"><span lang="ms">Lihat pakej</span><span lang="en">See the plans</span> →</a>
           <button class="quiz-link" type="button" data-qopen><span lang="ms">Pakej mana sesuai untuk saya?</span><span lang="en">Which plan suits me?</span></button>
@@ -398,15 +403,14 @@
         <button class="btn btn-ghost quiz-open" type="button" data-qopen><span lang="ms">Tidak pasti? Jawab 4 soalan — kami cadangkan pakej</span><span lang="en">Not sure? Answer 4 questions — we'll suggest a plan</span> <span aria-hidden="true">→</span></button>
       </div>
       <div class="promo-bar" id="promoBar" hidden></div>
-      <div class="plans" id="plans"></div>
+      <div class="plans" id="plans"><ul class="plans-static">
+        <li><b>Kenangan — RM129</b>: <span lang="ms">album tetamu & skrin dewan</span><span lang="en">guest album & hall screen</span></li>
+        <li><b>Majlis — RM249</b>: <span lang="ms">jemputan, RSVP ikut slot, pas & peringatan WhatsApp, album & skrin dewan</span><span lang="en">invitation, RSVP by slot, WhatsApp pass & reminders, album & hall screen</span></li>
+        <li><b>Majlis Pro — RM449</b>: <span lang="ms">+ Aplikasi Usher, Dashboard Live, muzik dari iPad, domain sendiri</span><span lang="en">+ Usher App, Live Dashboard, music from iPad, own domain</span></li>
+        <li><b>Majlis Prestige — RM899</b>: <span lang="ms">+ daftar masuk QR iPad, meja automatik, amaran VIP, setup peribadi</span><span lang="en">+ iPad QR check-in, automatic seating, VIP alerts, private setup</span></li>
+        <li><span lang="ms">Pasangan Perintis: 40% diskaun untuk 20 pasangan pertama.</span><span lang="en">Founding Couples: 40% off for the first 20 couples.</span></li>
+      </ul></div>
       <div id="prestige"></div>
-      <div class="studio rv">
-        <div><span class="eyebrow"><span lang="ms">Untuk perancang majlis</span><span lang="en">For event planners</span></span>
-          <h3>Planner Studio</h3>
-          <p><span lang="ms">Semua majlis klien dalam satu ruang kerja, jenama anda sendiri, pasukan & harga borong.</span><span lang="en">Every client event in one workspace, your own branding, team access & wholesale pricing.</span></p></div>
-        <div class="studio-price"><b data-studio-price></b><small><span lang="ms">/ bulan · 5 majlis aktif</span><span lang="en">/ month · 5 active events</span></small>
-          <a class="btn btn-ghost" data-wa="Hai, saya perancang majlis dan berminat dengan Planner Studio MAJLISORA" href="#" target="_blank" rel="noopener"><span lang="ms">Hubungi kami</span><span lang="en">Talk to us</span></a></div>
-      </div>
       <div class="guarantee">
         <span><i data-ico="lock"></i><span lang="ms">Pembayaran selamat melalui Billplz</span><span lang="en">Secure payment via Billplz</span></span>
         <span><i data-ico="bank"></i><span lang="ms">FPX semua bank utama Malaysia</span><span lang="en">FPX for all major Malaysian banks</span></span>
@@ -423,12 +427,12 @@
         <table class="compare">
           <thead><tr><th></th><th><span lang="ms">Kad bercetak</span><span lang="en">Printed cards</span></th><th><span lang="ms">Kad digital biasa</span><span lang="en">Basic e-card</span></th><th class="us">MAJLISORA</th></tr></thead>
           <tbody>
-            <tr><td><span lang="ms">Kos (300 tetamu)</span><span lang="en">Cost (300 guests)</span></td><td>RM600–900</td><td>RM50–150</td><td class="us"><span lang="ms">Sistem lengkap dari</span><span lang="en">Full system from</span> <span data-price="majlis"></span></td></tr>
+            <tr><td><span lang="ms">Kos (300 tetamu)</span><span lang="en">Cost (300 guests)</span></td><td>RM600–900</td><td>RM50–150</td><td class="us"><span lang="ms">Sistem lengkap dari</span><span lang="en">Full system from</span> <span data-price="majlis">RM249</span></td></tr>
             <tr><td><span lang="ms">Masa untuk siap</span><span lang="en">Time to be ready</span></td><td><span lang="ms">2–3 minggu</span><span lang="en">2–3 weeks</span></td><td><span lang="ms">3–7 hari</span><span lang="en">3–7 days</span></td><td class="us"><span lang="ms">10 minit</span><span lang="en">10 minutes</span></td></tr>
             <tr><td><span lang="ms">RSVP & slot masa</span><span lang="en">RSVP & time slots</span></td><td class="no">✕</td><td><span lang="ms">Asas</span><span lang="en">Basic</span></td><td class="us yes">✓</td></tr>
             <tr><td><span lang="ms">Pas & peringatan WhatsApp</span><span lang="en">WhatsApp pass & reminders</span></td><td class="no">✕</td><td class="no">✕</td><td class="us yes">✓</td></tr>
             <tr><td><span lang="ms">Album bersama + skrin dewan</span><span lang="en">Shared album + hall screen</span></td><td class="no">✕</td><td class="no">✕</td><td class="us yes">✓</td></tr>
-            <tr><td><span lang="ms">Aplikasi Usher di lokasi</span><span lang="en">Onsite Usher App</span></td><td class="no">✕</td><td class="no">✕</td><td class="us yes">✓</td></tr>
+            <tr><td><span lang="ms">Aplikasi Usher di lokasi</span><span lang="en">Onsite Usher App</span></td><td class="no">✕</td><td class="no">✕</td><td class="us yes">✓ <small>(Pro & Prestige)</small></td></tr>
             <tr><td><span lang="ms">Pautan / domain sendiri</span><span lang="en">Own link / domain</span></td><td class="no">✕</td><td><span lang="ms">Pautan rawak</span><span lang="en">Random link</span></td><td class="us yes"><span lang="ms">Pilihan anda</span><span lang="en">Your choice</span></td></tr>
             <tr><td><span lang="ms">Kemas kini selepas dihantar</span><span lang="en">Edit after sending</span></td><td class="no">✕</td><td><span lang="ms">Terhad</span><span lang="en">Limited</span></td><td class="us yes"><span lang="ms">Bila-bila masa</span><span lang="en">Anytime</span></td></tr>
           </tbody>
@@ -462,7 +466,7 @@
         <h2><span lang="ms">Majlis anda, tersusun indah.</span><span lang="en">Your majlis, beautifully in order.</span></h2>
         <p><span lang="ms">Jemputan anda boleh siap hari ini.</span><span lang="en">Your invitation can be ready today.</span></p>
         <div class="cta">
-          <a class="btn btn-gold" href="checkout.html?plan=majlis"><span lang="ms">Dapatkan Majlis</span><span lang="en">Get Majlis</span> — <span data-price="majlis"></span></a>
+          <a class="btn btn-gold" href="checkout.html?plan=majlis"><span lang="ms">Dapatkan Majlis</span><span lang="en">Get Majlis</span> — <span data-price="majlis">RM249</span></a>
           <a class="btn btn-ghost" data-wa href="#" target="_blank" rel="noopener"><span lang="ms">Tanya di WhatsApp</span><span lang="en">Ask on WhatsApp</span></a>
         </div>
       </div>
@@ -490,11 +494,11 @@
     </div>
   </footer>
 
-  <script src="platform-config.js?v=20270111"></script>
-  <script src="analytics.js?v=20270111"></script>
-  <script src="app/themes.js?v=20270111"></script>
-  <script src="translate.js?v=20270111"></script>
-  <script src="site.js?v=20270111"></script>
+  <script src="platform-config.js?v=20270112"></script>
+  <script src="analytics.js?v=20270112"></script>
+  <script src="app/themes.js?v=20270112"></script>
+  <script src="translate.js?v=20270112"></script>
+  <script src="site.js?v=20270112"></script>
   <script>
     (function () {
       const { P, $, $$, esc, ico, L, reveal } = Site;
@@ -649,7 +653,8 @@
         const used = pr.slots - pr.left;
         bar.innerHTML = `<div class="pb-tag">${esc(L(pr.name))}</div>
           <div class="pb-text"><b>${L({ ms: `${pr.pct}% diskaun untuk ${pr.slots} pasangan pertama`, en: `${pr.pct}% off for the first ${pr.slots} couples` })}</b>
-            <span>${L({ ms: `Jadilah antara pasangan pertama MAJLISORA. Tinggal <b>${pr.left}</b> daripada ${pr.slots} tempat.`, en: `Be among MAJLISORA's first couples. <b>${pr.left}</b> of ${pr.slots} places left.` })}</span></div>
+            <span>${L({ ms: `Jadilah antara pasangan pertama MAJLISORA. Tinggal <b>${pr.left}</b> daripada ${pr.slots} tempat.`, en: `Be among MAJLISORA's first couples. <b>${pr.left}</b> of ${pr.slots} places left.` })}</span>
+            <span class="pb-perks">${L({ ms: '✓ Bantuan setup percuma di WhatsApp ✓ Keutamaan sokongan ✓ Terus dengan pasukan MAJLISORA', en: '✓ Free setup help on WhatsApp ✓ Priority support ✓ Direct line to the MAJLISORA team' })}</span></div>
           <div class="pb-meter-wrap"><div class="pb-meter" aria-label="${used}/${pr.slots}"><i style="width:${(used / pr.slots) * 100}%"></i></div>
             <small>${L({ ms: `${used} / ${pr.slots} ditempah`, en: `${used} / ${pr.slots} booked` })}</small></div>`;
       }
@@ -712,6 +717,6 @@
       renderThemes(); renderPlans(); Site.decorate(); reveal();
     })();
   </script>
-  <script src="assistant.js?v=20270111" data-kb="assistant-kb.js?v=20270111" defer></script>
+  <script src="assistant.js?v=20270112" data-kb="assistant-kb.js?v=20270112" defer></script>
 </body>
 </html>

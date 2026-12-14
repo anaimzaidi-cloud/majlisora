@@ -196,10 +196,10 @@ window.ORA_KB = [
       en: 'Update the new date through your <b>setup link</b> — the invitation, slots and reminders follow the new date. The active period counts from the wedding date. For anything specific, WhatsApp us with your order number.' },
     go: [{ ms: 'WhatsApp kami', en: 'WhatsApp us', to: 'wa' }], rel: ['edit', 'refund'] },
 
-  { id: 'planner', q: { ms: 'Saya perancang majlis — ada pakej?', en: 'I\'m a wedding planner — is there a plan?' },
+  { id: 'planner', q: { ms: 'Saya perancang majlis — boleh guna?', en: 'I\'m a wedding planner — can I use it?' },
     k: 'perancang planner wedding_planner vendor syarikat company banyak_majlis many_events pengurus manager dewan venue hotel katering caterer studio borong wholesale',
-    a: { ms: 'Ya — <b>Planner Studio</b> {studio}/bulan: semua majlis klien dalam satu ruang kerja, jenama anda sendiri, akses pasukan & harga borong (5 majlis aktif). Hubungi kami untuk demo.',
-      en: 'Yes — <b>Planner Studio</b> {studio}/month: every client event in one workspace, your own branding, team access & wholesale pricing (5 active events). Contact us for a demo.' },
+    a: { ms: 'Buat masa ini setiap majlis klien menggunakan pakej sendiri (Majlis, Pro atau Prestige) dengan dashboard tersendiri — anda boleh uruskannya untuk klien anda. Ruang kerja khas untuk perancang belum tersedia. WhatsApp kami jika anda berminat bekerjasama.',
+      en: 'For now, each client wedding uses its own plan (Majlis, Pro or Prestige) with its own dashboard — you can run it for your clients. A dedicated planner workspace isn\'t available yet. WhatsApp us if you\'d like to work together.' },
     go: [{ ms: 'Minta demo di WhatsApp', en: 'Ask for a demo on WhatsApp', to: 'wa' }], rel: ['prestige', 'plans'] },
 
   { id: 'language', q: { ms: 'Ada Bahasa Inggeris?', en: 'Is it available in English?' },
