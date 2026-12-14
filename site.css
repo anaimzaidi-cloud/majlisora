@@ -256,7 +256,8 @@ footer a { text-decoration: none; }
 .check input { margin-top: 4px; }
 .radio-cards { display: grid; gap: 10px; }
 .rc { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; }
-.rc input { position: absolute; opacity: 0; }
+.rc { position: relative; }
+.rc input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .rc:has(input:checked) { border-color: var(--jade-2); box-shadow: 0 0 0 4px rgba(31, 122, 111, .12); background: #f6fbfa; }
 .rc b { display: block; }
 .rc small { color: var(--muted); }
@@ -417,3 +418,62 @@ footer a { text-decoration: none; }
 .promo-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #fff8ea; border: 1px solid rgba(184,155,94,.4); font-size: .9rem; }
 .promo-line b { color: #2e7d4f; }
 @media (max-width: 800px) { .promo-bar { grid-template-columns: 1fr; gap: 12px; } }
+
+/* ---------- Phone layout: never wider than the screen, no accidental zoom ---------- */
+html { overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+body { overflow-x: clip; max-width: 100%; }
+img, svg, video, iframe { max-width: 100%; }
+.screen iframe { max-width: none; } /* the live demo is 390px wide, scaled down to fit the phone frame */
+input, select, textarea { font-size: 16px; } /* < 16px makes iPhones zoom in when typing */
+@media (max-width: 600px) {
+  .wrap { width: calc(100% - 32px); }
+  .btn { white-space: normal; text-align: center; line-height: 1.3; }
+  .nav .wrap { gap: 10px; height: 60px; }
+  .nav .wordmark { letter-spacing: .22em; font-size: .9rem; }
+  .nav .btn { display: none; } /* the hero has the same buttons right below */
+  .nav [data-langtoggle] { margin-left: auto; }
+  .hero { padding: 28px 0 56px; }
+  .hero h1 { font-size: clamp(2.2rem, 11vw, 2.9rem); }
+  .hero .lead { font-size: 1.02rem; }
+  .hero .cta { flex-direction: column; align-items: stretch; }
+  .hero .cta .btn { width: 100%; }
+  .hero .trust { gap: 8px 14px; }
+  .device { width: min(300px, 78vw); }
+  .quiz-open { width: 100%; }
+  section { padding-top: 64px; padding-bottom: 64px; }
+  .sec-head h2 { font-size: clamp(1.7rem, 7.6vw, 2.2rem); }
+  .stats .stat b { font-size: 2.2rem; }
+  .jcol, .save-list, .save-card, .as, .plan, .prestige-card { padding-left: 20px; padding-right: 20px; }
+  .save-row { font-size: .9rem; gap: 10px; }
+  .save-row.total b { font-size: 1.1rem; }
+  .save-price { font-size: 2.5rem; }
+  .prestige-card h3 { font-size: 1.9rem; }
+  .pb-text > b { font-size: 1.05rem; }
+  .promo-bar { padding: 16px; }
+  .pb-tag { justify-self: start; }
+  table { font-size: .85rem; }
+  .secure span { display: none; } /* checkout header: keep the lock icon, drop the words */
+  .rc { gap: 10px; }
+  .rc .p { font-size: 1.1rem; }
+  .theme-pick { grid-template-columns: repeat(3, 1fr); }
+  /* compact feature cards: icon left, text right */
+  .features { gap: 10px; }
+  .feat { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; align-items: start; padding: 16px 16px 16px 14px; }
+  .feat .ico { grid-row: span 2; width: 44px; height: 44px; margin: 0; }
+  .feat h3 { margin: 2px 0 4px; font-size: 1rem; }
+  .feat p { margin: 0; font-size: .9rem; }
+  .assure { gap: 10px; }
+  .as { display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; padding: 16px; }
+  .as > i { grid-row: span 2; margin: 0; }
+  .ps-card { padding: 22px 20px; }
+  .quiz-box { padding: 26px 20px 22px; border-radius: 22px; }
+  .quiz h3 { font-size: 1.35rem; }
+}
+@media (max-width: 380px) {
+  .hero h1 { font-size: 2.05rem; }
+  .stats .grid { grid-template-columns: 1fr; }
+  .stats .stat { border-right: 0 !important; border-bottom: 1px solid var(--line); }
+  .rc .p s { display: block; }
+}
+/* Wide tables scroll inside their box instead of stretching the page */
+.cmp, .compare, .table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }

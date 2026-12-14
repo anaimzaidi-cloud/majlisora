@@ -2,7 +2,7 @@
 <html lang="ms" data-title-ms="Pembayaran · MAJLISORA" data-title-en="Checkout · MAJLISORA">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <title>Checkout · MAJLISORA</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0B0B0B">
@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=20270106">
+  <link rel="stylesheet" href="site.css?v=20270107">
   <style>
     .co { display: grid; grid-template-columns: 1.35fr .9fr; gap: 26px; align-items: start; }
     .co h1 { font-size: 2.1rem; margin: 6px 0 4px; }
@@ -26,9 +26,9 @@
     .tp-cats button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font: 500 .8rem var(--sans); color: var(--muted); cursor: pointer; }
     .tp-cats button.on { background: var(--jade); color: #fff; border-color: var(--jade); }
     .theme-pick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .theme-pick label { cursor: pointer; border-radius: 12px; overflow: hidden; border: 2px solid transparent; background: #fff; }
+    .theme-pick label { position: relative; cursor: pointer; border-radius: 12px; overflow: hidden; border: 2px solid transparent; background: #fff; }
     .theme-pick label:has(input:checked) { border-color: var(--jade); box-shadow: 0 0 0 3px rgba(184,155,94,.35); }
-    .theme-pick input { position: absolute; opacity: 0; }
+    .theme-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
     .theme-pick i { display: block; aspect-ratio: 1; background: var(--tile); background-size: 40px; }
     .theme-pick small { display: block; padding: 4px 2px; font-size: .64rem; text-align: center; line-height: 1.2; }
     @media (max-width: 880px) { .co { grid-template-columns: 1fr; } .sum { position: static; } }
@@ -94,9 +94,9 @@
     </form>
   </div>
 
-  <script src="platform-config.js?v=20270106"></script>
-  <script src="app/themes.js?v=20270106"></script>
-  <script src="site.js?v=20270106"></script>
+  <script src="platform-config.js?v=20270107"></script>
+  <script src="app/themes.js?v=20270107"></script>
+  <script src="site.js?v=20270107"></script>
   <script>
     (function () {
       const { P, $, esc, ico, rm, params, DEMO, L } = Site;
@@ -177,6 +177,6 @@
       });
     })();
   </script>
-  <script src="assistant.js?v=20270106" data-kb="assistant-kb.js?v=20270106" defer></script>
+  <script src="assistant.js?v=20270107" data-kb="assistant-kb.js?v=20270107" defer></script>
 </body>
 </html>
