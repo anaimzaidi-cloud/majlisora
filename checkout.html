@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=20270104">
+  <link rel="stylesheet" href="site.css?v=20270106">
   <style>
     .co { display: grid; grid-template-columns: 1.35fr .9fr; gap: 26px; align-items: start; }
     .co h1 { font-size: 2.1rem; margin: 6px 0 4px; }
@@ -80,7 +80,9 @@
 
       <aside class="card sum">
         <h2><span lang="ms">Ringkasan</span><span lang="en">Summary</span></h2>
+        <div class="promo-note" id="promoNote" hidden></div>
         <div class="line"><span id="sumPlan">—</span><b id="sumPrice">—</b></div>
+        <div class="line promo-line" id="promoLine" hidden><span id="promoLabel"></span><b id="promoSum"></b></div>
         <div class="line" id="addonLine" hidden><span><span lang="ms">Domain sendiri</span><span lang="en">Own domain</span></span><b id="addonSum"></b></div>
         <div class="line"><span><span lang="ms">Yuran transaksi</span><span lang="en">Transaction fee</span></span><span class="muted"><span lang="ms">Percuma</span><span lang="en">Free</span></span></div>
         <div class="line total"><span><span lang="ms">Jumlah</span><span lang="en">Total</span></span><span id="sumTotal">—</span></div>
@@ -92,9 +94,9 @@
     </form>
   </div>
 
-  <script src="platform-config.js?v=20270104"></script>
-  <script src="app/themes.js?v=20270104"></script>
-  <script src="site.js?v=20270104"></script>
+  <script src="platform-config.js?v=20270106"></script>
+  <script src="app/themes.js?v=20270106"></script>
+  <script src="site.js?v=20270106"></script>
   <script>
     (function () {
       const { P, $, esc, ico, rm, params, DEMO, L } = Site;
@@ -109,7 +111,7 @@
         $('#planCards').innerHTML = P.PLANS.map((p) => `
           <label class="rc"><input type="radio" name="plan" value="${p.id}" ${p.id === (cur || initial) ? 'checked' : ''}>
             <span><b>${esc(p.name)}${p.popular ? `<span class="pill">${L({ ms: 'POPULAR', en: 'POPULAR' })}</span>` : ''}</b><small>${esc(L(p.blurb))}</small></span>
-            <span class="p">${rm(p.price)}</span></label>`).join('');
+            <span class="p">${Site.promo ? `<s>${rm(p.price)}</s>` : ''}${rm(Site.promoPrice(p.price))}</span></label>`).join('');
       }
       function renderThemes() {
         $('#tpCats').innerHTML = Object.entries(THEMES.CATS).map(([k, v]) => `<button type="button" data-tc="${k}" class="${k === tCat ? 'on' : ''}">${esc(L(v))}</button>`).join('');
@@ -123,13 +125,20 @@
       function summary() {
         const p = Site.planOf(F.plan.value), d = p.domains || {};
         const addon = !!d.customAddon && F.domainAddon.checked;
-        const total = p.price + (addon ? P.DOMAIN_ADDON_PRICE : 0);
+        const pr = Site.promo, disc = p.price - Site.promoPrice(p.price);
+        const total = Site.promoPrice(p.price) + (addon ? P.DOMAIN_ADDON_PRICE : 0);
+        $('#promoLine').hidden = $('#promoNote').hidden = !pr;
+        if (pr) {
+          $('#promoLabel').textContent = L({ ms: `Diskaun ${L(pr.name)} (${pr.pct}%)`, en: `${L(pr.name)} discount (${pr.pct}%)` });
+          $('#promoSum').textContent = '−' + rm(disc);
+          $('#promoNote').innerHTML = L({ ms: `🎉 Anda layak harga <b>${esc(L(pr.name))}</b> — tinggal <b>${pr.left}</b> daripada ${pr.slots} tempat.`, en: `🎉 You qualify for the <b>${esc(L(pr.name))}</b> price — <b>${pr.left}</b> of ${pr.slots} places left.` });
+        }
         $('#addonBox').hidden = !d.customAddon;
         $('#addonPrice').textContent = '+' + rm(P.DOMAIN_ADDON_PRICE);
         $('#domainNote').innerHTML = d.custom ? `✓ ${L({ ms: 'Domain sendiri <b>termasuk</b> dalam Majlis Pro.', en: 'Own domain <b>included</b> in Majlis Pro.' })}`
           : !d.customAddon ? L({ ms: `Kenangan mendapat pautan pilihan anda: <b>${esc(Site.publicHost())}/nama-anda</b> (tanpa domain sendiri).`, en: `Kenangan gets your chosen link: <b>${esc(Site.publicHost())}/your-names</b> (no own domain).` }) : '';
         $('#addonLine').hidden = !addon; $('#addonSum').textContent = rm(P.DOMAIN_ADDON_PRICE);
-        $('#sumPlan').textContent = L({ ms: 'Pakej ', en: '' }) + p.name + L({ ms: '', en: ' plan' });
+        $('#sumPlan').textContent = Site.lang === 'en' ? p.name + ' plan' : 'Pakej ' + p.name;
         $('#sumPrice').textContent = rm(p.price);
         $('#sumTotal').textContent = rm(total);
         $('#sumFeatures').innerHTML = Site.planFeatures(p).map((f) => `<li>${ico('check')}<span>${esc(L(f))}</span></li>`).join('');
@@ -139,6 +148,8 @@
       form.addEventListener('change', (e) => { if (e.target.name === 'plan' || e.target.name === 'domainAddon') summary(); });
       document.addEventListener('langchange', () => { renderPlans(); renderThemes(); summary(); });
       renderPlans(); renderThemes(); summary();
+      document.addEventListener('promochange', () => { renderPlans(); summary(); });
+      Site.loadPromo();
 
       const show = (m) => { $('#err').textContent = m ? L(m) : ''; $('#err').hidden = !m; };
       form.addEventListener('submit', async (e) => {
@@ -166,5 +177,6 @@
       });
     })();
   </script>
+  <script src="assistant.js?v=20270106" data-kb="assistant-kb.js?v=20270106" defer></script>
 </body>
 </html>

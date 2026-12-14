@@ -168,6 +168,17 @@ checklist 7 days before · congratulations the day after.
   (Prestige Check-in, Usher App, Audio Console, Music Control) use English (`WEDDING.staffLang`). Guest pages keep the couple's language choice.
 - Staff screens share `app/stage.css` (glass panels, gold hairlines, layered shadows); the music block is `app/music-remote.js/.css`.
 
+## Launch offer — Pasangan Perintis
+- First **20 paid** orders get **40% off** the plan price (domain add-on not discounted): Kenangan RM77 · Majlis RM149 · Majlis Pro RM269 · Prestige RM539.
+- Enforced by the backend (`PROMO_` in Code.gs, keep `PROMO` in platform-config.js in sync). `?action=plans` returns `promo.left`; the site shows places left.
+  Orders store `promo` and `listPrice`. Switch off any time: script property `PROMO_OFF = 1`.
+
+## Help assistant — Ora
+- `assistant.js` (chat widget + matching) and `assistant-kb.js` (answers). On index, checkout, thankyou, setup, terms and the couple's dashboard.
+- Curated answers only (no AI guessing): BM & English, casual spellings, small typos; buttons to the right section, the plan quiz, checkout or WhatsApp.
+- Questions it couldn't answer and "not helpful" votes go to the **Questions** sheet (backend action `askLog`). Review it weekly and add answers to `assistant-kb.js`.
+- Prices in answers come from platform-config (and the live offer), so they never go out of date.
+
 ## Plan recommender
 On the landing page (*Bantu saya pilih pakej* / *Tidak pasti?* under pricing): 4 questions → the right plan with reasons and a checkout button.
 

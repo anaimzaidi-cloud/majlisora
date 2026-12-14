@@ -84,6 +84,8 @@ window.PLATFORM = {
   ],
   // Older plan ids (before the Dec 2026 pilot pricing) still open correctly
   LEGACY_PLANS: { asas: 'majlis', premium: 'majlis', platinum: 'pro' },
+  // Launch offer: the first `slots` couples get `pct` % off the plan price. The backend enforces it and reports places left.
+  PROMO: { id: 'perintis', slots: 20, pct: 40, name: { ms: 'Pasangan Perintis', en: 'Founding Couples' } },
   // Planner Studio (B2B) — sold by WhatsApp during the pilot
   STUDIO: { price: 199, events: 5 },
 

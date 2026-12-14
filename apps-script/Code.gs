@@ -1141,6 +1141,9 @@ const PLANS_ = {
 const LEGACY_PLANS_ = { asas: 'majlis', premium: 'majlis', platinum: 'pro' };
 const planDef_ = function (id) { return PLANS_[id] || PLANS_[LEGACY_PLANS_[id]] || PLANS_.kenangan; };
 const DOMAIN_ADDON_PRICE = 79; // own domain for Majlis (Majlis Pro: included)
+// Launch offer "Pasangan Perintis": the first SLOTS paid orders get PCT % off the plan price (not the domain add-on).
+// Keep in sync with PROMO in platform-config.js. Switch off any time with script property PROMO_OFF = 1.
+const PROMO_ = { id: 'perintis', slots: 20, pct: 40 };
 // Link names that would clash with site pages / folders
 const RESERVED_SLUGS_ = ['app', 'assets', 'api', 'admin', 'www', 'setup', 'checkout', 'owner', 'terms', 'thankyou', 'pay-demo', 'index', 'majlisora', 'mail', 'edge', 'demo', 'help', 'support'];
 // Keep in sync with app/themes.js (30 themes: simple · premium · timeless)
@@ -1148,7 +1151,7 @@ const THEME_IDS_ = ['gading-minimal', 'monokrom', 'linen-putih', 'oat-karamel', 
   'peranakan-kaca', 'malam-purnama', 'beludu-hitam', 'marmar-emas', 'champagne-vellum', 'zamrud-islamik', 'lampu-kristal', 'delima-mahkota', 'biru-diraja', 'lavender-senja',
   'songket-diraja', 'tenun-nila', 'batik-sutera', 'ukiran-kayu', 'peranakan-klasik', 'renda-vintaj', 'warkah-kasih', 'andalusia', 'terakota-rustik', 'emas-klasik'];
 const ORDER_HEADERS = ['orderId', 'created', 'plan', 'amount', 'name', 'email', 'phone', 'coupleNames', 'weddingDate', 'theme',
-  'status', 'billCode', 'refno', 'paidAt', 'setupToken', 'slug', 'emailLog', 'note', 'siteBase', 'lang', 'gateway', 'domainAddon'];
+  'status', 'billCode', 'refno', 'paidAt', 'setupToken', 'slug', 'emailLog', 'note', 'siteBase', 'lang', 'gateway', 'domainAddon', 'promo', 'listPrice'];
 const TENANT_HEADERS = ['slug', 'orderId', 'plan', 'created', 'sheetId', 'folderId', 'email', 'eventDate', 'status', 'config', 'domain', 'domainStatus', 'domainMode'];
 const WEDDING_SHEETS_ = [['RSVP', RSVP_HEADERS], ['Groups', GROUP_HEADERS], ['Config', CONFIG_HEADERS], ['Photos', PHOTO_HEADERS], ['Ushers', USHER_HEADERS], ['Gifts', GIFT_HEADERS], ['Events', EVENT_HEADERS]];
 const MS_DAYS_ = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
@@ -1223,7 +1226,7 @@ function doPost(e) {
 }
 
 function platformGet_(p) {
-  if (p.action === 'plans') return { ok: true, plans: PLANS_ };
+  if (p.action === 'plans') return { ok: true, plans: PLANS_, promo: promoInfo_() };
   if (p.action === 'resolveHost') return resolveHost_(p.host);
   if (p.action === 'checkSlug') return checkSlug_(p.slug, p.token);
   return { ok: true, service: brand_() };
@@ -1236,6 +1239,7 @@ function platformPost_(b) {
     case 'setupLoad': return setupLoad_(b);
     case 'saveSetup': return saveSetup_(b);
     case 'checkSlug': return checkSlug_(b.slug, b.token);
+    case 'askLog': return askLog_(b);
   }
   if (!b.ownerKey || b.ownerKey !== PropertiesService.getScriptProperties().getProperty('OWNER_KEY')) return { ok: false, error: 'UNAUTHORIZED' };
   switch (b.action) {
@@ -1309,7 +1313,9 @@ function createOrder_(b) {
   const siteBase = String(b.siteBase || '');
   if (!isUrl_(siteBase)) return { ok: false, error: 'INVALID_SITE' };
   const addon = !!b.domainAddon && plan.domains.customAddon;
-  const amount = plan.price + (addon ? DOMAIN_ADDON_PRICE : 0);
+  const promo = promoInfo_();
+  const planPrice = promo ? promoPrice_(plan.price) : plan.price;
+  const amount = planPrice + (addon ? DOMAIN_ADDON_PRICE : 0);
   const orderId = 'OR' + Utilities.formatDate(new Date(), TZ, 'yyMMdd') + Utilities.getUuid().replace(/-/g, '').slice(0, 6).toUpperCase();
   const gw = gateway_();
   if (!gw) return { ok: false, error: 'PAYMENT_NOT_CONFIGURED' };
@@ -1320,10 +1326,38 @@ function createOrder_(b) {
       orderId: orderId, created: now_(), plan: b.plan, amount: amount, name: name, email: email, phone: phone,
       coupleNames: clean_(b.coupleNames, 80), weddingDate: clean_(b.weddingDate, 10), theme: THEME_IDS_.indexOf(b.theme) >= 0 ? b.theme : THEME_IDS_[0],
       status: 'pending', billCode: bill.billCode, refno: '', paidAt: '', setupToken: '', slug: '', emailLog: '', note: '', siteBase: siteBase,
-      lang: b.lang === 'en' ? 'en' : 'ms', gateway: gw, domainAddon: addon
+      lang: b.lang === 'en' ? 'en' : 'ms', gateway: gw, domainAddon: addon, promo: promo ? PROMO_.id : '', listPrice: plan.price
     });
   });
-  return { ok: true, orderId: orderId, paymentUrl: bill.paymentUrl };
+  return { ok: true, orderId: orderId, paymentUrl: bill.paymentUrl, amount: amount, promo: promo ? PROMO_.id : '' };
+}
+
+// ---------------- Help assistant (Ora): questions it couldn't answer → "Questions" sheet ----------------
+const QUESTION_HEADERS = ['timestamp', 'kind', 'question', 'topic', 'score', 'lang', 'page'];
+function askLog_(b) {
+  const q = clean_(b.q, 300);
+  if (!q || ['unanswered', 'not_helpful'].indexOf(b.kind) < 0) return { ok: false, error: 'INVALID' };
+  // Flood guard: at most 120 entries per 10 minutes for the whole site
+  const cache = CacheService.getScriptCache(), n = Number(cache.get('asklog') || 0);
+  if (n >= 120) return { ok: true, skipped: true };
+  cache.put('asklog', String(n + 1), 600);
+  withSS_(platformSS_(), function () {
+    writeObj_('Questions', QUESTION_HEADERS, { timestamp: now_(), kind: b.kind, question: q, topic: clean_(b.topic, 40),
+      score: Number(b.score) || 0, lang: b.lang === 'en' ? 'en' : 'ms', page: clean_(b.page, 60) });
+  });
+  return { ok: true };
+}
+
+// ---------------- Launch offer (Pasangan Perintis) ----------------
+const promoPrice_ = function (price) { return Math.round(price * (100 - PROMO_.pct) / 100); };
+/** Places left, counted on PAID promo orders (abandoned payments don't use a place). null = offer finished or switched off. */
+function promoInfo_() {
+  if (PropertiesService.getScriptProperties().getProperty('PROMO_OFF') === '1') return null;
+  const used = withSS_(platformSS_(), function () {
+    return read_('Orders', ORDER_HEADERS).filter(function (o) { return o.promo === PROMO_.id && o.status === 'paid'; }).length;
+  });
+  const left = Math.max(0, PROMO_.slots - used);
+  return left ? { id: PROMO_.id, pct: PROMO_.pct, slots: PROMO_.slots, left: left } : null;
 }
 
 /** Billplz if its secret key is set (default), else ToyyibPay. Force with script property PAYMENT_GATEWAY. */

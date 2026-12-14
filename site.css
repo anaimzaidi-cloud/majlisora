@@ -367,3 +367,53 @@ footer a { text-decoration: none; }
   box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -2px 6px rgba(120,86,30,.25), 0 18px 40px -16px rgba(201,169,106,.85) !important; }
 .feat-prestige { position: relative; box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 30px 60px -30px rgba(20,14,6,.85) !important; }
 .quiz-result.prestige { box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(230,216,184,.45), 0 30px 60px -30px rgba(20,14,6,.85); border: 0; }
+
+/* ---------- All-in-one positioning ---------- */
+.journey { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 20px; align-items: stretch; }
+.jcol { padding: 28px 26px; border-radius: 26px; background: #fff; border: 1px solid var(--line); box-shadow: 0 24px 60px -40px rgba(20,14,6,.35); }
+.jcol.jday { color: #fff; background: radial-gradient(80% 50% at 50% 0%, rgba(184,155,94,.28), transparent 70%), linear-gradient(180deg, #1f1b18, #0b0a09); border: 0; box-shadow: var(--shadow); transform: translateY(-10px); }
+.jphase { display: inline-block; font: 600 .7rem var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+.jday .jphase { color: var(--gold-2); }
+.jcol ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.jcol li { display: flex; gap: 14px; align-items: flex-start; }
+.jcol li > i { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: #f6f1e7; color: var(--jade-2); }
+.jcol li > i svg { width: 20px; height: 20px; }
+.jday li > i { background: rgba(255,255,255,.08); color: var(--gold-2); }
+.jcol li b { display: block; font-weight: 600; font-size: .98rem; margin-bottom: 2px; }
+.jcol li > span > span { font-size: .88rem; opacity: .72; }
+.save { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: stretch; }
+.save-list { padding: 10px 28px; border-radius: 26px; background: #fff; border: 1px solid var(--line); }
+.save-row { display: flex; justify-content: space-between; gap: 18px; padding: 16px 0; border-bottom: 1px dashed var(--line); font-size: .98rem; }
+.save-row b { white-space: nowrap; font-weight: 600; color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(180,80,80,.45); }
+.save-row.total { border-bottom: 0; font-weight: 600; }
+.save-row.total b { color: #9a3b3b; font: 600 1.3rem var(--display); text-decoration: none; }
+.save-card { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 32px; border-radius: 26px; color: #fff; text-align: center;
+  background: radial-gradient(80% 60% at 50% 0%, rgba(184,155,94,.3), transparent 70%), linear-gradient(180deg, #1f1b18, #0b0a09); box-shadow: var(--shadow); }
+.save-k { font: 600 .72rem var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--gold-2); }
+.save-price { font: 600 3.2rem var(--display); line-height: 1; } .save-price small { font: 500 1rem var(--sans); opacity: .7; } .save-price i { font-style: normal; opacity: .6; }
+.save-card p { opacity: .8; margin: 0 0 6px; }
+.save-card .quiz-link { color: rgba(255,255,255,.7); }
+.assure { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.as { padding: 26px 22px; border-radius: 22px; background: #fff; border: 1px solid var(--line); }
+.as > i { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: #f6f1e7; color: var(--jade-2); margin-bottom: 14px; }
+.as > i svg { width: 22px; height: 22px; }
+.as h3 { font-size: 1.08rem; margin: 0 0 6px; } .as p { margin: 0; font-size: .92rem; opacity: .75; }
+@media (max-width: 1000px) { .journey, .save { grid-template-columns: 1fr; } .jcol.jday { transform: none; } .assure { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .assure { grid-template-columns: 1fr; } }
+
+/* ---------- Launch offer: Pasangan Perintis ---------- */
+.promo-bar { display: grid; grid-template-columns: auto 1fr 220px; gap: 22px; align-items: center; margin: 0 0 28px; padding: 18px 24px; border-radius: 22px;
+  background: linear-gradient(90deg, #fff8ea, #fffdf8); border: 1px solid rgba(184,155,94,.45); box-shadow: 0 18px 40px -30px rgba(120,86,30,.5); }
+.pb-tag { padding: 8px 14px; border-radius: 999px; background: linear-gradient(180deg, #F4E7C8, #C9A96A); color: #2a1d05; font: 700 .72rem var(--sans); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.pb-text > b { display: block; font: 600 1.15rem var(--display); }
+.pb-meter-wrap { display: grid; gap: 6px; } .pb-meter-wrap small { font-size: .78rem; opacity: .7; text-align: right; }
+.pb-text span { font-size: .92rem; opacity: .8; }
+.pb-meter { height: 8px; border-radius: 999px; background: rgba(184,155,94,.2); overflow: hidden; }
+.pb-meter i { display: block; height: 100%; background: linear-gradient(90deg, #B8955A, #E6D3A6); border-radius: 999px; min-width: 6px; }
+.price s, .quiz-price s, .rc .p s { font-size: .45em; opacity: .5; margin-right: 6px; font-weight: 500; vertical-align: middle; }
+.rc .p s { font-size: .8em; }
+.pc-promo { margin: -10px 0 16px; color: var(--gold-2); font-size: .84rem; letter-spacing: .02em; }
+.save-promo { margin: -4px 0 4px; color: var(--gold-2); font-size: .86rem; }
+.promo-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #fff8ea; border: 1px solid rgba(184,155,94,.4); font-size: .9rem; }
+.promo-line b { color: #2e7d4f; }
+@media (max-width: 800px) { .promo-bar { grid-template-columns: 1fr; gap: 12px; } }

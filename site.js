@@ -96,6 +96,18 @@ window.Site = (function () {
   const LL = (l, ms, en) => (l === 'en' ? en : ms);
   const mail = (to, subject, body) => { const m = load(LS.mails); m.unshift({ to, subject, body, at: new Date().toISOString() }); save(LS.mails, m.slice(0, 50)); };
   const planOf = (id) => P.PLANS.find((p) => p.id === ((P.LEGACY_PLANS || {})[id] || id)) || P.PLANS[0];
+  // ---------- Launch offer (Pasangan Perintis): live places from the backend; demo = all places free ----------
+  let promo = P.PROMO ? { ...P.PROMO, left: P.PROMO.slots } : null;
+  const promoPrice = (price) => (promo ? Math.round(price * (100 - promo.pct) / 100) : price);
+  const loadPromo = async () => {
+    if (!P.PROMO || DEMO) return promo;
+    try {
+      const r = await (await fetch(P.BACKEND_URL + '?action=plans')).json();
+      promo = r && r.ok && r.promo ? { ...P.PROMO, ...r.promo } : null;
+    } catch (e) { /* keep the config default while offline */ }
+    document.dispatchEvent(new CustomEvent('promochange'));
+    return promo;
+  };
   const RESERVED = ['app', 'assets', 'api', 'admin', 'www', 'setup', 'checkout', 'owner', 'terms', 'thankyou', 'pay-demo', 'index', 'majlisora', 'mail', 'edge', 'demo', 'help', 'support'];
   const slugify = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
   const cleanDomain = (x) => { const d = String(x || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, ''); return /^(?=.{4,63}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(d) ? d : ''; };
@@ -108,7 +120,7 @@ window.Site = (function () {
       const orderId = 'OR' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + rid(6).toUpperCase();
       const billCode = 'demo' + rid(6);
       const addon = !!b.domainAddon && !!(plan.domains || {}).customAddon;
-      orders[orderId] = { orderId, created: new Date().toISOString(), plan: b.plan, amount: plan.price + (addon ? P.DOMAIN_ADDON_PRICE : 0), name: b.name, email: b.email.toLowerCase(), phone: b.phone,
+      orders[orderId] = { orderId, created: new Date().toISOString(), plan: b.plan, amount: promoPrice(plan.price) + (addon ? P.DOMAIN_ADDON_PRICE : 0), name: b.name, email: b.email.toLowerCase(), phone: b.phone,
         coupleNames: b.coupleNames || '', weddingDate: b.weddingDate || '', theme: b.theme || 'peranakan-kaca', status: 'pending', billCode, setupToken: '', slug: '', siteBase: b.siteBase,
         lang: b.lang === 'en' ? 'en' : 'ms', gateway: 'billplz', domainAddon: addon };
       save(LS.orders, orders);
@@ -226,5 +238,6 @@ window.Site = (function () {
     });
   }
 
-  return { P, $, $$, esc, params, DEMO, siteBase, rm, ico, decorate, call, reveal, planOf, planFeatures, domainFeatures, publicHost, slugify, L, setLang, get lang() { return lang; }, MARK, themeCat, styleThemeCards };
+  return { P, $, $$, esc, params, DEMO, siteBase, rm, ico, decorate, call, reveal, planOf, planFeatures, domainFeatures, publicHost, slugify, L, setLang, get lang() { return lang; }, MARK, themeCat, styleThemeCards,
+    get promo() { return promo; }, promoPrice, loadPromo };
 })();
