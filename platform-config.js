@@ -94,6 +94,10 @@ window.PLATFORM = {
   HERO_IMAGE: '',
   // Google Analytics 4 measurement id (e.g. 'G-XXXXXXXXXX'). Empty = no analytics.
   GA4_ID: '',
+  // Meta Pixel id (Facebook / Instagram ads → Events Manager), e.g. '1234567890123456'. Empty = off.
+  META_PIXEL_ID: '',
+  // TikTok Pixel id (TikTok Ads Manager → Assets → Events), e.g. 'C1ABCD2EFGH3IJ4KLMNO'. Empty = off.
+  TIKTOK_PIXEL_ID: '',
   // Launch offer: the first `slots` couples get `pct` % off the plan price. The backend enforces it and reports places left.
   PROMO: { id: 'perintis', slots: 20, pct: 40, name: { ms: 'Pasangan Perintis', en: 'Founding Couples' } },
   // Planner Studio (B2B) — sold by WhatsApp during the pilot
